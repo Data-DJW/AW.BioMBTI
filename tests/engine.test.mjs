@@ -185,10 +185,11 @@ test("영양제 게이트: 10대", () => {
   assert.equal(r.supplements.status, "gated");
 });
 
-test("영양제 게이트: 약 복용 / 임신·수유", () => {
-  for (const m of ["meds", "pregnant", "both"]) {
-    const r = E.buildResult(base({ f_sun: "none", f_fish: "rare", f_meds: m }), data, NOV);
-    assert.equal(r.supplements.status, "gated", m);
+test("영양제 게이트: 약 복용 / 임신·수유 / 치료 중인 질환", () => {
+  const cases = [{ f_meds: "meds" }, { sex: "f", age: "30", pregnant: "pregnant", f_meds: "none" }, { sex: "f", age: "30", pregnant: "nursing", f_meds: "none" }, { dx: ["htn"], f_meds: "none" }];
+  for (const c of cases) {
+    const r = E.buildResult(base({ f_sun: "none", f_fish: "rare", ...c }), data, NOV);
+    assert.equal(r.supplements.status, "gated", JSON.stringify(c));
   }
 });
 
@@ -349,6 +350,7 @@ test("무작위 답변 300세트: 결과 문구에 빈칸·어색한 조사가 �
   const pickOpt = (q, ans) => {
     if (q.type === "time") return q.none_option && rnd(4) === 0 ? -1 : E.timeOptions(q.range[0], q.range[1])[rnd(E.timeOptions(q.range[0], q.range[1]).length)];
     if (q.type === "number") return rnd(2) ? 60 + rnd(60) : -1;
+    if (q.type === "multi") return rnd(2) ? ["none"] : [q.options[1 + rnd(q.options.length - 1)].value];
     if (q.type === "labs") {
       for (const f of data.labs.fields) if (rnd(3)) ans[f.id] = f.min + rnd(Math.min(f.max - f.min, 200));
       return "given";
@@ -485,4 +487,74 @@ test("모든 행동·인사이트 참조가 실제로 존재한다", () => {
     assert.ok(["A", "B", "C"].includes(r.evidence_grade), id);
     assert.ok(r.source && r.goal && r.domain, id);
   }
+});
+
+/* ---- 전문가 피드백 반영 ---- */
+
+test("10대는 권장 수면이 8~10시간", () => {
+  const teen = E.buildResult(base({ age: "10", age14: "yes", bed_w: T("23:30"), wake_w: T("06:30"), bed_f: T("23:30"), wake_f: T("07:00") }), data, NOV);
+  assert.equal(teen.facts.short_sleep, true); // 평균 7.1시간: 성인은 괜찮지만 10대는 부족
+  const adult = E.buildResult(base({ bed_w: T("23:30"), wake_w: T("06:30"), bed_f: T("23:30"), wake_f: T("07:00") }), data, NOV);
+  assert.equal(adult.facts.short_sleep, false);
+  assert.ok(teen.domains.sleep.score < adult.domains.sleep.score);
+});
+
+test("운동 위험 신호가 있으면 강도 높은 운동 미션을 빼고 진료 권유를 먼저", () => {
+  const ans = base({ ex_flag: "yes", bed_w: T("22:00"), wake_w: T("05:30"), bed_f: T("22:00"), wake_f: T("06:00"),
+    c1: T("06:00"), c2: "am", c3: "easy", c4: "asleep", c5: "same", c6: "no", c7: "rare", c8: "none",
+    c9: "5+", c10: "40+", c11: "<4", c12: "2+", c13: "5+", c14: "2+", c15: "0-1", c16: "2+" });
+  const r = E.buildResult(ans, data, NOV);
+  assert.equal(r.code, "LSMB"); // 원래 핵심 레버는 근력 운동(강도 높음)
+  assert.ok(r.safety.some((s) => s.id === "exercise_clearance"));
+  assert.ok(r.missions.every((m) => !m.intense), r.missions.map((m) => m.id).join(","));
+  assert.notEqual(r.plan.core.id, "keep_strength");
+  assert.ok(r.sections.indexOf("safety") < r.sections.indexOf("missions"));
+});
+
+test("임신 중이면 몸무게·허리둘레 판정을 빼고 카페인 기준을 낮춘다", () => {
+  const ans = fullAnswers({ sex: "f", age: "30", pregnant: "pregnant", height: 160, weight: 70 }, (q) => q.id === "d_waist" ? 95 : q.id === "d_caffeine_cups" ? "3" : firstOpt(q));
+  const r = E.buildResult(ans, data, NOV);
+  assert.ok(r.safety.some((s) => s.id === "pregnancy"));
+  assert.ok(!r.insights.some((i) => i.id === "bmi_range" || i.id === "waist_over"));
+  assert.ok(r.insights.some((i) => i.id === "caffeine_amount"));
+  assert.match(r.insights.find((i) => i.id === "caffeine_amount").text, /300mg/);
+});
+
+test("체중 관련 결과는 상단 인사이트에 올리지 않는다", () => {
+  const ans = fullAnswers({ height: 170, weight: 90 }, (q) => q.id === "d_waist" ? 100 : firstOpt(q));
+  const r = E.buildResult(ans, data, NOV);
+  assert.ok(r.insights.some((i) => i.id === "waist_over" && i.sensitive));
+  assert.ok(r.top.every((i) => !i.sensitive));
+});
+
+test("마음 영역은 점수 대신 상태로 보여주고 종합 점수에서 뺀다", () => {
+  const r = E.buildResult(fullAnswers(), data, NOV);
+  assert.equal(r.domains.mind.display, "status");
+  assert.equal(r.domains.mind.inOverall, false);
+  assert.ok(["여유가 있어요", "조금 지쳐 있어요", "많이 지쳐 있어요"].includes(r.domains.mind.status.label));
+  const others = Object.values(r.domains).filter((d) => d.inOverall && d.score !== null).map((d) => d.score);
+  assert.equal(r.overall, Math.round(others.reduce((a, b) => a + b, 0) / others.length));
+});
+
+test("치료 중인 질환이 있으면 검진 수치 해석이 달라진다", () => {
+  const L = (v) => E.labFacts({ sex: "m", ...v }, {}, data.labs);
+  assert.equal(L({ lab_ldl: 120 }).labs[0].status, "ok");
+  assert.equal(L({ dx: ["dm"], lab_ldl: 120 }).labs[0].status, "watch");
+  assert.equal(L({ dx: ["heart"], lab_ldl: 90 }).labs[0].status, "see");
+  assert.equal(L({ dx: ["htn"], lab_sbp: 125, lab_dbp: 75 }).labs[0].label, "치료 목표 범위");
+  // 고혈압 치료 중이면 대사증후군 혈압 기준은 충족으로 본다
+  assert.equal(L({ dx: ["htn"], lab_sbp: 118, lab_dbp: 72 }).mets_count, 1);
+});
+
+test("1년 넘은 검진 수치는 다시 확인하라고 안내", () => {
+  assert.equal(E.labFacts({ lab_glucose: 95, lab_when: "2y+" }, {}, data.labs).labs_old, true);
+  assert.equal(E.labFacts({ lab_glucose: 95, lab_when: "<1y" }, {}, data.labs).labs_old, false);
+});
+
+test("미션은 1주차 핵심 하나부터 한 주에 하나씩 열리고, 언제·플랜 B가 있다", () => {
+  const r = E.buildResult(fullAnswers({}, (q) => q.type === "time" ? T("21:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.options[q.options.length - 1].value), data, NOV);
+  assert.equal(r.missions[0].startWeek, 1);
+  assert.equal(r.missions[1].startWeek, 2);
+  for (let i = 1; i < r.missions.length; i++) assert.ok(r.missions[i].startDay >= r.missions[i - 1].startDay);
+  for (const m of r.missions) { assert.ok(m.cue.length > 3, m.id); assert.ok(m.planB.length > 3, m.id); }
 });

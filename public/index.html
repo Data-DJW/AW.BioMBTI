@@ -300,6 +300,21 @@
   .lab.watch { color: var(--fair); background: var(--fair-bg); }
   .lab.see { color: var(--care); background: var(--care-bg); }
 
+
+  .mcue b, .mplanb b { color: var(--muted) !important; }
+  .mplanb { font-size: 14px; color: var(--muted); }
+  .check.locked { opacity: .55; cursor: default; }
+  .check.locked .box { border-style: dashed; font-size: 13px; }
+  .dbar.status-only { grid-template-columns: 118px 1fr; }
+  .dbar.status-only .dstate { justify-self: start; }
+  @media (max-width: 400px) { .dbar.status-only { grid-template-columns: 112px 1fr; } }
+  .sensitive { margin: 12px 0; border: 1px dashed var(--line); border-radius: 12px; padding: 8px 12px; }
+  .sensitive summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+  .labwhen { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+  .labwhen select { font: inherit; padding: 6px 8px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); }
+  .linkish { font: inherit; font-size: 13px; color: var(--muted); background: none; border: none; text-decoration: underline; cursor: pointer; }
+  .overall .status { margin-top: 6px; }
+
   /* ---------- 인쇄 (PDF 저장) ---------- */
   @media print {
     :root { --bg: #fff; --card: #fff; }

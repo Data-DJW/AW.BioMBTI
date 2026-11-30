@@ -100,8 +100,8 @@
       },
       "title": "시간보다 규칙",
       "template": "주 평균 {SD_avg}시간이면 충분히 자는 편이에요. 그런데 리듬이 흔들려요. 이번 달 목표는 더 자는 게 아니라, 같은 시각에 일어나는 거예요.",
-      "evidence_grade": "A",
-      "source": "Windred 외(2024, SLEEP) · 영국 약 6만 명 연구. 잠을 몇 시간 자느냐보다 얼마나 규칙적으로 자느냐가 사망 위험과 더 관련이 컸어요.",
+      "evidence_grade": "B",
+      "source": "Windred 외(2024, SLEEP) · 영국 약 6만 명. 손목 센서로 잰 수면 규칙성이 수면시간보다 사망 위험과 더 관련이 컸어요. 여기서는 자기 보고 시각으로 추정했어요.",
       "domain": "sleep"
     },
     {
@@ -159,15 +159,15 @@
       "surprise_score": 70,
       "plan": "phone_down",
       "condition": {
-        "lt": [
-          "$SD_avg",
-          6.5
+        "eq": [
+          "$short_sleep",
+          true
         ]
       },
       "title": "조금 모자란 잠",
-      "template": "평일 {SD_w}시간, 쉬는 날 {SD_f}시간 자서 주 평균 {SD_avg}시간이에요. 성인은 7시간 이상 자는 게 좋아요.",
+      "template": "평일 {SD_w}시간, 쉬는 날 {SD_f}시간 자서 주 평균 {SD_avg}시간이에요. {sleep_need_text}",
       "evidence_grade": "A",
-      "source": "미국수면의학회·수면연구학회 합의문(2015) · 성인은 매일 7시간 이상 자도록 권해요.",
+      "source": "미국수면의학회 권고 · 성인은 매일 7시간 이상, 13~18세는 8~10시간 자도록 권해요.",
       "domain": "sleep"
     },
     {
@@ -197,7 +197,7 @@
         ]
       },
       "title": "운동보다 먼저, 일어나기",
-      "template": "하루 {c11_label} 앉아 있다고 했죠. 따로 운동하는 것보다 30분마다 2~3분 일어나는 게 식후 혈당엔 더 바로 효과가 있어요.",
+      "template": "하루 {c11_label} 앉아 있다고 했죠. 운동과 별개로, 30분마다 2~3분씩 일어나 움직이면 식후 혈당이 덜 올라요.",
       "evidence_grade": "B",
       "source": "Buffey 외(2022, Sports Med) 메타분석 · 오래 앉아 있는 중간중간 걷거나 서기만 해도 식후 혈당이 낮아졌어요. 30분 간격일 때 효과가 뚜렷했어요.",
       "domain": "activity"
@@ -365,15 +365,35 @@
       "surprise_score": 66,
       "plan": "caffeine_limit",
       "condition": {
-        "gte": [
-          "$d_caffeine_cups_idx",
-          4
+        "any": [
+          {
+            "gte": [
+              "$d_caffeine_cups_idx",
+              4
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  "$pregnant",
+                  true
+                ]
+              },
+              {
+                "gte": [
+                  "$d_caffeine_cups_idx",
+                  3
+                ]
+              }
+            ]
+          }
         ]
       },
       "title": "하루 카페인 총량",
-      "template": "커피를 하루 4잔 넘게 마시면 성인 하루 권고량(400mg)을 넘길 수 있어요. 커피 전문점 아메리카노 한 잔은 보통 100~200mg 안팎이에요.",
+      "template": "하루 카페인은 {caffeine_limit_text}가 넘지 않게 하는 게 좋아요. 커피 전문점 아메리카노 한 잔은 보통 100~200mg 안팎이라, 지금처럼 {d_caffeine_cups_label} 마시면 넘을 수 있어요.",
       "evidence_grade": "A",
-      "source": "식품의약품안전처 · 성인의 카페인 하루 최대 섭취 권고량은 400mg이에요."
+      "source": "식품의약품안전처 · 카페인 하루 최대 섭취 권고량은 성인 400mg, 임산부 300mg이에요."
     },
     {
       "id": "low_fitness",
@@ -650,15 +670,26 @@
       "surprise_score": 46,
       "plan": "keep_strength",
       "condition": {
-        "gte": [
-          "$bmi",
-          23
+        "all": [
+          {
+            "gte": [
+              "$bmi",
+              23
+            ]
+          },
+          {
+            "ne": [
+              "$pregnant",
+              true
+            ]
+          }
         ]
       },
       "title": "몸무게보다 중요한 것",
       "template": "체질량지수가 '{bmi_cat}' 범위예요. 몸무게 숫자보다 허리둘레와 근육량이 더 중요한 지표예요. 이번 달엔 근력 운동과 식사의 질에 집중해요.",
       "evidence_grade": "A",
-      "source": "대한비만학회 진료지침(2022) · 체질량지수 23~24.9는 비만 전단계, 25 이상은 비만으로 봐요."
+      "source": "대한비만학회 진료지침(2022) · 체질량지수 23~24.9는 비만 전단계, 25 이상은 비만으로 봐요.",
+      "sensitive": true
     },
     {
       "id": "waist_over",
@@ -666,15 +697,26 @@
       "surprise_score": 72,
       "plan": "waist_track",
       "condition": {
-        "eq": [
-          "$waist_over",
-          true
+        "all": [
+          {
+            "eq": [
+              "$waist_over",
+              true
+            ]
+          },
+          {
+            "ne": [
+              "$pregnant",
+              true
+            ]
+          }
         ]
       },
       "title": "허리둘레",
       "template": "허리둘레가 {a_d_waist}cm로 복부비만 기준({waist_cut}cm)을 넘어요. 뱃살은 걷기, 근력 운동, 단 음료 줄이기에 잘 반응해요.",
       "evidence_grade": "A",
-      "source": "대한비만학회 진료지침(2022) · 허리둘레 남성 90cm, 여성 85cm 이상을 복부비만으로 봐요."
+      "source": "대한비만학회 진료지침(2022) · 허리둘레 남성 90cm, 여성 85cm 이상을 복부비만으로 봐요.",
+      "sensitive": true
     },
     {
       "id": "checkup_overdue",
@@ -720,7 +762,7 @@
         ]
       },
       "title": "대사증후군 기준",
-      "template": "입력한 수치로 보면 대사증후군 기준 5가지 중 {mets_count}가지에 해당해요. 생활 습관 플랜과 함께 진료를 받아 보세요.",
+      "template": "입력한 수치 {mets_known}가지 중 {mets_count}가지가 대사증후군 기준에 해당해요. 생활 습관 미션과 함께 진료를 받아 보세요.",
       "evidence_grade": "A",
       "source": "대사증후군 진단 기준(NCEP-ATP III, 한국인 허리둘레 기준) · 허리둘레, 중성지방, HDL, 혈압, 공복혈당 중 3가지 이상이면 해당해요."
     }

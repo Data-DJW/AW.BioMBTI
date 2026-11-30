@@ -2,110 +2,355 @@
   "version": "bio-1",
   "questions": [
     {
-      "id": "sex", "section": "bio", "type": "choice",
+      "id": "sex",
+      "section": "bio",
+      "type": "choice",
       "prompt": "성별을 알려 주세요",
       "options": [
-        { "value": "m", "label": "남성" },
-        { "value": "f", "label": "여성" },
-        { "value": "na", "label": "밝히지 않을래요" }
+        {
+          "value": "m",
+          "label": "남성"
+        },
+        {
+          "value": "f",
+          "label": "여성"
+        },
+        {
+          "value": "na",
+          "label": "밝히지 않을래요"
+        }
       ]
     },
     {
-      "id": "age", "section": "bio", "type": "choice",
+      "id": "age",
+      "section": "bio",
+      "type": "choice",
       "prompt": "나이대를 골라 주세요",
       "options": [
-        { "value": "10", "label": "10대" },
-        { "value": "20", "label": "20대" },
-        { "value": "30", "label": "30대" },
-        { "value": "40", "label": "40대" },
-        { "value": "50", "label": "50대" },
-        { "value": "60", "label": "60대 이상" }
+        {
+          "value": "10",
+          "label": "10대"
+        },
+        {
+          "value": "20",
+          "label": "20대"
+        },
+        {
+          "value": "30",
+          "label": "30대"
+        },
+        {
+          "value": "40",
+          "label": "40대"
+        },
+        {
+          "value": "50",
+          "label": "50대"
+        },
+        {
+          "value": "60",
+          "label": "60대 이상"
+        }
       ]
     },
     {
-      "id": "age14", "section": "bio", "type": "choice",
-      "show_if": { "eq": ["$age", "10"] },
+      "id": "age14",
+      "section": "bio",
+      "type": "choice",
+      "show_if": {
+        "eq": [
+          "$age",
+          "10"
+        ]
+      },
       "prompt": "만 14세 이상인가요?",
       "options": [
-        { "value": "yes", "label": "네" },
-        { "value": "no", "label": "아니요" }
+        {
+          "value": "yes",
+          "label": "네"
+        },
+        {
+          "value": "no",
+          "label": "아니요"
+        }
       ]
     },
     {
-      "id": "body", "section": "bio", "type": "body",
+      "id": "body",
+      "section": "bio",
+      "type": "body",
       "prompt": "키와 몸무게를 알려 주세요",
       "hint": "결과 화면엔 나오지 않아요. 건너뛰어도 괜찮아요."
     },
     {
-      "id": "bed_w", "section": "bio", "type": "time",
+      "id": "dx",
+      "section": "bio",
+      "type": "multi",
+      "prompt": "진단받고 치료나 관리 중인 질환이 있나요?",
+      "hint": "해당하는 걸 모두 골라 주세요. 결과 해석과 미션에 반영돼요.",
+      "options": [
+        {
+          "value": "none",
+          "label": "해당 없어요",
+          "exclusive": true
+        },
+        {
+          "value": "htn",
+          "label": "고혈압"
+        },
+        {
+          "value": "dm",
+          "label": "당뇨병"
+        },
+        {
+          "value": "lipid",
+          "label": "고지혈증(이상지질혈증)"
+        },
+        {
+          "value": "heart",
+          "label": "심장질환·뇌졸중"
+        },
+        {
+          "value": "liver",
+          "label": "지방간·간질환"
+        },
+        {
+          "value": "other",
+          "label": "기타 만성질환"
+        }
+      ]
+    },
+    {
+      "id": "ex_flag",
+      "section": "bio",
+      "type": "choice",
+      "prompt": "운동할 때 가슴이 아프거나, 숨이 심하게 차거나, 어지러웠던 적이 있나요?",
+      "options": [
+        {
+          "value": "no",
+          "label": "없어요"
+        },
+        {
+          "value": "yes",
+          "label": "있어요"
+        }
+      ]
+    },
+    {
+      "id": "pregnant",
+      "section": "bio",
+      "type": "choice",
+      "show_if": {
+        "all": [
+          {
+            "eq": [
+              "$sex",
+              "f"
+            ]
+          },
+          {
+            "in": [
+              "$age",
+              [
+                "20",
+                "30",
+                "40"
+              ]
+            ]
+          }
+        ]
+      },
+      "prompt": "지금 임신 중이거나 수유 중인가요?",
+      "options": [
+        {
+          "value": "no",
+          "label": "아니요"
+        },
+        {
+          "value": "pregnant",
+          "label": "임신 중이에요"
+        },
+        {
+          "value": "nursing",
+          "label": "수유 중이에요"
+        }
+      ]
+    },
+    {
+      "id": "bed_w",
+      "section": "bio",
+      "type": "time",
       "prompt": "평일엔 보통 몇 시에 잠드나요?",
-      "range": ["20:00", "04:00"], "default": "23:30"
+      "range": [
+        "20:00",
+        "04:00"
+      ],
+      "default": "23:30"
     },
     {
-      "id": "wake_w", "section": "bio", "type": "time",
+      "id": "wake_w",
+      "section": "bio",
+      "type": "time",
       "prompt": "평일엔 보통 몇 시에 일어나나요?",
-      "range": ["04:00", "12:00"], "default": "07:00"
+      "range": [
+        "04:00",
+        "12:00"
+      ],
+      "default": "07:00"
     },
     {
-      "id": "bed_f", "section": "bio", "type": "time",
+      "id": "bed_f",
+      "section": "bio",
+      "type": "time",
       "prompt": "쉬는 날엔 몇 시에 잠드나요?",
       "hint": "알람 없이 지내는 날을 떠올려 주세요.",
-      "range": ["20:00", "05:00"], "default": "00:30"
+      "range": [
+        "20:00",
+        "05:00"
+      ],
+      "default": "00:30"
     },
     {
-      "id": "wake_f", "section": "bio", "type": "time",
+      "id": "wake_f",
+      "section": "bio",
+      "type": "time",
       "prompt": "쉬는 날엔 몇 시에 일어나나요?",
       "hint": "알람 없이 저절로 눈뜨는 시각이요.",
-      "range": ["04:00", "14:00"], "default": "09:00"
+      "range": [
+        "04:00",
+        "14:00"
+      ],
+      "default": "09:00"
     },
     {
-      "id": "job", "section": "bio", "type": "choice",
+      "id": "job",
+      "section": "bio",
+      "type": "choice",
       "prompt": "요즘 주로 무엇을 하며 지내나요?",
       "options": [
-        { "value": "employee", "label": "직장인" },
-        { "value": "student", "label": "학생" },
-        { "value": "freelance", "label": "프리랜서" },
-        { "value": "none", "label": "쉬는 중 (구직·휴식)" },
-        { "value": "other", "label": "기타" }
+        {
+          "value": "employee",
+          "label": "직장인"
+        },
+        {
+          "value": "student",
+          "label": "학생"
+        },
+        {
+          "value": "freelance",
+          "label": "프리랜서"
+        },
+        {
+          "value": "none",
+          "label": "쉬는 중 (구직·휴식)"
+        },
+        {
+          "value": "other",
+          "label": "기타"
+        }
       ]
     },
     {
-      "id": "job_sub", "section": "bio", "type": "choice",
-      "show_if": { "eq": ["$job", "employee"] },
+      "id": "job_sub",
+      "section": "bio",
+      "type": "choice",
+      "show_if": {
+        "eq": [
+          "$job",
+          "employee"
+        ]
+      },
       "prompt": "어떤 형태로 일하나요?",
       "options": [
-        { "value": "office", "label": "사무직" },
-        { "value": "field", "label": "현장직" },
-        { "value": "shift", "label": "교대근무" },
-        { "value": "other", "label": "기타" }
+        {
+          "value": "office",
+          "label": "사무직"
+        },
+        {
+          "value": "field",
+          "label": "현장직"
+        },
+        {
+          "value": "shift",
+          "label": "교대근무"
+        },
+        {
+          "value": "other",
+          "label": "기타"
+        }
       ]
     },
     {
-      "id": "shift_type", "section": "bio", "type": "choice",
-      "show_if": { "eq": ["$job_sub", "shift"] },
+      "id": "shift_type",
+      "section": "bio",
+      "type": "choice",
+      "show_if": {
+        "eq": [
+          "$job_sub",
+          "shift"
+        ]
+      },
       "prompt": "교대근무 형태는요?",
       "options": [
-        { "value": "rotating", "label": "낮·밤을 번갈아 일해요" },
-        { "value": "night", "label": "밤에만 일해요" }
+        {
+          "value": "rotating",
+          "label": "낮·밤을 번갈아 일해요"
+        },
+        {
+          "value": "night",
+          "label": "밤에만 일해요"
+        }
       ]
     },
     {
-      "id": "exam_gap", "section": "bio", "type": "choice",
-      "show_if": { "eq": ["$job", "student"] },
+      "id": "exam_gap",
+      "section": "bio",
+      "type": "choice",
+      "show_if": {
+        "eq": [
+          "$job",
+          "student"
+        ]
+      },
       "prompt": "시험 기간엔 생활 패턴이 많이 달라지나요?",
       "options": [
-        { "value": "big", "label": "완전히 달라져요" },
-        { "value": "some", "label": "조금 달라져요" },
-        { "value": "same", "label": "거의 그대로예요" }
+        {
+          "value": "big",
+          "label": "완전히 달라져요"
+        },
+        {
+          "value": "some",
+          "label": "조금 달라져요"
+        },
+        {
+          "value": "same",
+          "label": "거의 그대로예요"
+        }
       ]
     },
     {
-      "id": "schedule_var", "section": "bio", "type": "choice",
-      "show_if": { "in": ["$job", ["freelance", "none"]] },
+      "id": "schedule_var",
+      "section": "bio",
+      "type": "choice",
+      "show_if": {
+        "in": [
+          "$job",
+          [
+            "freelance",
+            "none"
+          ]
+        ]
+      },
       "prompt": "하루 일정이 매일 비슷한가요?",
       "options": [
-        { "value": "similar", "label": "대체로 비슷해요" },
-        { "value": "varies", "label": "날마다 달라요" }
+        {
+          "value": "similar",
+          "label": "대체로 비슷해요"
+        },
+        {
+          "value": "varies",
+          "label": "날마다 달라요"
+        }
       ]
     }
   ]

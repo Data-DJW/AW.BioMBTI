@@ -50,12 +50,14 @@ function on(sel, ev, fn, root = $app) {
   root.querySelectorAll(sel).forEach((el) => el.addEventListener(ev, fn));
 }
 
-function gradeBadge(g) {
-  return `<span class="grade grade-${h(g)}" title="${h(D.recs.grades[g] || "")}">근거 ${h(g)}</span>`;
+function gradeBadge(g, label = "근거") {
+  return `<span class="grade grade-${h(g)}" title="${h(D.recs.grades[g] || "")}">${h(label)} ${h(g)}</span>`;
 }
 
-function why(source, grade) {
-  return `<details class="why"><summary>근거 보기 ${gradeBadge(grade)}</summary><p>${h(source)}</p></details>`;
+/** 인사이트는 '사실의 근거', 행동은 '효과의 근거' */
+function why(source, grade, kind = "fact") {
+  const label = kind === "action" ? "효과 근거" : "근거";
+  return `<details class="why"><summary>근거 보기 ${gradeBadge(grade, label)}</summary><p>${h(source)}</p></details>`;
 }
 
 function toast(msg) {
@@ -121,15 +123,18 @@ function trackerCard(t) {
   const today = ymd();
   const done = new Set(t.checks[today] || []);
   const totalDone = Object.values(t.checks).reduce((s, ids) => s + ids.length, 0);
-  const rate = Math.round(E.missionRate(t.checks, t.missions.length, Math.min(t.day, 30)) * 100);
+  const open = t.missions.filter((m) => (m.startDay || 1) <= t.day).length || 1;
+  const rate = Math.round(E.missionRate(t.checks, open, Math.min(t.day, 30)) * 100);
   return `
     <section class="card tracker">
       <div class="eyebrow">30일 미션 · ${Math.min(t.day, 30)}일째</div>
       <h3>오늘의 미션</h3>
-      <div class="checks">${t.missions.map((m, i) => `
+      <div class="checks">${t.missions.map((m, i) => (m.startDay || 1) > t.day ? `
+        <div class="check locked"><span class="box" aria-hidden="true">🔒</span>
+          <span><b>${h(m.title)}</b><small>${(m.startDay || 1) - t.day}일 뒤에 열려요</small></span></div>` : `
         <button class="check${done.has(m.id) ? " on" : ""}" data-mission="${h(m.id)}" aria-pressed="${done.has(m.id)}">
           <span class="box" aria-hidden="true">${done.has(m.id) ? "✓" : ""}</span>
-          <span><b>${i === 0 ? "핵심 · " : ""}${h(m.title)}</b><small>${h(m.goal)}</small></span>
+          <span><b>${i === 0 ? "핵심 · " : ""}${h(m.title)}</b><small>${h(m.cue ? m.cue + " · " : "")}${h(m.goal)}</small></span>
         </button>`).join("")}
       </div>
       <div class="meter" role="img" aria-label="달성률 ${rate}%"><div style="width:${rate}%"></div></div>
@@ -180,8 +185,10 @@ function drawIntro() {
     ${last && daysSince(last.date) >= 7 ? `<p class="muted center small">지난 결과는 <b>${h(last.code)}</b>, ${daysSince(last.date)}일 전이에요. 다시 하면 달라진 점을 보여 드려요.</p>` : ""}
     <p class="note center">${h(D.safety.state_note)} 바뀌는 게 목표예요.</p>
     <p class="fine center">${h(D.safety.disclaimer)}</p>
+    ${last || t ? `<p class="center"><button class="linkish" id="wipe">이 기기에서 기록 지우기</button></p>` : ""}
   `, () => {
     bindTracker();
+    on("#wipe", "click", wipeLocal);
     on("#start", "click", () => {
       S.answers = {}; S.chapter = 0; S.deepMode = false; S.consent = null; S.savedCore = false;
       track("hbti_start", { retest: last ? 1 : 0, invited: S.vs ? 1 : 0 });
@@ -202,6 +209,11 @@ function qCard(q, idx, activeId) {
   if (q.type === "choice") {
     body = `<div class="pills">${q.options.map((o) => `
       <button class="pill${v === o.value ? " on" : ""}" data-q="${h(q.id)}" data-v="${h(o.value)}">${h(o.label)}</button>`).join("")}</div>`;
+  } else if (q.type === "multi") {
+    const sel = Array.isArray(v) ? v : (S.draftMulti?.[q.id] || []);
+    body = `<div class="pills">${q.options.map((o) => `
+      <button class="pill${sel.includes(o.value) ? " on" : ""}" data-multi="${h(q.id)}" data-mv="${h(o.value)}" data-excl="${o.exclusive ? 1 : 0}" aria-pressed="${sel.includes(o.value)}">${sel.includes(o.value) ? "✓ " : ""}${h(o.label)}</button>`).join("")}</div>
+      <div class="inline" style="margin-top:8px"><button class="pill ok${isDone ? " on" : ""}" data-multiok="${h(q.id)}">${isDone ? "✓ 확인됨" : "선택 완료"}</button></div>`;
   } else if (q.type === "time") {
     const opts = E.timeOptions(q.range[0], q.range[1]);
     const cur = typeof v === "number" && v >= 0 ? v : E.parseTime(q.default);
@@ -224,7 +236,10 @@ function qCard(q, idx, activeId) {
       <button class="pill${v === -1 ? " on" : ""}" data-q="${h(q.id)}" data-num="-1">잘 모르겠어요</button>
     </div><p class="err" hidden>${q.min}~${q.max} 사이로 적어 주세요.</p>`;
   } else if (q.type === "labs") {
-    body = `<div class="labs-grid">${D.labs.fields.map((f) => `
+    const when = S.answers.lab_when ?? "<1y";
+    body = `<label class="labwhen">검진 받은 시기
+      <select data-labwhen="1">${D.labs.when_options.map((o) => `<option value="${h(o.value)}"${o.value === when ? " selected" : ""}>${h(o.label)}</option>`).join("")}</select></label>
+      <div class="labs-grid">${D.labs.fields.map((f) => `
       <label class="labfield"><span>${h(f.label)}</span>
         <span class="lab-in"><input type="number" inputmode="decimal" data-lab="${h(f.id)}" data-min="${f.min}" data-max="${f.max}" placeholder="${h(f.placeholder)}" value="${h(S.answers[f.id] ?? "")}"><em>${h(f.unit)}</em></span>
       </label>`).join("")}</div>
@@ -238,7 +253,7 @@ function qCard(q, idx, activeId) {
   </article>`;
 }
 
-function drawChapter({ focusNext = false } = {}) {
+function drawChapter({ focusNext = false, keep = false } = {}) {
   const chs = chapters();
   S.chapter = Math.min(S.chapter, chs.length - 1);
   const ch = chs[S.chapter];
@@ -269,8 +284,8 @@ function drawChapter({ focusNext = false } = {}) {
     } else if (focusNext && allDone) {
       document.getElementById("next")?.scrollIntoView({ behavior: "smooth", block: "end" });
     }
-  }, { keepScroll: focusNext });
-  if (!focusNext) track("hbti_chapter_view", { chapter: ch.id });
+  }, { keepScroll: focusNext || keep });
+  if (!focusNext && !keep) track("hbti_chapter_view", { chapter: ch.id });
 }
 
 function answerAndAdvance(id, value, extra) {
@@ -292,6 +307,25 @@ function bindChapter() {
     setTimeout(() => answerAndAdvance(b.dataset.q, b.dataset.v), 120);
   });
   on("[data-num]", "click", (e) => answerAndAdvance(e.currentTarget.dataset.q, Number(e.currentTarget.dataset.num)));
+  on("[data-mv]", "click", (e) => {
+    const b = e.currentTarget, id = b.dataset.multi, v = b.dataset.mv;
+    S.draftMulti = S.draftMulti || {};
+    let cur = S.draftMulti[id] || (Array.isArray(S.answers[id]) ? [...S.answers[id]] : []);
+    if (b.dataset.excl === "1") cur = cur.includes(v) ? [] : [v];
+    else {
+      cur = cur.filter((x) => !D.bio.questions.find((q) => q.id === id).options.find((o) => o.value === x)?.exclusive);
+      cur = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v];
+    }
+    S.draftMulti[id] = cur;
+    if (id in S.answers) { const a = { ...S.answers }; delete a[id]; S.answers = a; }
+    drawChapter({ focusNext: false, keep: true });
+  });
+  on("[data-multiok]", "click", (e) => {
+    const id = e.currentTarget.dataset.multiok;
+    const cur = S.draftMulti?.[id] || (Array.isArray(S.answers[id]) ? S.answers[id] : []);
+    if (!cur.length) { toast("하나 이상 골라 주세요"); return; }
+    answerAndAdvance(id, cur);
+  });
   on("[data-time]", "change", (e) => answerAndAdvance(e.currentTarget.dataset.time, Number(e.currentTarget.value)));
   on("[data-timeok]", "click", (e) => {
     const id = e.currentTarget.dataset.timeok;
@@ -313,11 +347,11 @@ function bindChapter() {
   on("[data-labs]", "click", (e) => {
     const card = e.currentTarget.closest(".qitem");
     if (e.currentTarget.dataset.labs === "skip") {
-      const extra = Object.fromEntries(D.labs.fields.map((f) => [f.id, undefined]));
+      const extra = Object.fromEntries([...D.labs.fields.map((f) => [f.id, undefined]), ["lab_when", undefined]]);
       const a = { ...S.answers }; for (const k of Object.keys(extra)) delete a[k]; S.answers = a;
       return answerAndAdvance("labs", "skip");
     }
-    const extra = {};
+    const extra = { lab_when: card.querySelector("[data-labwhen]").value };
     let bad = false;
     card.querySelectorAll("[data-lab]").forEach((inp) => {
       if (inp.value === "") return;
@@ -326,7 +360,7 @@ function bindChapter() {
       else extra[inp.dataset.lab] = v;
     });
     if (bad) { card.querySelector(".err").hidden = false; return; }
-    answerAndAdvance("labs", Object.keys(extra).length ? "given" : "skip", extra);
+    answerAndAdvance("labs", Object.keys(extra).length > 1 ? "given" : "skip", extra);
   });
   on("#next", "click", finishChapter);
 }
@@ -422,7 +456,7 @@ function drawConsent() {
       <label class="consent">
         <input type="checkbox" id="consent" ${S.consent ? "checked" : ""}>
         <span><b>(선택) 응답 저장에 동의해요</b><br>
-        잠·운동·식사·스트레스 응답은 법으로 보호하는 <b>민감정보</b>예요. 동의하면 이름이나 연락처 없이 무작위 번호로만 저장하고, 서비스를 개선하는 데만 써요. 동의하지 않아도 결과는 똑같이 볼 수 있어요.</span>
+        잠·운동·식사·스트레스 응답과 건강검진 수치는 법으로 보호하는 <b>민감정보</b>예요. 동의하면 이름이나 연락처 없이 무작위 번호로만 저장하고, 서비스를 개선하는 데만 써요. 동의하지 않아도 결과는 똑같이 볼 수 있어요.</span>
       </label>
       <button class="btn primary big" id="finish">결과 보기</button>
     </section>`, () => {
@@ -486,7 +520,7 @@ function startMissions(r, announce) {
   const sameDay = old && ymd(new Date(old.start)) === ymd();
   const t = {
     start: sameDay ? old.start : new Date().toISOString(), code: r.code,
-    missions: r.missions.map((m) => ({ id: m.id, title: m.title, goal: m.goal })),
+    missions: r.missions.map((m) => ({ id: m.id, title: m.title, goal: m.goal, cue: m.cue, startDay: m.startDay })),
     checks: sameDay ? old.checks : {}
   };
   store.set(MISSION_KEY, t);
@@ -537,7 +571,11 @@ function statusChip(st) {
 }
 
 function domainBars(domains, lite) {
-  return `<div class="dbars">${Object.values(domains).map((d) => `
+  return `<div class="dbars">${Object.values(domains).map((d) => d.display === "status" && d.score !== null ? `
+    <div class="dbar status-only">
+      <span class="dname">${h(d.name)}</span>
+      <span class="dstate">${statusChip(d.status)}</span>
+    </div>` : `
     <div class="dbar${d.score === null ? " locked" : ""}">
       <span class="dname">${h(d.name)}</span>
       <div class="dtrack">${d.score === null ? "" : `<div class="dfill" style="width:${d.score}%"></div>`}</div>
@@ -561,11 +599,13 @@ function insightCard(i, big) {
 function missionCard(m, i) {
   return `
     <article class="mission${m.main ? " main" : ""}">
-      <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 이것만은 꼭" : `미션 ${i + 1}`}</div><h3>${h(m.title)}</h3></div></div>
+      <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 1주차부터" : `미션 ${i + 1} · ${m.startWeek}주차부터`}</div><h3>${h(m.title)}</h3></div></div>
       ${m.why ? `<p class="mwhy"><b>왜 나에게?</b> ${h(m.why)}</p>` : ""}
+      ${m.cue ? `<p class="mcue"><b>언제</b> ${h(m.cue)}</p>` : ""}
       <p class="mhow"><b>이렇게</b> ${h(m.action)}</p>
       <p class="mgoal"><b>성공 기준</b> ${h(m.goal)}</p>
-      ${why(m.source, m.grade)}
+      ${m.planB ? `<p class="mplanb"><b>못 한 날엔</b> ${h(m.planB)}</p>` : ""}
+      ${why(m.source, m.grade, "action")}
     </article>`;
 }
 
@@ -575,7 +615,7 @@ function recCard(r, label) {
       ${label ? `<div class="eyebrow">${h(label)}</div>` : ""}
       <h3>${h(r.title)}</h3>
       <p>${h(r.action)}</p>
-      ${why(r.source, r.grade)}
+      ${why(r.source, r.grade, "action")}
     </article>`;
 }
 
@@ -629,19 +669,23 @@ function domainSection(d, open) {
     <details class="domain"${open ? " open" : ""}>
       <summary>
         <span class="dtitle">${h(d.name)}</span>
-        <span class="dscore">${d.score === null ? "–" : d.score}</span>
+        ${d.display === "status" ? "" : `<span class="dscore">${d.score === null ? "–" : d.score}</span>`}
         ${statusChip(d.status)}
       </summary>
       <div class="dbody">
         <p class="muted small">${h(d.intro)}</p>
-        ${d.findings.length ? `<h4>지금 상태</h4>${d.findings.map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("")}` : ""}
+        ${d.findings.filter((x) => !x.sensitive).length ? `<h4>지금 상태</h4>${d.findings.filter((x) => !x.sensitive).map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("")}` : ""}
+        ${d.findings.some((x) => x.sensitive) ? `<details class="sensitive"><summary>몸무게·허리둘레 결과 보기</summary>${d.findings.filter((x) => x.sensitive).map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("")}</details>` : ""}
         ${d.labs.length ? `<h4>건강검진 수치</h4>
           <table class="labs"><thead><tr><th>항목</th><th>수치</th><th>판정</th></tr></thead><tbody>
           ${d.labs.map((l) => `<tr><td>${h(l.name)}</td><td>${h(l.value)} <small>${h(l.unit)}</small></td><td><span class="lab ${h(l.status)}">${h(l.label)}</span></td></tr>
             <tr class="labtext"><td colspan="3">${h(l.text)} <small class="muted">· ${h(l.source)}</small></td></tr>`).join("")}
-          </tbody></table><p class="fine">${h(D.labs.note)}</p>` : ""}
+          </tbody></table>
+          ${d.labsOld ? `<p class="note-box">${h(D.labs.old_note)}</p>` : ""}
+          ${d.labNotes.map((n) => `<p class="note-box">${h(n)}</p>`).join("")}
+          <p class="fine">${h(D.labs.note)}</p>` : ""}
         ${d.good.length ? `<h4>잘하고 있는 점</h4><ul class="lines good">${d.good.map((x) => `<li>${h(x.text)}</li>`).join("")}</ul>` : ""}
-        ${d.actions.length ? `<h4>추천 행동</h4>${d.actions.map((a) => `<div class="finding"><b>${h(a.title)}</b><p>${h(a.action)}</p>${why(a.source, a.grade)}</div>`).join("")}` : ""}
+        ${d.actions.length ? `<h4>추천 행동</h4>${d.actions.map((a) => `<div class="finding"><b>${h(a.title)}</b><p>${h(a.action)}</p>${why(a.source, a.grade, "action")}</div>`).join("")}` : ""}
         ${!d.findings.length && !d.labs.length && !d.actions.length ? `<p>이 영역은 지금처럼만 유지하면 돼요.</p>` : ""}
       </div>
     </details>`;
@@ -653,7 +697,7 @@ function suppSection(s) {
   if (s.status === "gated") body = `<p>${h(s.message)}</p>`;
   else {
     body = s.items.length
-      ? s.items.map((x) => `<article class="rec"><h3>${h(x.name)}</h3><p>${h(x.text)}</p>${why(x.source, x.grade)}</article>`).join("")
+      ? s.items.map((x) => `<article class="rec"><h3>${h(x.name)}</h3><p>${h(x.text)}</p>${why(x.source, x.grade, "action")}</article>`).join("")
       : `<p class="muted">지금 답변으로는 꼭 필요한 영양제가 없어요. 음식이 먼저예요.</p>`;
     body += s.notes.map((n) => `<p class="note-box">${h(n.text)}</p>`).join("");
     body += `<p class="muted small">${h(s.dose_note)}</p>`;
@@ -682,8 +726,9 @@ function drawResult() {
     dashboard: `
       <section class="card dashboard">
         <div class="overall">
-          <div><div class="eyebrow">종합 건강 점수</div><div class="big-num">${r.overall ?? "–"}<small>/100</small></div></div>
-          <p class="muted small">6개 영역 평균이에요. 진단이 아니라 생활 습관 점수예요.</p>
+          <div><div class="eyebrow">생활 습관 점수</div><div class="big-num">${r.overall ?? "–"}<small>/100</small></div>
+            ${r.overall != null ? statusChip(E.statusOf(r.overall, D)) : ""}</div>
+          <p class="muted small">마음 영역을 뺀 5개 영역의 평균이에요. 자기 보고로 계산한 참고 점수이고, 건강 상태를 진단하지 않아요.</p>
         </div>
         ${domainBars(r.domains)}
       </section>`,
@@ -710,7 +755,8 @@ function drawResult() {
     missions: `
       <section class="block missions">
         <h2 class="sec">나의 30일 미션 ${r.missions.length}가지</h2>
-        <p class="muted">내 답변에서 효과가 가장 클 행동만 골랐어요. 1번은 30일 동안 꼭, 나머지는 되는 만큼만 해요.</p>
+        <p class="muted">내 답변에서 효과가 가장 클 행동만 골랐어요. 한꺼번에 하면 지치기 쉬워서, <b>1주차엔 핵심 미션 하나만</b> 하고 한 주에 하나씩 더해요.</p>
+        <p class="note">습관이 자리 잡는 데는 평균 2달쯤 걸려요. 30일은 시작점이에요. 못 한 날이 있어도 다음 날 다시 하면 돼요.</p>
         ${r.missions.map(missionCard).join("")}
         ${r.plan.food ? `<div class="pair"><div class="eyebrow">덤: 음식 하나 더하고, 하나 줄이기</div>
           <div class="pair-row">${recCard(r.plan.food.add, "더하기")}${recCard(r.plan.food.reduce, "줄이기")}</div></div>` : ""}
@@ -795,10 +841,11 @@ function drawResult() {
     ${r.sections.map((s) => parts[s] || "").join("")}
     <footer class="foot">
       <p><b>${h(D.safety.disclaimer)}</b></p>
-      <p class="fine">근거 등급 · A ${h(D.recs.grades.A)} · B ${h(D.recs.grades.B)} · C ${h(D.recs.grades.C)}</p>
+      <p class="fine">근거 등급 · A ${h(D.recs.grades.A)} · B ${h(D.recs.grades.B)} · C ${h(D.recs.grades.C)}<br>'근거'는 그 사실이 맞다는 근거, '효과 근거'는 그 행동이 효과가 있다는 근거예요.</p>
       <div class="row no-print">
         <button class="btn ghost small" id="print">리포트 PDF로 저장</button>
         <button class="btn ghost small" id="home">처음으로</button>
+        <button class="btn ghost small" id="wipe">이 기기에서 기록 지우기</button>
       </div>
     </footer>`, bindResult);
   S.justDeep = false;
@@ -815,6 +862,7 @@ function bindResult() {
   on(".domain", "toggle", (e) => { if (e.currentTarget.open) track("hbti_domain_open"); });
   on("#deep", "click", startDeep);
   on("#home", "click", () => { S.mode = "intro"; draw(); });
+  on("#wipe", "click", wipeLocal);
   on("#print", "click", () => { track("hbti_print"); $app.querySelectorAll("details").forEach((d) => { d.open = true; }); window.print(); });
   on("#card", "click", () => shareCard(r));
   on("#invite", "click", async () => {
@@ -837,6 +885,15 @@ function bindResult() {
     track("hbti_empathy", { score: n, code: r.code });
     $app.querySelector("#empathy").innerHTML = `<p>고마워요!</p>`;
   });
+}
+
+function wipeLocal() {
+  if (!confirm("이 기기에 저장된 결과와 미션 기록을 모두 지울까요? 되돌릴 수 없어요.")) return;
+  try { [HISTORY_KEY, MISSION_KEY, PID_KEY].forEach((k) => localStorage.removeItem(k)); } catch { /* 무시 */ }
+  S.result = null; S.prev = null; S.answers = {}; S.mode = "intro";
+  track("hbti_wipe");
+  toast("이 기기의 기록을 지웠어요");
+  draw();
 }
 
 /* ---------- 공유 카드 (9:16) ---------- */

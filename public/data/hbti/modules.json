@@ -1373,7 +1373,14 @@
             ]
           }
         }
-      ]
+      ],
+      "display": "status",
+      "in_overall": false,
+      "status_labels": {
+        "good": "여유가 있어요",
+        "fair": "조금 지쳐 있어요",
+        "care": "많이 지쳐 있어요"
+      }
     },
     {
       "id": "substances",
@@ -1514,7 +1521,7 @@
               ]
             ]
           },
-          "prompt": "한 번에 남성은 7잔, 여성은 5잔 넘게 마시는 날은?",
+          "prompt": "한 번에 남성은 소주 7잔, 여성은 소주 5잔 넘게 마시는 날은?",
           "options": [
             {
               "value": "never",
@@ -1537,7 +1544,7 @@
               "score": 10
             }
           ],
-          "hint": "소주 기준이에요. 맥주 한 캔(355ml)도 1잔으로 봐요.",
+          "hint": "맥주 한 캔(355ml)은 소주 2잔쯤이에요. 남성 7잔 ≈ 맥주 3~4캔, 여성 5잔 ≈ 맥주 2~3캔.",
           "depth": 2
         },
         {
@@ -1830,26 +1837,16 @@
           "id": "f_meds",
           "type": "choice",
           "trigger": true,
-          "prompt": "지금 먹는 약이 있거나, 임신·수유 중인가요?",
+          "prompt": "지금 꾸준히 먹는 약이 있나요?",
           "options": [
             {
               "value": "none",
-              "label": "해당 없어요",
+              "label": "없어요",
               "score": 50
             },
             {
               "value": "meds",
-              "label": "먹는 약이 있어요",
-              "score": 50
-            },
-            {
-              "value": "pregnant",
-              "label": "임신·수유 중이에요",
-              "score": 50
-            },
-            {
-              "value": "both",
-              "label": "둘 다예요",
+              "label": "있어요",
               "score": 50
             }
           ],

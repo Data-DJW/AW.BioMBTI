@@ -65,19 +65,9 @@
       "id": "sleep_enough",
       "priority": 85,
       "condition": {
-        "all": [
-          {
-            "gte": [
-              "$SD_avg",
-              7
-            ]
-          },
-          {
-            "lte": [
-              "$SD_avg",
-              9
-            ]
-          }
+        "eq": [
+          "$sleep_ok",
+          true
         ]
       },
       "text": "주 평균 {SD_avg}시간, 잠을 충분히 자요.",
@@ -440,9 +430,9 @@
       "priority": 88,
       "plan": "phone_down",
       "condition": {
-        "lt": [
-          "$SD_avg",
-          6.5
+        "eq": [
+          "$short_sleep",
+          true
         ]
       },
       "text": "잠이 조금 모자라요. 30분만 일찍 자 봐요."

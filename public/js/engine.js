@@ -112,6 +112,7 @@ export function evalCond(c, f) {
     case "not": return !evalCond(a, f);
     case "has": { const v = val(a, f); return v !== undefined && v !== null && v !== ""; }
     case "in": { const v = val(a[0], f); return v !== undefined && a[1].includes(v); }
+    case "includes": { const v = val(a[0], f); return Array.isArray(v) && v.includes(a[1]); }
     case "ne": { const v = val(a[0], f); return v !== val(a[1], f); }
     case "eq": { const v = val(a[0], f); return v !== undefined && v === val(a[1], f); }
     default: {
@@ -213,7 +214,9 @@ export function analyze(answers, data, now = new Date()) {
     f["a_" + id] = v;
     const q = qmap[id];
     if (!q) continue;
-    if (q.options) {
+    if (q.type === "multi" && Array.isArray(v)) {
+      f[id + "_label"] = q.options.filter((o) => v.includes(o.value)).map((o) => o.label).join(", ");
+    } else if (q.options) {
       const i = q.options.findIndex((o) => o.value === v);
       if (i >= 0) {
         f[id + "_idx"] = i;
@@ -236,6 +239,11 @@ export function analyze(answers, data, now = new Date()) {
     f.bmiUnder = f.bmi < 18.5;
     f.bmiLow = f.bmi < 17;
   }
+  const dx = Array.isArray(answers.dx) ? answers.dx : [];
+  for (const k of ["htn", "dm", "lipid", "heart", "liver", "other"]) f["dx_" + k] = dx.includes(k);
+  f.has_dx = dx.some((k) => k !== "none");
+  f.pregnant = answers.pregnant === "pregnant" || answers.pregnant === "nursing";
+  f.caffeine_limit_text = f.pregnant ? "300mg(임신·수유 중 기준)" : "400mg";
   f.shift = answers.job_sub === "shift" || answers.c8 === "shift";
   f.indoor = ["student", "freelance", "none"].includes(answers.job) || answers.job_sub === "office";
   f.winter = isWinter(now);
@@ -251,6 +259,11 @@ export function analyze(answers, data, now = new Date()) {
       MSW: s.MSW, MSF: s.MSF, MSFsc: s.MSFsc,
       MSW_str: fmtKo(s.MSW), MSF_str: fmtKo(s.MSF), MSFsc_str: fmtKo(s.MSFsc)
     });
+    // 나이별 권장 수면: 10대 8~10시간, 성인 7~9시간 (미국수면의학회)
+    const need = f.isTeen ? [8, 10] : [7, 9];
+    f.sleep_need_text = f.isTeen ? "10대는 8~10시간 자는 게 좋아요." : "성인은 7시간 이상 자는 게 좋아요.";
+    f.short_sleep = f.SD_avg < need[0] - 0.5;
+    f.sleep_ok = f.SD_avg >= need[0] && f.SD_avg <= need[1];
     f.SJL_dir_word = s.SJL_signed >= 0 ? "늦게" : "일찍";
     f.SJL_dir_verb = s.SJL_signed >= 0 ? "늦어져요" : "빨라져요";
     f.jetlag_city = JETLAG.find(([lim]) => s.SJL < lim)[1];
@@ -387,6 +400,7 @@ export function labFacts(answers, f, labs) {
     out.waist_cut = labs.mets.waist[sexKey];
     out.waist_over = waist >= out.waist_cut;
   }
+  const dx = Array.isArray(answers.dx) ? answers.dx : [];
   const items = [];
   const sbp = num("lab_sbp"), dbp = num("lab_dbp");
   if (sbp !== undefined && dbp !== undefined) {
@@ -400,16 +414,30 @@ export function labFacts(answers, f, labs) {
     const b = band(it.bands, v);
     items.push({ id: it.id, name: it.name, value: String(v), unit: it.unit, status: b.status, label: b.label, text: b.text, source: it.source });
   }
+  // 진단 질환에 따라 해석을 보완
+  const ldl = items.find((x) => x.id === "lab_ldl");
+  if (ldl && labs.dx_notes) {
+    const v = Number(ldl.value);
+    if (dx.includes("heart") && v >= 70) Object.assign(ldl, { status: "see", label: "목표보다 높음", text: labs.dx_notes.heart });
+    else if (dx.includes("dm") && v >= 100) Object.assign(ldl, { status: v >= 130 ? "see" : "watch", label: "목표보다 높음", text: labs.dx_notes.dm });
+  }
+  const bpItem = items.find((x) => x.id === "bp");
+  if (bpItem && dx.includes("htn") && labs.dx_notes) {
+    bpItem.text = `${bpItem.text} ${labs.dx_notes.htn}`;
+    if (sbp < 130 && dbp < 80) Object.assign(bpItem, { status: "ok", label: "치료 목표 범위" });
+  }
   out.labs = items;
   out.labs_see = items.some((x) => x.status === "see");
-  // 대사증후군 기준 (입력된 값만 센다)
+  out.labs_old = items.length > 0 && answers.lab_when !== undefined && answers.lab_when !== "<1y";
+  out.dx_lab_notes = labs.dx_notes ? dx.filter((k) => labs.dx_notes[k]).map((k) => labs.dx_notes[k]) : [];
+  // 대사증후군 기준 (입력된 값만 센다, 치료 중이면 해당으로 본다)
   const m = labs.mets;
   const crit = [];
   if (waist !== undefined) crit.push(waist >= m.waist[sexKey]);
-  if (num("lab_tg") !== undefined) crit.push(num("lab_tg") >= m.tg);
+  if (num("lab_tg") !== undefined) crit.push(num("lab_tg") >= m.tg || dx.includes("lipid"));
   if (num("lab_hdl") !== undefined) crit.push(num("lab_hdl") < m.hdl[sexKey]);
-  if (sbp !== undefined && dbp !== undefined) crit.push(sbp >= m.sbp || dbp >= m.dbp);
-  if (num("lab_glucose") !== undefined) crit.push(num("lab_glucose") >= m.glucose);
+  if (sbp !== undefined && dbp !== undefined) crit.push(sbp >= m.sbp || dbp >= m.dbp || dx.includes("htn"));
+  if (num("lab_glucose") !== undefined) crit.push(num("lab_glucose") >= m.glucose || dx.includes("dm"));
   out.mets_known = crit.length;
   out.mets_count = crit.filter(Boolean).length;
   return out;
@@ -422,7 +450,7 @@ export function componentScores(f) {
   const c = {};
   const step = (v, table) => table.find(([lim]) => v < lim)[1];
   if (typeof f.SD_avg === "number") {
-    const d = f.SD_avg;
+    const d = f.isTeen ? f.SD_avg - 1 : f.SD_avg; // 10대는 권장 수면이 1시간 더 길다
     c.cs_sleep_dur = d < 5 ? 10 : d < 6 ? 35 : d < 6.5 ? 60 : d < 7 ? 80 : d <= 9 ? 100 : d <= 10 ? 75 : 50;
     c.cs_sjl = step(f.SJL, [[0.5, 100], [1, 80], [2, 50], [3, 25], [Infinity, 10]]);
   }
@@ -472,14 +500,19 @@ export function domainScores(facts, data) {
       if (typeof v === "number") { have += w; sum += v * w; }
     }
     const score = have / total >= 0.5 ? Math.round(sum / have) : null;
-    out[m.id] = { id: m.id, name: m.name, score, status: score === null ? null : statusOf(score, data), coverage: Math.round((have / total) * 100) };
+    let status = score === null ? null : statusOf(score, data);
+    if (status && m.status_labels) status = { ...status, label: m.status_labels[status.key] };
+    out[m.id] = {
+      id: m.id, name: m.name, score, status, coverage: Math.round((have / total) * 100),
+      display: m.display || "score", inOverall: m.in_overall !== false
+    };
   }
   return out;
 }
 
 export function overallScore(domains) {
-  const v = Object.values(domains).map((d) => d.score).filter((x) => x !== null);
-  return v.length >= 4 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+  const v = Object.values(domains).filter((d) => d.inOverall).map((d) => d.score).filter((x) => x !== null);
+  return v.length >= 3 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
 }
 
 /* ---------- 인사이트 ---------- */
@@ -493,7 +526,7 @@ export function matchInsights(facts, data, { preview = false } = {}) {
       return {
         id: r.id, domain: r.domain, title: r.title, text: fill(r.template, facts),
         grade: r.evidence_grade, source: r.source, plan: r.plan ?? null,
-        praise: !!r.praise, surprise: r.surprise_score + boost
+        praise: !!r.praise, sensitive: !!r.sensitive, surprise: r.surprise_score + boost
       };
     })
     .sort((a, b) => b.surprise - a.surprise);
@@ -514,7 +547,8 @@ export function resolveRec(id, facts, data) {
   return {
     id, category: item.category, group: item.group, domain: item.domain,
     impact: item.impact ?? 1, effort: item.effort ?? 1, goal: item.goal ?? "",
-    timeline: item.timeline ?? null,
+    timeline: item.timeline ?? null, cue: fill(item.cue ?? "", facts), planB: fill(item.plan_b ?? "", facts),
+    intense: !!item.intense,
     title: fill(v.title ?? item.title, facts),
     action: fill(v.action ?? item.action, facts),
     grade: item.evidence_grade, source: item.source
@@ -540,8 +574,9 @@ function recAllowed(id, facts, hidden, data) {
   const item = data.recs.items[id];
   if (!item) return false;
   if (hidden.includes(item.category)) return false;
+  if (item.intense && hidden.includes("intense")) return false;
   if (!evalCond(item.condition, facts)) return false;
-  if (facts.shift && (item.group === "wake" || item.group === "light")) return false;
+  if (facts.shift && id !== "shift_anchor" && (item.group === "wake" || item.group === "light")) return false;
   return true;
 }
 
@@ -573,7 +608,12 @@ export function priorityActions(facts, domains, insights, hidden, data) {
 
 export function buildPlan(facts, code, insights, improvements, hidden, data, priorities = null) {
   const t = data.types.types[code];
-  const coreId = facts.shift ? "shift_anchor" : t.lever;
+  let coreId = facts.shift ? "shift_anchor" : t.lever;
+  if (!recAllowed(coreId, facts, hidden, data)) {
+    const alt = [...(priorities || []).map((p) => p.id), ...insights.filter((i) => !i.praise).map((i) => i.plan), ...data.recs.fallback_supports]
+      .filter(Boolean).find((id) => recAllowed(id, facts, hidden, data));
+    coreId = alt || "walk_more";
+  }
   const core = resolveRec(coreId, facts, data);
   const groupsOf = (id) => [data.recs.items[id].group, ...(data.recs.items[id].also_groups || [])];
   const usedGroups = new Set(groupsOf(coreId));
@@ -630,7 +670,9 @@ export function buildMissions(plan, insights, improvements, domains, data) {
     let why = ins?.text || imp?.text || "";
     if (!why && dom?.score != null) why = `${dom.name} 점수가 ${dom.score}점이에요. 여기서 가장 쉽게 올릴 수 있는 행동이에요.`;
     if (!why && i === 0) why = "내 유형에서 가장 먼저 바꾸면 좋은 습관이에요.";
-    return { ...r, why, main: i === 0 };
+    // 한 번에 다 하지 않도록 1주차엔 핵심 하나, 이후 한 주에 하나씩 연다
+    const startDay = [1, 8, 15, 22, 22][i] ?? 22;
+    return { ...r, why, main: i === 0, startDay, startWeek: Math.ceil(startDay / 7) };
   });
 }
 
@@ -700,8 +742,10 @@ export function buildResult(answers, data, now = new Date()) {
   const type = data.types.types[a.code];
   const safety = safetyFlags(f, data);
   const hidden = [...new Set(safety.flatMap((s) => s.hide))];
-  const insights = matchInsights(f, data).filter((i) => !(hidden.includes("food") && i.domain === "nutrition"));
-  const top = insights.filter((i) => !i.praise).slice(0, 2);
+  const insights = matchInsights(f, data)
+    .filter((i) => !(hidden.includes("food") && i.domain === "nutrition"))
+    .filter((i) => !(hidden.includes("weight") && i.sensitive));
+  const top = insights.filter((i) => !i.praise && !i.sensitive).slice(0, 2);
   const praise = insights.filter((i) => i.praise);
   const strengths = [
     ...praise.map((p) => ({ id: p.id, domain: p.domain, text: p.text })),
@@ -727,7 +771,9 @@ export function buildResult(answers, data, now = new Date()) {
     findings: insights.filter((i) => i.domain === m.id && !i.praise),
     good: [...praise.filter((p) => p.domain === m.id), ...pickRules(data.summary.strengths.filter((s) => s.domain === m.id), f, 3)].slice(0, 3),
     actions: (priorities || []).filter((p) => p.domain === m.id).slice(0, 3),
-    labs: m.id === "body" ? (f.labs || []) : []
+    labs: m.id === "body" ? (f.labs || []) : [],
+    labsOld: m.id === "body" && !!f.labs_old,
+    labNotes: m.id === "body" ? (f.dx_lab_notes || []) : []
   }));
 
   const sections = ["type"];
