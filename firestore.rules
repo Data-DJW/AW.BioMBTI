@@ -1,17 +1,35 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 참여자는 응답을 "추가"만 할 수 있고, 다른 사람 응답을 읽거나 수정할 수 없습니다.
-    // 응답 데이터는 Firebase 콘솔에서 운영자만 확인합니다.
-    match /responses/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['type', 'answers', 'createdAt'])
-                    && request.resource.data.type is string
-                    && request.resource.data.type.size() <= 8
-                    && request.resource.data.answers is list
-                    && request.resource.data.answers.size() <= 100
+    // 동의한 사용자의 응답만 "추가"할 수 있다. 읽기·수정·삭제는 누구도 불가 (운영자는 콘솔에서 확인).
+    // 분석용(가명) 결과와 원 답변은 컬렉션을 분리해 저장한다. 둘은 무작위 pid로만 연결된다.
+
+    match /hbti_results/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['pid', 'v', 'code', 'axes', 'recovery', 'age', 'sex', 'job', 'season', 'deep', 'createdAt'])
+                    && request.resource.data.pid is string && request.resource.data.pid.size() <= 40
+                    && request.resource.data.v is string && request.resource.data.v.size() <= 20
+                    && request.resource.data.code is string && request.resource.data.code.matches('^[LO][SW][MC][BG]$')
+                    && request.resource.data.axes is map && request.resource.data.axes.size() == 4
+                    && request.resource.data.recovery is int
+                    && request.resource.data.age is string && request.resource.data.age.size() <= 10
+                    && request.resource.data.sex is string && request.resource.data.sex.size() <= 10
+                    && request.resource.data.job is string && request.resource.data.job.size() <= 20
+                    && request.resource.data.season is string && request.resource.data.season.size() <= 10
+                    && request.resource.data.deep is bool
                     && request.resource.data.createdAt == request.time;
       allow read, update, delete: if false;
     }
+
+    match /hbti_answers/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['pid', 'v', 'stage', 'answers', 'createdAt'])
+                    && request.resource.data.pid is string && request.resource.data.pid.size() <= 40
+                    && request.resource.data.v is string && request.resource.data.v.size() <= 20
+                    && request.resource.data.stage in ['core', 'deep']
+                    && request.resource.data.answers is map && request.resource.data.answers.size() <= 80
+                    && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

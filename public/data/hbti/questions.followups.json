@@ -1,0 +1,153 @@
+{
+  "version": "followups-1",
+  "_note": "trigger는 분석 facts에 대한 조건식. 위에서부터 순서대로 묻고, final 문항은 항상 마지막. depth는 최대 2.",
+  "max_total": 12,
+  "questions": [
+    {
+      "id": "f_caffeine", "depth": 1, "type": "time",
+      "trigger": true, "feeds": ["caffeine_cutoff"],
+      "prompt": "마지막으로 카페인(커피·에너지드링크·진한 차)을 마시는 시각은 보통 언제인가요?",
+      "range": ["06:00", "00:00"], "default": "15:00",
+      "none_option": "카페인은 안 마셔요"
+    },
+    {
+      "id": "f_snore", "depth": 1, "type": "choice",
+      "trigger": true, "feeds": ["sleep_apnea_flag"],
+      "prompt": "코를 곤다는 말을 들은 적 있나요?",
+      "options": [
+        { "value": "yes", "label": "네, 들은 적 있어요" },
+        { "value": "no", "label": "아니요" },
+        { "value": "unknown", "label": "잘 모르겠어요" }
+      ]
+    },
+    {
+      "id": "f_dozing", "depth": 1, "type": "choice",
+      "trigger": true, "feeds": ["sleep_apnea_flag"],
+      "prompt": "낮에 앉아 있다가 꾸벅 조는 때가 자주 있나요?",
+      "options": [
+        { "value": "yes", "label": "자주 있어요" },
+        { "value": "no", "label": "거의 없어요" }
+      ]
+    },
+    {
+      "id": "f_mood", "depth": 1, "type": "choice",
+      "trigger": { "gte": ["$r3_idx", 2] }, "feeds": ["mood_signal"],
+      "prompt": "최근 2주 동안, 흥미가 떨어지거나 기분이 가라앉은 날이 많았나요?",
+      "options": [
+        { "value": "yes", "label": "네, 많았어요" },
+        { "value": "no", "label": "그렇지는 않아요" }
+      ]
+    },
+    {
+      "id": "f_coping", "depth": 1, "type": "choice",
+      "trigger": { "gte": ["$r3_idx", 2] }, "feeds": ["stress_relief"],
+      "prompt": "스트레스는 주로 어떻게 푸나요?",
+      "options": [
+        { "value": "eat", "label": "먹기" },
+        { "value": "alcohol", "label": "술" },
+        { "value": "sleep", "label": "잠" },
+        { "value": "exercise", "label": "운동" },
+        { "value": "people", "label": "사람 만나기·수다" },
+        { "value": "endure", "label": "그냥 참아요" }
+      ]
+    },
+    {
+      "id": "f_prebed", "depth": 1, "type": "choice",
+      "trigger": { "lt": ["$SD_avg", 6.5] }, "feeds": ["phone_down"],
+      "prompt": "자기 전 1시간 동안 주로 뭘 하나요?",
+      "options": [
+        { "value": "phone", "label": "폰" },
+        { "value": "video", "label": "영상(TV·OTT)" },
+        { "value": "work", "label": "일·공부" },
+        { "value": "rest", "label": "독서·휴식" }
+      ]
+    },
+    {
+      "id": "f_noex", "depth": 1, "type": "choice",
+      "trigger": { "eq": ["$c9_idx", 0] }, "feeds": ["move_step"],
+      "prompt": "운동을 안 하게 되는 가장 큰 이유는?",
+      "options": [
+        { "value": "time", "label": "시간이 없어요" },
+        { "value": "lazy", "label": "귀찮아요" },
+        { "value": "knowhow", "label": "방법을 몰라요" },
+        { "value": "stamina", "label": "체력이 안 돼요" },
+        { "value": "pain", "label": "아픈 곳이 있어요" }
+      ]
+    },
+    {
+      "id": "f_bf_reason", "depth": 1, "type": "choice",
+      "trigger": { "eq": ["$c13_idx", 0] }, "feeds": ["breakfast_add"],
+      "prompt": "아침을 잘 안 먹는 이유는?",
+      "options": [
+        { "value": "appetite", "label": "입맛이 없어요" },
+        { "value": "time", "label": "시간이 없어요" },
+        { "value": "diet", "label": "다이어트 중이에요" },
+        { "value": "never", "label": "원래 안 먹어요" }
+      ]
+    },
+    {
+      "id": "f_sun", "depth": 1, "type": "choice",
+      "trigger": { "eq": ["$indoor", true] }, "feeds": ["vitamin_d_risk"],
+      "prompt": "햇빛 아래 있는 시간은 하루에 얼마나 되나요?",
+      "options": [
+        { "value": "none", "label": "거의 없어요" },
+        { "value": "lt30", "label": "30분 미만" },
+        { "value": "30+", "label": "30분 이상" }
+      ]
+    },
+    {
+      "id": "f_fish", "depth": 1, "type": "choice",
+      "trigger": true, "feeds": ["omega3"],
+      "prompt": "생선(특히 고등어·연어 같은 등푸른 생선)은 일주일에 몇 번 먹나요?",
+      "options": [
+        { "value": "rare", "label": "거의 안 먹어요" },
+        { "value": "1", "label": "주 1회 정도" },
+        { "value": "2+", "label": "주 2회 이상" }
+      ]
+    },
+    {
+      "id": "f_alcohol", "depth": 1, "type": "choice",
+      "trigger": { "any": [{ "eq": ["$a_c8", "social"] }, { "eq": ["$a_f_coping", "alcohol"] }] },
+      "feeds": ["alcohol_sleep"],
+      "prompt": "술은 일주일에 몇 번 마시나요?",
+      "options": [
+        { "value": "none", "label": "거의 안 마셔요" },
+        { "value": "<=1", "label": "주 1회 이하" },
+        { "value": "2-3", "label": "주 2~3회" },
+        { "value": "4+", "label": "주 4회 이상" }
+      ]
+    },
+    {
+      "id": "f_alcohol_amt", "depth": 2, "type": "choice",
+      "trigger": { "in": ["$a_f_alcohol", ["2-3", "4+"]] }, "feeds": ["alcohol_sleep"],
+      "prompt": "한 번 마실 때 보통 얼마나 마시나요?",
+      "options": [
+        { "value": "1-2", "label": "1~2잔" },
+        { "value": "half", "label": "소주 반 병 정도" },
+        { "value": "bottle", "label": "소주 1병 정도" },
+        { "value": "more", "label": "그 이상" }
+      ]
+    },
+    {
+      "id": "f_period", "depth": 1, "type": "choice", "optional": true,
+      "trigger": { "eq": ["$female", true] }, "feeds": ["iron_check"],
+      "prompt": "(선택) 생리량이 많거나, 어지러움을 자주 느끼나요?",
+      "options": [
+        { "value": "yes", "label": "네" },
+        { "value": "no", "label": "아니요" },
+        { "value": "skip", "label": "답하지 않을래요" }
+      ]
+    },
+    {
+      "id": "f_meds", "depth": 1, "type": "choice", "final": true,
+      "trigger": true, "feeds": ["supplement_gate"],
+      "prompt": "복용 중인 약이 있거나, 임신·수유 중인가요?",
+      "options": [
+        { "value": "none", "label": "해당 없어요" },
+        { "value": "meds", "label": "복용 중인 약이 있어요" },
+        { "value": "pregnant", "label": "임신·수유 중이에요" },
+        { "value": "both", "label": "둘 다 해당돼요" }
+      ]
+    }
+  ]
+}

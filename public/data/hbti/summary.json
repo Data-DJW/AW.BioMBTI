@@ -1,0 +1,41 @@
+{
+  "version": "summary-1",
+  "_note": "결과 화면 문구. patterns는 위에서부터 조건이 맞는 것 최대 4줄, strengths/improvements는 priority 높은 순으로 최대 3개.",
+  "patterns": [
+    { "condition": { "has": "$bed_w_str" }, "template": "평일엔 {bed_w_str}에 자고 {wake_w_str}에 일어나요. 주 평균 수면은 {SD_avg}시간이에요." },
+    { "condition": { "gte": ["$SJL", 1] }, "template": "주말엔 수면 중간점이 {SJL}시간 {SJL_dir_word} 움직여요." },
+    { "condition": { "has": "$c4_label" }, "template": "밤 11시엔 '{c4_label}', 머리가 가장 잘 도는 때는 '{c2_label}'이라고 하셨죠." },
+    { "condition": { "has": "$c9_label" }, "template": "숨이 찰 정도의 운동은 '{c9_label}', 앉아 있는 시간은 '{c11_label}'이에요." },
+    { "condition": { "has": "$c13_label" }, "template": "아침은 주 '{c13_label}' 먹고, 단백질 반찬은 '{c14_label}'이에요." }
+  ],
+  "strengths": [
+    { "id": "rhythm_s", "priority": 90, "condition": { "eq": ["$letter_rhythm", "S"] }, "text": "수면 리듬이 일정해요. 건강에 수면시간보다 더 중요하다는 연구도 있어요." },
+    { "id": "move_target", "priority": 88, "condition": { "gte": ["$exMin", 150] }, "text": "주 150분 이상 움직이고 있어요. WHO 권장량을 채운 거예요." },
+    { "id": "sleep_enough", "priority": 85, "condition": { "all": [{ "gte": ["$SD_avg", 7] }, { "lte": ["$SD_avg", 9] }] }, "text": "주 평균 {SD_avg}시간, 잠을 충분히 자고 있어요." },
+    { "id": "strength2", "priority": 80, "condition": { "eq": ["$c12_idx", 2] }, "text": "근력 운동을 주 2회 이상 해요. 많은 사람이 놓치는 부분이에요." },
+    { "id": "protein2", "priority": 78, "condition": { "eq": ["$c14_idx", 2] }, "text": "단백질을 하루 두 끼 이상 챙기고 있어요." },
+    { "id": "veg2", "priority": 76, "condition": { "eq": ["$c16_idx", 2] }, "text": "채소·과일을 하루 두 끼 이상 먹어요." },
+    { "id": "late_ok", "priority": 70, "condition": { "eq": ["$c15_idx", 0] }, "text": "자기 직전에 거의 먹지 않아요. 잠과 소화 모두에 좋은 습관이에요." },
+    { "id": "breakfast5", "priority": 68, "condition": { "eq": ["$c13_idx", 2] }, "text": "아침을 주 5일 이상 챙겨요. 몸 시계를 맞추는 신호가 돼요." },
+    { "id": "sit_low", "priority": 66, "condition": { "lte": ["$c11_idx", 1] }, "text": "앉아 있는 시간이 하루 6시간이 안 돼요." },
+    { "id": "latency_ok", "priority": 64, "condition": { "eq": ["$r1_idx", 0] }, "text": "15분 안에 잠들어요. 잠드는 힘이 좋아요." },
+    { "id": "refreshed", "priority": 62, "condition": { "eq": ["$r4_idx", 0] }, "text": "대부분의 아침에 개운하게 일어나요." },
+    { "id": "stress_ok", "priority": 60, "condition": { "eq": ["$r3_idx", 0] }, "text": "감당이 안 될 만큼 버거운 날이 거의 없어요." },
+    { "id": "clock_l", "priority": 50, "condition": { "eq": ["$letter_clock", "L"] }, "text": "아침에 강한 시계를 가졌어요. 오전 중요한 일정에 유리해요." },
+    { "id": "clock_o", "priority": 50, "condition": { "eq": ["$letter_clock", "O"] }, "text": "저녁에 집중력이 살아나는 시계를 가졌어요. 시간대를 잘 쓰면 큰 무기예요." },
+    { "id": "showed_up", "priority": 1, "condition": true, "text": "오늘 몇 분을 내 몸 상태를 들여다보는 데 썼어요. 아는 것이 첫 번째 레버예요." }
+  ],
+  "improvements": [
+    { "id": "sjl", "priority": 90, "plan": "weekend_wake", "condition": { "all": [{ "gte": ["$SJL", 1] }, { "ne": ["$shift", true] }] }, "text": "주말 기상 시각만 평일에 1시간 안쪽으로 맞춰도 시차 비행이 줄어요." },
+    { "id": "short_sleep", "priority": 88, "plan": "phone_down", "condition": { "lt": ["$SD_avg", 6.5] }, "text": "잠이 조금 모자라요. 잠드는 시각을 30분만 당겨봐요." },
+    { "id": "sitting", "priority": 85, "plan": "sit_breaks", "condition": { "gte": ["$c11_idx", 3] }, "text": "앉아 있는 시간이 길어요. 운동보다 30분마다 일어나는 게 먼저예요." },
+    { "id": "move_low", "priority": 80, "plan": "move_step", "condition": { "lt": ["$exMin", 150] }, "text": "움직임을 지금보다 딱 한 단계만 올려봐요. 처음부터 많이 할 필요 없어요." },
+    { "id": "stress", "priority": 78, "plan": "stress_relief", "condition": { "gte": ["$r3_idx", 2] }, "text": "요즘 버거운 날이 많았어요. 스트레스를 푸는 방법을 하나 바꿔보는 것부터 시작해요." },
+    { "id": "protein", "priority": 70, "plan": "protein_anchor", "category": "food", "condition": { "lte": ["$c14_idx", 1] }, "text": "단백질을 끼니마다 조금씩 나눠 먹으면 좋아요." },
+    { "id": "veg", "priority": 68, "plan": "veg_add", "category": "food", "condition": { "lte": ["$c16_idx", 1] }, "text": "채소 한 접시를 한 끼만 더해봐요." },
+    { "id": "late", "priority": 66, "plan": "late_snack_cut", "category": "food", "condition": { "eq": ["$c15_idx", 2] }, "text": "마지막 식사를 취침 3시간 전으로 당겨봐요." },
+    { "id": "latency", "priority": 64, "plan": "phone_down", "condition": { "gte": ["$r1_idx", 2] }, "text": "잠들기까지 오래 걸려요. 자기 전 1시간을 화면 없이 보내봐요." },
+    { "id": "no_strength", "priority": 50, "plan": "keep_strength", "condition": { "all": [{ "eq": ["$c12_idx", 0] }, { "gte": ["$exMin", 150] }] }, "text": "유산소는 충분해요. 근력 운동 주 2회만 더하면 완성이에요." },
+    { "id": "keep_going", "priority": 1, "condition": true, "text": "지금 습관을 30일 동안 그대로 유지하는 것도 훌륭한 목표예요." }
+  ]
+}

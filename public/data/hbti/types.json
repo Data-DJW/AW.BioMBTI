@@ -1,0 +1,22 @@
+{
+  "version": "types-1",
+  "shift_note": "교대근무 모드: 리듬이 출렁이는 건 근무 형태 때문이에요. 탓할 일이 아니라, 근무 패턴에 맞춘 수면 루틴이 목표예요.",
+  "types": {
+    "LSMB": { "nickname": "시계 같은 사람", "desc": "리듬·움직임·식사가 다 잡힌 완성형 루틴러", "lever": "keep_strength", "mate": "OWMG", "mate_reason": "자유로운 에너지 + 단단한 루틴 = 서로 보완" },
+    "LSMG": { "nickname": "아침 러너, 식단은 자유", "desc": "몸은 부지런하고, 먹는 건 그때그때 유연하게", "lever": "protein_anchor", "mate": "OSMB", "mate_reason": "관리 고수 올빼미의 끼니 루틴 + 나의 아침 에너지" },
+    "LSCB": { "nickname": "단정한 책상 지킴이", "desc": "생활은 반듯하고, 몸만 의자와 조금 친한 상태", "lever": "sit_breaks", "mate": "LWMG", "mate_reason": "반듯한 생활 + 넘치는 활동량, 같이 걸으면 서로 채워져요" },
+    "LSCG": { "nickname": "규칙적인 책상 생존자", "desc": "시간 약속은 잘 지키는 사람. 끼니와 움직임만 채우면 돼요", "lever": "lunch_walk", "mate": "LSMB", "mate_reason": "같은 아침형이라 시간 맞추기 쉽고, 루틴을 그대로 배울 수 있어요" },
+    "LWMB": { "nickname": "주말에 풀리는 종달새", "desc": "평일엔 모범생, 주말엔 시계가 살짝 풀리는 타입", "lever": "weekend_wake", "mate": "LSCB", "mate_reason": "주말에도 시계를 지키는 친구가 주말 아침 운동 메이트로 딱" },
+    "LWMG": { "nickname": "에너지 폭주 종달새", "desc": "많이 움직이는 에너지 부자. 리듬과 식사만 잡으면 날아올라요", "lever": "wake_breakfast", "mate": "OSCB", "mate_reason": "폭주하는 에너지에 차분한 규칙성 한 스푼" },
+    "LWCB": { "nickname": "흔들리는 모범생", "desc": "식사는 잘 챙기는 사람. 수면 리듬과 활동만 다시 맞추면 돼요", "lever": "weekend_wake", "mate": "LSMG", "mate_reason": "아침 러너와 함께면 기상 시각이 저절로 고정돼요" },
+    "LWCG": { "nickname": "지친 종달새", "desc": "일찍 일어나는 체질인데, 지금은 몸이 잠시 따라오지 못하는 상태", "lever": "wake_anchor", "mate": "LSMB", "mate_reason": "가장 안정적인 루틴러와 짧은 아침 산책부터" },
+    "OSMB": { "nickname": "밤의 루틴 마스터", "desc": "늦게 자지만 규칙적이고 잘 관리하는 올빼미", "lever": "morning_light", "mate": "LSMB", "mate_reason": "시간대는 달라도 '규칙성'이라는 공통 언어" },
+    "OSMG": { "nickname": "야행성 운동가", "desc": "밤에 강하고 운동도 하는 사람. 식사만 조금 정리하면 완성", "lever": "late_snack_cut", "mate": "OSCB", "mate_reason": "같은 밤 시간대, 식사 챙기는 올빼미와 야식 대신 밤 산책" },
+    "OSCB": { "nickname": "조용한 밤 장인", "desc": "규칙적인 올빼미. 움직임만 더하면 돼요", "lever": "sit_breaks", "mate": "OSMG", "mate_reason": "밤에 같이 움직일 운동 올빼미가 최고의 짝" },
+    "OSCG": { "nickname": "밤샘 책상형", "desc": "늦은 시간에 집중력이 빛나는 사람. 몸을 위한 장치 몇 개면 충분해요", "lever": "caffeine_cutoff", "mate": "OSMB", "mate_reason": "같은 올빼미 중 관리 고수에게 밤 루틴 배우기" },
+    "OWMB": { "nickname": "출렁이는 운동 올빼미", "desc": "운동과 식사는 좋은데, 수면 시계가 매주 시차 비행 중", "lever": "weekend_wake", "mate": "OSMB", "mate_reason": "운동 취향은 비슷하고, 규칙적인 올빼미가 수면 시계를 잡아줘요" },
+    "OWMG": { "nickname": "자유로운 야생 올빼미", "desc": "활동적이고 자유로운 사람. 시간도 식사도 내 마음대로", "lever": "wake_anchor", "mate": "LSMB", "mate_reason": "자유로운 에너지 + 루틴 = 서로 보완" },
+    "OWCB": { "nickname": "반쯤 지킨 올빼미", "desc": "식사는 지키는 사람. 리듬과 움직임은 다시 세우면 돼요", "lever": "light_wake", "mate": "LWMB", "mate_reason": "식사 잘 챙기는 둘이, 주말 아침 햇빛 산책 약속" },
+    "OWCG": { "nickname": "리셋 대기 올빼미", "desc": "바꿀 게 많다는 건, 좋아질 여지가 가장 크다는 뜻", "lever": "wake_anchor", "mate": "LSCG", "mate_reason": "규칙적인 친구와 '기상 인증' 하나만 같이" }
+  }
+}

@@ -26,6 +26,10 @@ jobs:
         with:
           node-version: 20
 
+      - name: Test
+        if: env.HAS_KEY == 'true'
+        run: node --test tests/*.test.mjs
+
       - name: Write credentials
         if: env.HAS_KEY == 'true'
         env:

@@ -1,0 +1,221 @@
+{
+  "version": "core-1",
+  "_note": "재검사 비교를 위해 핵심 문항(id, options[].value, score)은 바꾸지 않는다. 바꾸면 version을 올릴 것.",
+  "border": [45, 55],
+  "axes": {
+    "clock": {
+      "name": "시계", "letters": ["L", "O"], "labels": ["종달새", "올빼미"],
+      "items": ["c1", "c2", "c3", "c4"],
+      "bio_weight": 0.5, "msfsc_center": "04:30", "msfsc_per_hour": 15
+    },
+    "rhythm": {
+      "name": "리듬", "letters": ["S", "W"], "labels": ["일정형", "출렁형"],
+      "items": ["c5", "c6", "c7", "c8"],
+      "bio_weight": 0.5, "sjl_cut_hours": 1, "shift_cap": 40
+    },
+    "move": {
+      "name": "움직임", "letters": ["M", "C"], "labels": ["무버", "체어"],
+      "items": ["c9", "c10", "c11", "c12"],
+      "target_minutes": 150
+    },
+    "fuel": {
+      "name": "연료", "letters": ["B", "G"], "labels": ["균형형", "즉흥형"],
+      "items": ["c13", "c14", "c15", "c16"]
+    }
+  },
+  "recovery": { "items": ["r1", "r2", "r3", "r4"], "short_sleep_hours": 6, "short_sleep_penalty": 10 },
+  "questions": [
+    {
+      "id": "c1", "section": "core", "axis": "clock", "type": "time",
+      "prompt": "알람 없이 자유롭게 일어나도 되는 날, 보통 몇 시에 눈이 떠지나요?",
+      "range": ["04:00", "13:00"], "default": "08:30",
+      "scoring": { "center": "08:30", "per_hour": 20 }
+    },
+    {
+      "id": "c2", "section": "core", "axis": "clock", "type": "choice",
+      "prompt": "머리가 가장 잘 돌아가는 시간대는?",
+      "options": [
+        { "value": "am", "label": "오전", "score": 100 },
+        { "value": "early_pm", "label": "이른 오후", "score": 67 },
+        { "value": "late_pm", "label": "늦은 오후", "score": 33 },
+        { "value": "night", "label": "밤", "score": 0 }
+      ]
+    },
+    {
+      "id": "c3", "section": "core", "axis": "clock", "type": "choice",
+      "prompt": "아침 8시에 중요한 일정이 있다면?",
+      "options": [
+        { "value": "easy", "label": "거뜬해요", "score": 100 },
+        { "value": "bit", "label": "조금 힘들어요", "score": 67 },
+        { "value": "hard", "label": "많이 힘들어요", "score": 33 },
+        { "value": "worst", "label": "최악이에요", "score": 0 }
+      ]
+    },
+    {
+      "id": "c4", "section": "core", "axis": "clock", "type": "choice",
+      "prompt": "밤 11시의 나는?",
+      "options": [
+        { "value": "asleep", "label": "이미 졸림", "score": 100 },
+        { "value": "sleepy", "label": "슬슬 졸림", "score": 67 },
+        { "value": "awake", "label": "아직 쌩쌩", "score": 33 },
+        { "value": "start", "label": "지금부터 시작", "score": 0 }
+      ]
+    },
+    {
+      "id": "c5", "section": "core", "axis": "rhythm", "type": "choice",
+      "prompt": "평일 기상 시각은 매일 비슷한가요?",
+      "options": [
+        { "value": "same", "label": "거의 같아요", "score": 100 },
+        { "value": "30m", "label": "30분 안쪽 차이", "score": 67 },
+        { "value": "1h", "label": "1시간 정도 차이", "score": 33 },
+        { "value": "random", "label": "들쭉날쭉해요", "score": 0 }
+      ]
+    },
+    {
+      "id": "c6", "section": "core", "axis": "rhythm", "type": "choice",
+      "prompt": "주말에 \"몰아서 자는\" 편인가요?",
+      "options": [
+        { "value": "no", "label": "아니요", "score": 100 },
+        { "value": "sometimes", "label": "가끔", "score": 67 },
+        { "value": "often", "label": "자주", "score": 33 },
+        { "value": "weekly", "label": "거의 매주", "score": 0 }
+      ]
+    },
+    {
+      "id": "c7", "section": "core", "axis": "rhythm", "type": "choice",
+      "prompt": "낮잠은 어떤가요?",
+      "options": [
+        { "value": "rare", "label": "거의 안 자요", "score": 100 },
+        { "value": "short", "label": "20분 이하로 가끔", "score": 75 },
+        { "value": "long_often", "label": "30분 이상 자주", "score": 33 },
+        { "value": "daily_long", "label": "매일 길게", "score": 0 }
+      ]
+    },
+    {
+      "id": "c8", "section": "core", "axis": "rhythm", "type": "choice",
+      "prompt": "자는 시간이 일정하지 않은 가장 큰 이유는?",
+      "options": [
+        { "value": "none", "label": "해당 없어요 (일정한 편)", "score": 100 },
+        { "value": "work", "label": "일·학업", "score": 30 },
+        { "value": "phone", "label": "폰·영상", "score": 30 },
+        { "value": "social", "label": "약속·술", "score": 30 },
+        { "value": "shift", "label": "교대근무", "score": 30 }
+      ]
+    },
+    {
+      "id": "c9", "section": "core", "axis": "move", "type": "choice",
+      "prompt": "숨이 조금 찰 정도의 운동을 일주일에 며칠 하나요?",
+      "options": [
+        { "value": "0", "label": "0일", "num": 0 },
+        { "value": "1-2", "label": "1~2일", "num": 1.5 },
+        { "value": "3-4", "label": "3~4일", "num": 3.5 },
+        { "value": "5+", "label": "5일 이상", "num": 5.5 }
+      ]
+    },
+    {
+      "id": "c10", "section": "core", "axis": "move", "type": "choice",
+      "prompt": "한 번 할 때 보통 몇 분 하나요?",
+      "options": [
+        { "value": "none", "label": "안 해요", "num": 0 },
+        { "value": "<20", "label": "20분 미만", "num": 10 },
+        { "value": "20-40", "label": "20~40분", "num": 30 },
+        { "value": "40+", "label": "40분 이상", "num": 50 }
+      ]
+    },
+    {
+      "id": "c11", "section": "core", "axis": "move", "type": "choice",
+      "prompt": "하루에 앉아 있는 시간은 대략?",
+      "options": [
+        { "value": "<4", "label": "4시간 미만", "adj": 10 },
+        { "value": "4-6", "label": "4~6시간", "adj": 5 },
+        { "value": "6-8", "label": "6~8시간", "adj": 0 },
+        { "value": "8-10", "label": "8~10시간", "adj": -10 },
+        { "value": "10+", "label": "10시간 이상", "adj": -15 }
+      ]
+    },
+    {
+      "id": "c12", "section": "core", "axis": "move", "type": "choice",
+      "prompt": "근력 운동(맨몸 포함)은 일주일에 며칠?",
+      "options": [
+        { "value": "0", "label": "안 해요", "adj": 0 },
+        { "value": "1", "label": "1일", "adj": 5 },
+        { "value": "2+", "label": "2일 이상", "adj": 10 }
+      ]
+    },
+    {
+      "id": "c13", "section": "core", "axis": "fuel", "type": "choice",
+      "prompt": "일어나고 2시간 안에 뭔가 먹는 날은 일주일에?",
+      "options": [
+        { "value": "0-1", "label": "0~1일", "score": 0 },
+        { "value": "2-4", "label": "2~4일", "score": 50 },
+        { "value": "5+", "label": "5일 이상", "score": 100 }
+      ]
+    },
+    {
+      "id": "c14", "section": "core", "axis": "fuel", "type": "choice",
+      "prompt": "끼니마다 고기·생선·계란·두부·콩 중 하나가 들어가나요?",
+      "options": [
+        { "value": "rare", "label": "거의 안 들어가요", "score": 0 },
+        { "value": "1", "label": "하루 한 끼", "score": 50 },
+        { "value": "2+", "label": "하루 두 끼 이상", "score": 100 }
+      ]
+    },
+    {
+      "id": "c15", "section": "core", "axis": "fuel", "type": "choice",
+      "prompt": "자기 2시간 안에 뭔가 먹는 날은 일주일에?",
+      "options": [
+        { "value": "0-1", "label": "0~1일", "score": 100 },
+        { "value": "2-3", "label": "2~3일", "score": 50 },
+        { "value": "4+", "label": "4일 이상", "score": 0 }
+      ]
+    },
+    {
+      "id": "c16", "section": "core", "axis": "fuel", "type": "choice",
+      "prompt": "채소나 과일을 먹는 끼니는 하루에?",
+      "options": [
+        { "value": "rare", "label": "거의 없어요", "score": 0 },
+        { "value": "1", "label": "1끼", "score": 50 },
+        { "value": "2+", "label": "2끼 이상", "score": 100 }
+      ]
+    },
+    {
+      "id": "r1", "section": "recovery", "type": "choice",
+      "prompt": "누워서 잠들기까지 보통 얼마나 걸리나요?",
+      "options": [
+        { "value": "<15", "label": "15분 이내", "score": 100 },
+        { "value": "15-30", "label": "15~30분", "score": 70 },
+        { "value": "30-60", "label": "30분~1시간", "score": 35 },
+        { "value": "60+", "label": "1시간 이상", "score": 0 }
+      ]
+    },
+    {
+      "id": "r2", "section": "recovery", "type": "choice",
+      "prompt": "자다가 깨서 다시 잠들기 힘든 날은 일주일에?",
+      "options": [
+        { "value": "0-1", "label": "0~1일", "score": 100 },
+        { "value": "2-3", "label": "2~3일", "score": 50 },
+        { "value": "4+", "label": "4일 이상", "score": 0 }
+      ]
+    },
+    {
+      "id": "r3", "section": "recovery", "type": "choice",
+      "prompt": "최근 2주 동안, 일이나 상황이 내가 감당할 수 있는 범위를 넘는다고 느낀 적은?",
+      "options": [
+        { "value": "rare", "label": "거의 없어요", "score": 100 },
+        { "value": "sometimes", "label": "가끔", "score": 67 },
+        { "value": "often", "label": "자주", "score": 33 },
+        { "value": "always", "label": "거의 항상", "score": 0 }
+      ]
+    },
+    {
+      "id": "r4", "section": "recovery", "type": "choice",
+      "prompt": "최근 2주 동안, 일어났을 때 개운한 날은?",
+      "options": [
+        { "value": "most", "label": "대부분", "score": 100 },
+        { "value": "half", "label": "절반 정도", "score": 67 },
+        { "value": "some", "label": "가끔", "score": 33 },
+        { "value": "rare", "label": "거의 없어요", "score": 0 }
+      ]
+    }
+  ]
+}

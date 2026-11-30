@@ -1,0 +1,53 @@
+// Firebase 연동: Analytics 이벤트 + (동의한 경우에만) Firestore 저장.
+// 실패해도 검사 흐름은 막지 않는다.
+import { firebaseConfig } from "../firebase-config.js";
+
+const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+const enabled = !!firebaseConfig.apiKey;
+let appP = null;
+let analyticsP = null;
+
+function getApp() {
+  if (!appP) appP = import(SDK + "firebase-app.js").then(({ initializeApp }) => initializeApp(firebaseConfig));
+  return appP;
+}
+
+export function initAnalytics() {
+  if (!enabled || !firebaseConfig.measurementId || analyticsP) return;
+  analyticsP = getApp()
+    .then(async (app) => {
+      const m = await import(SDK + "firebase-analytics.js");
+      return (await m.isSupported()) ? { a: m.getAnalytics(app), logEvent: m.logEvent } : null;
+    })
+    .catch(() => null);
+}
+
+/** 계측 이벤트. 건강 수치·원 답변은 보내지 않는다 (단계 id, 유형 코드, 점수 반응 정도만). */
+export async function track(name, params = {}) {
+  try {
+    const x = await analyticsP;
+    if (x) x.logEvent(x.a, name, params);
+  } catch { /* 계측 실패는 무시 */ }
+}
+
+/** 동의한 사용자만: 분석용(가명) 결과와 원 답변을 분리해 저장 */
+export async function saveToFirestore({ result, answers, pid, stage }) {
+  if (!enabled) return false;
+  try {
+    const { getFirestore, collection, addDoc, serverTimestamp } = await import(SDK + "firebase-firestore.js");
+    const db = getFirestore(await getApp());
+    const f = result.facts;
+    await addDoc(collection(db, "hbti_results"), {
+      pid, v: result.version, code: result.code, axes: result.axes, recovery: result.recovery,
+      age: f.age || "na", sex: f.sex || "na", job: f.job || "na", season: f.season,
+      deep: result.deep, createdAt: serverTimestamp()
+    });
+    await addDoc(collection(db, "hbti_answers"), {
+      pid, v: result.version, stage, answers, createdAt: serverTimestamp()
+    });
+    return true;
+  } catch (e) {
+    console.warn("save failed", e);
+    return false;
+  }
+}

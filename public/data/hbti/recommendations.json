@@ -1,0 +1,204 @@
+{
+  "version": "recs-1",
+  "_note": "모든 행동은 구체적인 시각과 양으로. variants는 위에서부터 첫 번째로 맞는 것을 쓴다. group이 같은 행동은 플랜에 함께 넣지 않는다.",
+  "grades": {
+    "A": "대규모 연구나 공식 지침이 뒷받침해요",
+    "B": "연구 근거가 있어요",
+    "C": "근거가 아직 제한적이에요"
+  },
+  "fallback_supports": ["phone_down", "move_step", "veg_add", "morning_light"],
+  "items": {
+    "keep_strength": {
+      "category": "exercise", "group": "exercise",
+      "title": "지금 루틴 유지 + 근력 운동",
+      "action": "지금 루틴은 그대로 두고, 화·금 저녁에 맨몸 근력 15분(스쿼트 15개·푸시업 10개·플랭크 30초 × 3세트)을 더해요.",
+      "variants": [
+        { "condition": { "eq": ["$c12_idx", 2] }, "action": "지금 루틴은 그대로 두고, 근력 운동 중 한 동작만 무게나 횟수를 10% 올려요." }
+      ],
+      "evidence_grade": "A", "source": "WHO 2020 신체활동 지침: 주 150~300분 중강도 유산소 + 주 2회 이상 근력 운동"
+    },
+    "protein_anchor": {
+      "category": "food", "group": "protein",
+      "title": "단백질 끼니 고정",
+      "action": "매일 점심에 계란 2개, 두부 반 모, 닭가슴살 한 덩이 중 하나를 꼭 넣어요.",
+      "variants": [
+        { "condition": { "gte": ["$c13_idx", 1] }, "action": "매일 아침에 계란 2개, 그릭요거트 한 컵, 두유 한 팩 중 하나를 꼭 넣어요." }
+      ],
+      "evidence_grade": "B", "source": "끼니마다 단백질을 나눠 먹을 때 근육 단백질 합성에 유리(단백질 분배 연구 종합)"
+    },
+    "sit_breaks": {
+      "category": "exercise", "group": "sitting",
+      "title": "30분마다 일어나기",
+      "action": "일하거나 공부하는 동안 휴대폰에 30분 반복 타이머를 켜고, 울릴 때마다 2~3분 서서 걷거나 물을 마셔요.",
+      "evidence_grade": "B", "source": "Buffey 외 2022, Sports Med 메타분석: 앉아 있는 시간을 짧은 움직임으로 끊으면 식후 혈당이 낮아짐"
+    },
+    "lunch_walk": {
+      "category": "exercise", "group": "sitting",
+      "title": "점심 후 10분 걷기",
+      "action": "점심 먹고 12:40에 10분 걷기. 비 오는 날은 계단 3층 오르내리기로 대신해요.",
+      "evidence_grade": "B", "source": "식후 가벼운 걷기가 혈당 상승을 줄임(Buffey 외 2022, Sports Med 메타분석)"
+    },
+    "weekend_wake": {
+      "category": "sleep", "group": "wake",
+      "title": "주말 기상 시각 고정",
+      "action": "주말에도 {weekend_wake_target}까지는 일어나요(평일보다 최대 1시간만 늦게). 모자란 잠은 전날 30분 일찍 자는 걸로 채워요.",
+      "evidence_grade": "A", "source": "Windred 외 2024, SLEEP · UK Biobank: 수면 규칙성이 수면시간보다 사망 위험을 더 강하게 예측"
+    },
+    "wake_anchor": {
+      "category": "sleep", "group": "wake",
+      "title": "딱 하나만: 기상 시각 고정",
+      "action": "주말 포함 7일 내내 {wake_w_str}(±30분)에 일어나요. 잠드는 시각은 신경 쓰지 않아도 돼요.",
+      "evidence_grade": "A", "source": "Windred 외 2024, SLEEP · UK Biobank: 수면 규칙성이 수면시간보다 사망 위험을 더 강하게 예측"
+    },
+    "wake_breakfast": {
+      "category": "sleep", "group": "wake",
+      "title": "기상 시각 + 아침 식사 고정",
+      "action": "매일 {wake_w_str}에 일어나고, 1시간 안에 아침을 먹어요(바나나·요거트처럼 간단해도 OK).",
+      "evidence_grade": "B", "source": "기상 시각과 첫 식사 시각은 생체시계를 맞추는 대표적인 신호(일주기 리듬 연구 종합)"
+    },
+    "light_wake": {
+      "category": "sleep", "group": "wake",
+      "title": "아침 햇빛 + 기상 시각 고정",
+      "action": "매일 {wake_w_str}에 일어나서 {light_time}까지 밖에서 햇빛을 10분 쬐어요(흐린 날도 효과 있어요).",
+      "evidence_grade": "B", "source": "아침 빛 노출은 생체시계를 앞당기는 가장 강한 신호(일주기 리듬 연구 종합)"
+    },
+    "morning_light": {
+      "category": "sleep", "group": "light",
+      "title": "아침 햇빛 10분",
+      "action": "일어나서 {light_time}까지 밖에서 햇빛을 10분 쬐어요. 출근·등교길에 한 정거장 먼저 내려 걸어도 돼요.",
+      "evidence_grade": "B", "source": "아침 빛 노출은 생체시계를 앞당기는 가장 강한 신호(일주기 리듬 연구 종합)"
+    },
+    "caffeine_cutoff": {
+      "category": "sleep", "group": "caffeine",
+      "title": "카페인 마감 시각 지키기",
+      "action": "{caffeine_cutoff} 이후엔 커피·에너지드링크·진한 차 대신 디카페인이나 보리차를 마셔요.",
+      "evidence_grade": "B", "source": "Drake 외 2013, J Clin Sleep Med: 취침 6시간 전 카페인도 총수면을 1시간 이상 줄임"
+    },
+    "late_snack_cut": {
+      "category": "food", "group": "late_meal",
+      "title": "야식 마감 시각 정하기",
+      "action": "{last_meal_cutoff} 이후엔 물이나 무가당 차만 마셔요. 출출할 것 같으면 그 전에 두유나 계란으로 미리 챙겨요.",
+      "evidence_grade": "C", "source": "늦은 시간 식사와 수면·대사 지표의 연관(관찰·소규모 실험 연구, 근거 제한적)"
+    },
+    "phone_down": {
+      "category": "sleep", "group": "prebed",
+      "title": "취침 1시간 전 폰 내려놓기",
+      "action": "{phone_down}에 폰을 충전기에 꽂아 침대 밖에 두고, 남은 1시간은 씻기·스트레칭·종이책으로 보내요.",
+      "evidence_grade": "C", "source": "취침 전 화면 사용과 잠드는 시간 지연의 연관(관찰 연구 다수, 근거 제한적)"
+    },
+    "move_step": {
+      "category": "exercise", "group": "exercise",
+      "title": "지금보다 딱 한 단계 더 움직이기",
+      "action": "지금 하는 운동은 유지하고, 주 1회 새로운 종류(수영·등산·자전거 등)를 시도해요.",
+      "variants": [
+        { "condition": { "eq": ["$a_f_noex", "pain"] }, "title": "통증이 있다면 걷기부터", "action": "평지에서 10분 걷기를 주 3회(월·수·금) 해요. 아픈 곳은 진료를 먼저 받아보세요." },
+        { "condition": { "all": [{ "eq": ["$c9_idx", 0] }, { "eq": ["$a_f_noex", "time"] }] }, "action": "따로 시간 내지 말고 10분씩 쪼개요: 출근길·점심·저녁에 빠르게 걷기 10분 × 하루 3번." },
+        { "condition": { "all": [{ "eq": ["$c9_idx", 0] }, { "eq": ["$a_f_noex", "knowhow"] }] }, "action": "맨몸 3가지 10분(스쿼트 10개, 벽 짚고 푸시업 10개, 플랭크 20초 × 2세트)을 월·수·금 저녁에 해요." },
+        { "condition": { "all": [{ "eq": ["$c9_idx", 0] }, { "eq": ["$a_f_noex", "stamina"] }] }, "action": "빠르게 걷기 10분을 월·수·금에 해요. 2주 뒤 15분으로 늘려요." },
+        { "condition": { "eq": ["$c9_idx", 0] }, "action": "옷 갈아입지 않아도 되는 것부터: 매일 양치 후 스쿼트 10개." },
+        { "condition": { "eq": ["$c9_idx", 1] }, "action": "지금 운동에 하루만 더해 주 3일로: 수요일 저녁 20분 빠르게 걷기를 추가해요." },
+        { "condition": { "all": [{ "eq": ["$c9_idx", 2] }, { "eq": ["$c12_idx", 0] }] }, "action": "유산소는 충분해요. 화·금에 맨몸 근력 15분을 더해요." }
+      ],
+      "evidence_grade": "A", "source": "WHO 2020 신체활동 지침: 조금이라도 움직이는 것이 안 움직이는 것보다 낫고, 주 150분 + 근력 2회가 목표"
+    },
+    "veg_add": {
+      "category": "food", "group": "veg",
+      "title": "채소 한 끼 더하기",
+      "action": "점심에 나물·샐러드·쌈채소 중 한 접시를 꼭 더해요.",
+      "evidence_grade": "B", "source": "Aune 외 2017, Int J Epidemiol 메타분석: 채소·과일 섭취가 많을수록 심혈관 질환·사망 위험이 낮은 경향"
+    },
+    "breakfast_add": {
+      "category": "food", "group": "breakfast",
+      "title": "가벼운 아침 시작하기",
+      "action": "일어나고 2시간 안에 바나나 1개나 우유·두유 한 컵으로 시작해요.",
+      "variants": [
+        { "condition": { "eq": ["$a_f_bf_reason", "time"] }, "action": "전날 밤에 삶은 계란 2개나 요거트를 미리 챙겨두고, 아침엔 꺼내 먹기만 해요." },
+        { "condition": { "eq": ["$a_f_bf_reason", "appetite"] }, "action": "입맛이 없으면 마시는 것부터: 우유·두유 한 컵이나 바나나 반 개." },
+        { "condition": { "eq": ["$a_f_bf_reason", "never"] }, "title": "첫 끼에 단백질 넣기", "action": "아침을 억지로 먹을 필요는 없어요. 대신 첫 끼에 계란·두부·생선 중 하나를 꼭 넣어요." }
+      ],
+      "evidence_grade": "C", "source": "아침 식사와 건강 지표의 연관은 연구마다 엇갈림(근거 제한적). 규칙적인 첫 끼 시각이 더 중요"
+    },
+    "alcohol_cut": {
+      "category": "food", "group": "alcohol",
+      "title": "술 마시는 날 하루 줄이기",
+      "action": "술 마시는 날을 주 1회 줄이고, 마시는 날엔 잔마다 물 한 컵을 같이 마셔요.",
+      "evidence_grade": "B", "source": "Ebrahim 외 2013, Alcohol Clin Exp Res 리뷰: 음주는 후반부 수면을 얕게 만듦"
+    },
+    "stress_relief": {
+      "category": "stress", "group": "stress",
+      "title": "스트레스 푸는 방법 하나 바꾸기",
+      "action": "주 2회, 숨이 조금 찰 정도로 20분 움직여요. 스트레스 완화에 근거가 가장 많은 방법이에요.",
+      "variants": [
+        { "condition": { "eq": ["$a_f_coping", "eat"] }, "action": "스트레스 받아서 뭔가 먹고 싶을 때, 먹기 전에 5분만 걷고 와요. 그래도 먹고 싶으면 먹어도 괜찮아요." },
+        { "condition": { "eq": ["$a_f_coping", "alcohol"] }, "action": "스트레스 술 약속 하나를 주 1회 운동이나 산책 약속으로 바꿔요." },
+        { "condition": { "eq": ["$a_f_coping", "endure"] }, "action": "{phone_down}에 오늘 힘들었던 것 한 줄, 괜찮았던 것 한 줄을 적어요(5분)." }
+      ],
+      "evidence_grade": "B", "source": "규칙적인 운동이 스트레스·불안을 줄인다는 메타분석 다수"
+    },
+    "shift_anchor": {
+      "category": "sleep", "group": "wake",
+      "title": "교대근무 수면 앵커",
+      "action": "근무 형태가 바뀌는 날 전후로 잠 시간을 한 번에 바꾸지 말고 1~2시간씩 옮겨요. 근무가 끝나면 항상 같은 순서(씻기 → 암막 → 취침)로 잠들어요.",
+      "variants": [
+        { "condition": { "eq": ["$a_shift_type", "night"] }, "action": "야간 근무가 끝나고 귀가할 땐 선글라스를 쓰고, 집에 오면 1시간 안에 암막 커튼을 치고 자요. 쉬는 날에도 기상 시각을 2시간 이상 바꾸지 않아요." }
+      ],
+      "evidence_grade": "C", "source": "교대근무자 수면 관리 권고(일주기 리듬 연구 종합): 빛 노출 조절과 일관된 수면 루틴"
+    },
+    "keep_food": {
+      "category": "food", "group": "veg",
+      "title": "지금 식사 유지하기",
+      "action": "지금 식사 패턴이 좋아요. 이번 달엔 새로운 채소 한 가지만 장바구니에 넣어봐요.",
+      "evidence_grade": "B", "source": "다양한 채소 섭취와 건강 지표의 연관(식이 연구 종합)"
+    },
+    "keep_late": {
+      "category": "food", "group": "late_meal",
+      "title": "단 음료 한 잔 줄이기",
+      "action": "탄산·달달한 커피 같은 단 음료를 주 2번만 물이나 탄산수로 바꿔요.",
+      "evidence_grade": "B", "source": "가당 음료 섭취와 대사 건강 지표의 연관(WHO 당류 섭취 지침)"
+    }
+  },
+  "food_pair": {
+    "add": [
+      { "id": "protein_anchor", "condition": { "lte": ["$c14_idx", 1] } },
+      { "id": "veg_add", "condition": { "lte": ["$c16_idx", 1] } },
+      { "id": "breakfast_add", "condition": { "eq": ["$c13_idx", 0] } },
+      { "id": "keep_food", "condition": true }
+    ],
+    "reduce": [
+      { "id": "late_snack_cut", "condition": { "gte": ["$c15_idx", 1] } },
+      { "id": "alcohol_cut", "condition": { "in": ["$a_f_alcohol", ["2-3", "4+"]] } },
+      { "id": "keep_late", "condition": true }
+    ]
+  },
+  "supplements": {
+    "max": 2,
+    "dose_note": "용량은 제품 라벨의 1일 섭취량을 따르고, 한국인 영양소 섭취기준의 상한을 넘지 않게 드세요.",
+    "gate_message": "복용 중인 약이 있거나 임신·수유 중이거나 10대라면, 영양제는 약사나 의사와 상담한 뒤 결정하세요.",
+    "items": [
+      {
+        "id": "vitamin_d", "name": "비타민D",
+        "condition": { "all": [{ "in": ["$a_f_sun", ["none", "lt30"]] }, { "eq": ["$winter", true] }] },
+        "text": "고려해볼 만해요. 검진으로 혈중 수치를 확인하면 더 정확해요.",
+        "evidence_grade": "A", "source": "국민건강영양조사: 성인 여성 81.4%, 20대 84.2%가 비타민D 결핍"
+      },
+      {
+        "id": "omega3", "name": "오메가3",
+        "condition": { "in": ["$a_f_fish", ["rare"]] },
+        "text": "생선을 주 2회 먹는 게 먼저예요. 그게 어렵다면 고려해볼 수 있어요.",
+        "evidence_grade": "B", "source": "미국심장협회(AHA): 등푸른 생선 주 2회 섭취 권고"
+      }
+    ],
+    "notes": [
+      {
+        "id": "iron_check",
+        "condition": { "eq": ["$a_f_period", "yes"] },
+        "text": "철분은 추천하지 않아요. 생리량이 많거나 어지럼증이 잦다면 혈액검사(빈혈·페리틴)를 먼저 받아보세요. 검사 없이 철분을 먹는 건 위험할 수 있어요."
+      },
+      {
+        "id": "protein_food_first",
+        "condition": { "lte": ["$c14_idx", 1] },
+        "text": "단백질은 보충제보다 음식이 먼저예요. 30일 플랜의 음식 항목을 확인하세요."
+      }
+    ]
+  }
+}

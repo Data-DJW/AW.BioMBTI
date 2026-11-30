@@ -1,0 +1,112 @@
+{
+  "version": "bio-1",
+  "questions": [
+    {
+      "id": "sex", "section": "bio", "type": "choice",
+      "prompt": "성별을 알려주세요",
+      "options": [
+        { "value": "m", "label": "남성" },
+        { "value": "f", "label": "여성" },
+        { "value": "na", "label": "응답 안 함" }
+      ]
+    },
+    {
+      "id": "age", "section": "bio", "type": "choice",
+      "prompt": "나이대는요?",
+      "options": [
+        { "value": "10", "label": "10대" },
+        { "value": "20", "label": "20대" },
+        { "value": "30", "label": "30대" },
+        { "value": "40", "label": "40대" },
+        { "value": "50", "label": "50대" },
+        { "value": "60", "label": "60대 이상" }
+      ]
+    },
+    {
+      "id": "age14", "section": "bio", "type": "choice",
+      "show_if": { "eq": ["$age", "10"] },
+      "prompt": "만 14세 이상인가요?",
+      "options": [
+        { "value": "yes", "label": "네, 만 14세 이상이에요" },
+        { "value": "no", "label": "아니요" }
+      ]
+    },
+    {
+      "id": "body", "section": "bio", "type": "body",
+      "prompt": "키와 몸무게를 알려주세요",
+      "hint": "숫자는 결과 화면에 보여주지 않고 내부 계산에만 써요. 원하지 않으면 건너뛰어도 돼요."
+    },
+    {
+      "id": "bed_w", "section": "bio", "type": "time",
+      "prompt": "평일에는 보통 몇 시에 잠드나요?",
+      "range": ["20:00", "04:00"], "default": "23:30"
+    },
+    {
+      "id": "wake_w", "section": "bio", "type": "time",
+      "prompt": "평일에는 보통 몇 시에 일어나나요?",
+      "range": ["04:00", "12:00"], "default": "07:00"
+    },
+    {
+      "id": "bed_f", "section": "bio", "type": "time",
+      "prompt": "주말(쉬는 날)에는 몇 시에 잠드나요?",
+      "hint": "알람 없이 자고 일어날 때 기준이에요.",
+      "range": ["20:00", "05:00"], "default": "00:30"
+    },
+    {
+      "id": "wake_f", "section": "bio", "type": "time",
+      "prompt": "주말(쉬는 날)에는 몇 시에 일어나나요?",
+      "hint": "알람 없이 자연스럽게 눈이 떠지는 시각이요.",
+      "range": ["04:00", "14:00"], "default": "09:00"
+    },
+    {
+      "id": "job", "section": "bio", "type": "choice",
+      "prompt": "요즘 하루를 주로 어떻게 보내나요?",
+      "options": [
+        { "value": "employee", "label": "직장인" },
+        { "value": "student", "label": "학생" },
+        { "value": "freelance", "label": "프리랜서" },
+        { "value": "none", "label": "구직·휴식 중" },
+        { "value": "other", "label": "기타" }
+      ]
+    },
+    {
+      "id": "job_sub", "section": "bio", "type": "choice",
+      "show_if": { "eq": ["$job", "employee"] },
+      "prompt": "어떤 형태로 일하나요?",
+      "options": [
+        { "value": "office", "label": "사무직" },
+        { "value": "field", "label": "현장직" },
+        { "value": "shift", "label": "교대근무" },
+        { "value": "other", "label": "기타" }
+      ]
+    },
+    {
+      "id": "shift_type", "section": "bio", "type": "choice",
+      "show_if": { "eq": ["$job_sub", "shift"] },
+      "prompt": "교대근무는 어떤 형태인가요?",
+      "options": [
+        { "value": "rotating", "label": "주간·야간을 번갈아 해요" },
+        { "value": "night", "label": "고정 야간이에요" }
+      ]
+    },
+    {
+      "id": "exam_gap", "section": "bio", "type": "choice",
+      "show_if": { "eq": ["$job", "student"] },
+      "prompt": "시험기간과 평소의 생활 패턴이 많이 다른가요?",
+      "options": [
+        { "value": "big", "label": "완전히 달라요" },
+        { "value": "some", "label": "조금 달라요" },
+        { "value": "same", "label": "거의 비슷해요" }
+      ]
+    },
+    {
+      "id": "schedule_var", "section": "bio", "type": "choice",
+      "show_if": { "in": ["$job", ["freelance", "none"]] },
+      "prompt": "하루 일정이 매일 비슷한가요?",
+      "options": [
+        { "value": "similar", "label": "대체로 비슷해요" },
+        { "value": "varies", "label": "날마다 들쭉날쭉해요" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "version": "insights-1",
+  "_note": "condition은 facts에 대한 조건식, template의 {이름}은 facts 값으로 채운다. 숫자는 사용자 본인 데이터만 쓰고 질병 예측 문구는 쓰지 않는다.",
+  "insights": [
+    {
+      "id": "social_jetlag", "preview": true, "surprise_score": 90, "plan": "weekend_wake",
+      "condition": { "gte": ["$SJL", 1] },
+      "title": "매주 시차 비행 중",
+      "template": "주말마다 수면 중간점이 {SJL}시간 {SJL_dir_word} 움직여요. 매주 {jetlag_city} 시차 비행을 하는 셈이에요.",
+      "evidence_grade": "B",
+      "source": "Parsons 외 2015, Int J Obesity · 뉴질랜드 더니든 코호트 약 1,000명: 사회적 시차가 클수록 비만·대사 기능 이상 지표와 연관"
+    },
+    {
+      "id": "caffeine_cutoff", "surprise_score": 95, "plan": "caffeine_cutoff",
+      "condition": { "eq": ["$caffeine_late", true] },
+      "title": "보이지 않는 카페인",
+      "template": "당신의 카페인 마감은 {caffeine_cutoff}예요. 지금은 {f_caffeine_str}에 마시는데, 본인은 못 느껴도 수면이 줄고 있을 수 있어요.",
+      "evidence_grade": "B",
+      "source": "Drake 외 2013, J Clin Sleep Med: 취침 6시간 전 카페인 섭취로 총수면이 1시간 이상 줄었고, 본인은 이를 알아차리지 못함"
+    },
+    {
+      "id": "sleep_apnea_flag", "surprise_score": 92, "plan": null,
+      "condition": { "all": [{ "eq": ["$a_f_snore", "yes"] }, { "eq": ["$a_f_dozing", "yes"] }] },
+      "boosts": [{ "condition": { "eq": ["$bmiHigh", true] }, "add": 5 }],
+      "title": "수면 중 호흡 신호",
+      "template": "코골이와 낮 졸림이 함께 있으면 수면 중 호흡 문제 신호일 수 있어요. 수면 클리닉 상담을 권해요.",
+      "evidence_grade": "A",
+      "source": "수면무호흡은 흔하지만 진단되지 않은 경우가 많고, 코골이와 낮 졸림은 대표적인 선별 신호(미국수면의학회 임상 지침)"
+    },
+    {
+      "id": "sleep_regularity", "surprise_score": 85, "plan": "wake_anchor",
+      "condition": { "all": [{ "eq": ["$letter_rhythm", "W"] }, { "gte": ["$SD_avg", 7] }, { "ne": ["$shift", true] }] },
+      "title": "시간보다 규칙",
+      "template": "주 평균 {SD_avg}시간으로 충분히 자는데도 리듬이 흔들려요. 이번 달 목표는 수면시간이 아니라 기상 시각 고정이에요.",
+      "evidence_grade": "A",
+      "source": "Windred 외 2024, SLEEP · UK Biobank 약 6만 명: 수면 규칙성이 수면시간보다 사망 위험을 더 강하게 예측"
+    },
+    {
+      "id": "vitamin_d_risk", "surprise_score": 80, "plan": "morning_light",
+      "condition": { "all": [{ "in": ["$a_f_sun", ["none", "lt30"]] }, { "eq": ["$winter", true] }] },
+      "boosts": [
+        { "condition": { "eq": ["$female", true] }, "add": 5 },
+        { "condition": { "eq": ["$age20s", true] }, "add": 5 }
+      ],
+      "title": "햇빛이 모자란 계절",
+      "template": "햇빛은 '{f_sun_label}'인데 지금은 해가 짧은 계절이에요. 이 조건이면 비타민D가 부족할 가능성이 높아요. 다음 건강검진 때 수치를 확인해보세요.",
+      "evidence_grade": "A",
+      "source": "국민건강영양조사: 성인 여성 81.4%, 20대 84.2%가 비타민D 결핍"
+    },
+    {
+      "id": "short_sleep_avg", "preview": true, "surprise_score": 70, "plan": "phone_down",
+      "condition": { "lt": ["$SD_avg", 6.5] },
+      "title": "모자란 잠",
+      "template": "평일 {SD_w}시간, 주말 {SD_f}시간을 자서 주 평균 {SD_avg}시간이에요. 성인에게 권장되는 건 7시간 이상이에요.",
+      "evidence_grade": "A",
+      "source": "미국수면의학회·수면연구학회 합의문(Watson 외 2015): 성인은 하루 7시간 이상 규칙적으로 자도록 권장"
+    },
+    {
+      "id": "shift_mode", "surprise_score": 72, "plan": "shift_anchor",
+      "condition": { "eq": ["$shift", true] },
+      "title": "교대근무 모드",
+      "template": "교대근무 중이라 리듬이 출렁이는 건 당연해요. 목표는 '시각 고정'이 아니라, 근무 패턴마다 같은 수면 준비 루틴을 반복하는 거예요.",
+      "evidence_grade": "C",
+      "source": "교대근무자 수면 관리 권고(일주기 리듬 연구 종합): 빛 노출 조절과 일관된 수면 루틴"
+    },
+    {
+      "id": "sitting_breaks", "surprise_score": 75, "plan": "sit_breaks",
+      "condition": { "gte": ["$c11_idx", 3] },
+      "title": "운동보다 먼저, 일어나기",
+      "template": "하루에 '{c11_label}' 앉아 있다고 하셨죠. 운동을 따로 하는 것보다 30분마다 2~3분 일어나는 게 식후 혈당에는 더 직접적이에요.",
+      "evidence_grade": "B",
+      "source": "Buffey 외 2022, Sports Med 메타분석: 오래 앉아 있는 시간을 짧은 걷기·서기로 끊으면 식후 혈당·인슐린이 낮아지고, 30분 간격의 짧은 움직임에서 효과가 뚜렷"
+    },
+    {
+      "id": "alcohol_sleep", "surprise_score": 62, "plan": "alcohol_cut",
+      "condition": { "in": ["$a_f_alcohol", ["2-3", "4+"]] },
+      "title": "술이 가져가는 새벽잠",
+      "template": "술은 잠드는 건 빠르게 해도 새벽 후반의 잠을 얕게 만들어요. '{f_alcohol_label}' 마신다면 아침 개운함이 떨어질 수 있어요.",
+      "evidence_grade": "B",
+      "source": "Ebrahim 외 2013, Alcohol Clin Exp Res 리뷰: 음주는 수면 전반부를 깊게, 후반부를 얕고 자주 깨게 만듦"
+    },
+    {
+      "id": "morning_light", "surprise_score": 65, "plan": "morning_light",
+      "condition": { "eq": ["$letter_clock", "O"] },
+      "title": "아침 10분의 힘",
+      "template": "밤 11시에 '{c4_label}'이라고 하셨죠. 일어나서 30분 안에 햇빛을 10분 쬐면 몸의 시계가 조금씩 앞당겨져요.",
+      "evidence_grade": "B",
+      "source": "빛은 생체시계를 조절하는 가장 강한 신호이며, 아침 빛은 리듬을 앞당김(일주기 리듬 연구 종합)"
+    },
+    {
+      "id": "weekend_warrior", "praise": true, "surprise_score": 60, "plan": null,
+      "condition": { "all": [{ "eq": ["$c9_idx", 1] }, { "eq": ["$c10_idx", 3] }] },
+      "title": "몰아서 해도 괜찮아요",
+      "template": "운동은 주 '{c9_label}'지만 한 번에 '{c10_label}' 하시죠. 주말에 몰아서 해도 주 150분만 채우면 효과는 규칙적으로 하는 것과 비슷해요. 잘하고 있어요.",
+      "evidence_grade": "A",
+      "source": "dos Santos 외 2022, JAMA Intern Med · 약 35만 명: 주말에 몰아서 운동한 그룹과 규칙적으로 운동한 그룹의 사망률 차이 없음"
+    },
+    {
+      "id": "late_eating", "surprise_score": 55, "plan": "late_snack_cut",
+      "condition": { "eq": ["$c15_idx", 2] },
+      "title": "자기 직전의 한 끼",
+      "template": "자기 2시간 안에 먹는 날이 '{c15_label}'이에요. 마지막 식사를 취침 3시간 전인 {last_meal_cutoff}로 당겨보세요.",
+      "evidence_grade": "C",
+      "source": "늦은 시간 식사와 수면·대사 지표의 연관(관찰·소규모 실험 연구, 근거 제한적)"
+    },
+    {
+      "id": "protein_gap", "surprise_score": 50, "plan": "protein_anchor",
+      "condition": { "lte": ["$c14_idx", 1] },
+      "title": "한 끼에 몰린 단백질",
+      "template": "단백질 반찬이 '{c14_label}'이에요. 끼니마다 손바닥 하나만큼 나눠 먹는 게 좋아요.",
+      "evidence_grade": "B",
+      "source": "단백질을 끼니마다 고르게 나눠 먹을 때 근육 단백질 합성에 유리하다는 연구(단백질 분배 연구 종합)"
+    },
+    {
+      "id": "chronotype_mid", "preview": true, "preview_only": true, "surprise_score": 40, "plan": null,
+      "condition": { "has": "$MSFsc_str" },
+      "title": "나의 몸 시계",
+      "template": "자유로운 날 기준으로 수면 중간점이 {MSFsc_str}예요. {chrono_word} 쪽 시계를 가진 몸이에요.",
+      "evidence_grade": "B",
+      "source": "뮌헨 크로노타입 설문(MCTQ) 방식: 쉬는 날 수면 중간점을 수면 부채로 보정해 크로노타입을 추정"
+    }
+  ]
+}
