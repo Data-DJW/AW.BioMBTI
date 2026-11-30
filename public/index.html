@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AW.BioMBTI · 건강 MBTI</title>
+<meta name="description" content="몇 가지 질문으로 알아보는 나의 건강 유형">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1b1f24; --muted:#6b7280; --accent:#16a34a; --line:#e5e7eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1115; --card:#181b21; --text:#e8eaed; --muted:#9aa0a6; --accent:#22c55e; --line:#2a2e35; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:32px 16px 64px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px 22px; }
+  h1 { font-size:28px; margin:0 0 8px; }
+  p { color:var(--muted); line-height:1.6; }
+  button { font:inherit; cursor:pointer; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); padding:16px; width:100%; text-align:left; margin-top:10px; transition:border-color .15s, transform .1s; }
+  button:hover { border-color:var(--accent); }
+  button:active { transform:scale(.98); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; text-align:center; font-weight:600; }
+  .progress { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-bottom:20px; }
+  .progress > div { height:100%; background:var(--accent); width:0; transition:width .25s; }
+  .q { font-size:20px; font-weight:600; margin:0 0 8px; color:var(--text); }
+  .type { font-size:48px; font-weight:800; letter-spacing:4px; color:var(--accent); margin:8px 0; }
+  .hidden { display:none; }
+  .small { font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <section id="intro" class="card">
+    <h1>AW.BioMBTI</h1>
+    <p>몇 가지 질문에 답하고 나의 건강 유형을 알아보세요. 1분이면 끝나요.</p>
+    <button class="primary" id="start">시작하기</button>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="progress"><div id="bar"></div></div>
+    <p class="small" id="count"></p>
+    <p class="q" id="question"></p>
+    <button id="optA"></button>
+    <button id="optB"></button>
+  </section>
+
+  <section id="result" class="card hidden">
+    <p class="small">나의 건강 유형</p>
+    <div class="type" id="type"></div>
+    <h1 id="rtitle"></h1>
+    <p id="rdesc"></p>
+    <p class="small" id="saved"></p>
+    <button class="primary" id="share">결과 공유하기</button>
+    <button id="retry" style="text-align:center">다시 하기</button>
+  </section>
+</main>
+
+<script type="module">
+  import { AXES, QUESTIONS, RESULTS } from "./questions.js";
+  import { firebaseConfig } from "./firebase-config.js";
+
+  const $ = (id) => document.getElementById(id);
+  let i = 0, answers = [];
+
+  function show(id) {
+    for (const s of ["intro", "quiz", "result"]) $(s).classList.toggle("hidden", s !== id);
+  }
+
+  function render() {
+    const item = QUESTIONS[i];
+    $("bar").style.width = (i / QUESTIONS.length) * 100 + "%";
+    $("count").textContent = `${i + 1} / ${QUESTIONS.length}`;
+    $("question").textContent = item.q;
+    $("optA").textContent = item.a;
+    $("optB").textContent = item.b;
+  }
+
+  function pick(choice) {
+    answers.push(choice);
+    i++;
+    if (i < QUESTIONS.length) render(); else finish();
+  }
+
+  function computeType() {
+    const score = AXES.map(() => 0);
+    QUESTIONS.forEach((item, k) => { score[item.axis] += answers[k] === "a" ? 1 : -1; });
+    return AXES.map(([x, y], k) => (score[k] >= 0 ? x : y)).join("");
+  }
+
+  async function save(type) {
+    if (!firebaseConfig.apiKey) return "";
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      const { getFirestore, collection, addDoc, serverTimestamp } =
+        await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      const db = getFirestore(initializeApp(firebaseConfig));
+      await addDoc(collection(db, "responses"), { type, answers, createdAt: serverTimestamp() });
+      return "응답이 저장되었어요. 참여해 주셔서 감사합니다!";
+    } catch (e) {
+      console.error(e);
+      return "";
+    }
+  }
+
+  async function finish() {
+    const type = computeType();
+    const r = RESULTS[type] || { title: `${type} 유형`, desc: "이 유형의 설명은 곧 추가될 예정이에요." };
+    $("type").textContent = type;
+    $("rtitle").textContent = r.title;
+    $("rdesc").textContent = r.desc;
+    $("saved").textContent = "";
+    show("result");
+    $("saved").textContent = await save(type);
+  }
+
+  $("start").onclick = () => { i = 0; answers = []; render(); show("quiz"); };
+  $("optA").onclick = () => pick("a");
+  $("optB").onclick = () => pick("b");
+  $("retry").onclick = () => show("intro");
+  $("share").onclick = async () => {
+    const text = `나의 건강 MBTI는 ${$("type").textContent}! 너도 해봐`;
+    try {
+      if (navigator.share) await navigator.share({ title: "AW.BioMBTI", text, url: location.href });
+      else { await navigator.clipboard.writeText(`${text} ${location.href}`); alert("링크가 복사됐어요!"); }
+    } catch {}
+  };
+</script>
+</body>
+</html>

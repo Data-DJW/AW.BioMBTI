@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 참여자는 응답을 "추가"만 할 수 있고, 다른 사람 응답을 읽거나 수정할 수 없습니다.
+    // 응답 데이터는 Firebase 콘솔에서 운영자만 확인합니다.
+    match /responses/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['type', 'answers', 'createdAt'])
+                    && request.resource.data.type is string
+                    && request.resource.data.type.size() <= 8
+                    && request.resource.data.answers is list
+                    && request.resource.data.answers.size() <= 100
+                    && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
