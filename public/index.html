@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HBTI · 건강 행동 유형 검사</title>
-<meta name="description" content="쉬운 질문으로 나도 몰랐던 생활 패턴을 찾고, 30일 플랜을 받아 보세요.">
+<meta name="description" content="나를 아는 15분, 달라지는 30일. 내 습관을 들여다보고 이번 달 미션 3~5가지를 받아 보세요.">
 <meta property="og:title" content="HBTI · 건강 행동 유형 검사">
-<meta property="og:description" content="잠, 움직임, 식사로 알아보는 나의 지금 상태">
+<meta property="og:description" content="아름다운 몸 · 강한 몸 · 단단한 마음. 나를 아는 15분, 달라지는 30일.">
 <meta name="theme-color" content="#16a34a">
 <style>
   :root {
@@ -330,6 +330,39 @@
   .screen-list p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
   .kind { flex: none; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; margin-top: 2px; }
   .kind.k1 { color: var(--s1); background: var(--bg); } .kind.k2 { color: var(--s3); background: var(--bg); }
+
+
+  /* ---------- 협업 개선: 3축, 예시, 미션 재미 요소 ---------- */
+  .pillars { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .pillar { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .pillar i { font-style: normal; }
+  .samples { margin: 6px 0 18px; }
+  .sample-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  @media (min-width: 640px) { .sample-row { grid-template-columns: repeat(4, 1fr); } }
+  .sample { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+  .sample b { display: block; font-size: 22px; letter-spacing: .06em; color: var(--accent); }
+  .sample span { font-size: 13px; color: var(--muted); }
+  .tracker-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .streak { flex: none; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--fair-bg); color: var(--fair); }
+  .done-msg { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-weight: 700; margin: 8px 0 0; }
+  .tracker.cheer { animation: glow 1.2s ease-out 1; }
+  @keyframes glow { from { box-shadow: 0 0 0 0 rgba(22,163,74,.45); } to { box-shadow: 0 0 0 16px rgba(22,163,74,0); } }
+  @media (prefers-reduced-motion: reduce) { .tracker.cheer { animation: none; } }
+  .ch-icon, .dicon { font-style: normal; margin-right: 6px; }
+  .keyword { background: var(--card); border: 2px solid var(--accent); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; text-align: center; }
+  .keyword b { display: block; font-size: 24px; margin-top: 2px; }
+  .balance { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .bal { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .bal b { margin-left: 2px; color: var(--accent); }
+  .bal.zero { opacity: .55; }
+  .pillar-tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: 4px; background: var(--bg); }
+  .pillar-tag.p-beauty { color: var(--s3); } .pillar-tag.p-strong { color: var(--s1); } .pillar-tag.p-mind { color: var(--s2); }
+  .rnav { position: sticky; top: 0; z-index: 4; display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px; margin: 0 -2px 8px; background: var(--bg); scrollbar-width: none; }
+  .rnav::-webkit-scrollbar { display: none; }
+  .rnav a { flex: none; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--text); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+  .anchor { scroll-margin-top: 56px; }
+  .subsec { margin: 16px 0 8px; font-size: 15px; color: var(--accent); }
+  @media print { .rnav { display: none; } }
 
   /* ---------- 인쇄 (PDF 저장) ---------- */
   @media print {

@@ -381,8 +381,25 @@ export function analyze(answers, data, now = new Date()) {
   return { facts: f, axes, letters, border, code, recovery };
 }
 
+/** 전체 리포트(정밀) 단계의 답변인지: 영역·관심사 문항(f_ d_ a_ h_ p_), 검진 수치(lab_), labs */
 export function isDetailKey(k) {
-  return k.startsWith("f_") || k.startsWith("d_") || k.startsWith("lab_") || k === "labs";
+  return /^(f|d|a|h|p|lab)_/.test(k) || k === "labs";
+}
+
+/** 지금 조건에서 더는 묻지 않는 정밀 문항의 답을 지운다 (예: 관심사를 해제하면 그 챕터 답 삭제) */
+export function pruneDetail(answers, data, now = new Date()) {
+  let out = { ...answers };
+  for (let i = 0; i < 5; i++) {
+    const keep = new Set(detailQueue(out, data, now).map((q) => q.id));
+    let changed = false;
+    for (const k of Object.keys(out)) {
+      if (!isDetailKey(k)) continue;
+      const owner = k.startsWith("lab_") ? "labs" : k;
+      if (!keep.has(owner)) { delete out[k]; changed = true; }
+    }
+    if (!changed) break;
+  }
+  return out;
 }
 
 /* ---------- 검진 수치 ---------- */
@@ -850,7 +867,7 @@ export function buildResult(answers, data, now = new Date()) {
 
 const METRICS = [
   { key: "overall", label: "종합 건강 점수", unit: "점", better: "up", scale: 25 },
-  { key: "SJL", label: "사회적 시차", unit: "시간", better: "down", scale: 2 },
+  { key: "SJL", label: "주말 시차", unit: "시간", better: "down", scale: 2 },
   { key: "exMin", label: "주간 운동 시간", unit: "분", better: "up", scale: 150 },
   { key: "recovery", label: "회복 게이지", unit: "점", better: "up", scale: 50 },
   { key: "SD_avg", label: "주 평균 수면", unit: "시간", better: "toward", target: 7.5, scale: 1.5 },

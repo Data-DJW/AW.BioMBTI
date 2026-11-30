@@ -196,9 +196,13 @@
             {
               "value": "yes",
               "label": "있어요"
+            },
+            {
+              "value": "skip",
+              "label": "답하지 않을래요"
             }
           ],
-          "hint": "답하기 어려우면 '없어요'를 골라도 괜찮아요. 응답은 내 결과에만 쓰여요.",
+          "hint": "답하기 어려우면 넘어가도 괜찮아요. 저장에 동의하지 않으면 이 답은 이 기기 밖으로 나가지 않아요.",
           "depth": 2
         },
         {
@@ -354,7 +358,9 @@
             ]
           }
         }
-      ]
+      ],
+      "icon": "✨",
+      "pillar": "beauty"
     },
     {
       "id": "health",
@@ -758,7 +764,9 @@
             ]
           }
         }
-      ]
+      ],
+      "icon": "❤️",
+      "pillar": "strong"
     },
     {
       "id": "fitness",
@@ -995,7 +1003,9 @@
             ]
           }
         }
-      ]
+      ],
+      "icon": "💪",
+      "pillar": "strong"
     },
     {
       "id": "sleep",
@@ -1295,7 +1305,9 @@
             ]
           }
         }
-      ]
+      ],
+      "icon": "🌙",
+      "pillar": "mind"
     },
     {
       "id": "activity",
@@ -1544,7 +1556,9 @@
             ]
           }
         }
-      ]
+      ],
+      "icon": "🏃",
+      "pillar": "strong"
     },
     {
       "id": "nutrition",
@@ -2007,7 +2021,9 @@
             ]
           }
         }
-      ]
+      ],
+      "icon": "🥗",
+      "pillar": "beauty"
     },
     {
       "id": "mind",
@@ -2358,7 +2374,9 @@
         "good": "여유가 있어요",
         "fair": "조금 지쳐 있어요",
         "care": "많이 지쳐 있어요"
-      }
+      },
+      "icon": "🧘",
+      "pillar": "mind"
     },
     {
       "id": "substances",
@@ -2602,7 +2620,9 @@
             ]
           }
         }
-      ]
+      ],
+      "icon": "🚭",
+      "pillar": "strong"
     },
     {
       "id": "body",
@@ -2894,7 +2914,34 @@
             ]
           }
         }
-      ]
+      ],
+      "icon": "🩺",
+      "pillar": "strong"
     }
-  ]
+  ],
+  "pillars": {
+    "beauty": {
+      "name": "아름다운 몸",
+      "icon": "✨"
+    },
+    "strong": {
+      "name": "강한 몸",
+      "icon": "💪"
+    },
+    "mind": {
+      "name": "단단한 마음",
+      "icon": "🧘"
+    }
+  },
+  "keywords": {
+    "sleep": "리듬 되찾기",
+    "activity": "더 움직이기",
+    "fitness": "체력 쌓기",
+    "nutrition": "먹는 것 바꾸기",
+    "mind": "마음 쉬게 하기",
+    "substances": "몸 가볍게 하기",
+    "body": "몸 점검하기",
+    "health": "몸 점검하기",
+    "appearance": "빛나는 나"
+  }
 }

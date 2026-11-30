@@ -81,13 +81,13 @@ function downloadBlob(blob, name) {
 /* ---------- 챕터 구성 ---------- */
 
 function chapters() {
-  const list = [{ id: "bio", kind: "bio", title: "기본 정보", subtitle: "잠자는 시간과 생활 패턴을 간단히 알려 주세요." }];
-  for (const c of D.core.chapters) list.push({ id: c.id, kind: "core", title: c.title, subtitle: c.subtitle, items: c.items });
+  const list = [{ id: "bio", kind: "bio", icon: "👤", title: "기본 정보", subtitle: "잠자는 시간과 생활 패턴을 간단히 알려 주세요." }];
+  for (const c of D.core.chapters) list.push({ id: c.id, kind: "core", icon: c.icon, title: c.title, subtitle: c.subtitle, items: c.items });
   if (S.deepMode) {
     const facts = E.analyze(S.answers, D).facts;
     for (const m of D.modules.modules) {
       if (m.focus && !E.evalCond(m.trigger, facts)) continue;
-      list.push({ id: m.id, kind: "module", title: m.focus ? `관심사 · ${m.name}` : m.name, subtitle: m.intro, minutes: m.minutes });
+      list.push({ id: m.id, kind: "module", icon: m.icon, title: m.focus ? `관심사: ${m.name}` : m.name, subtitle: m.intro, minutes: m.minutes });
     }
   }
   return list;
@@ -109,7 +109,7 @@ function journeyProgress() {
     total += qs.length;
     done += qs.filter(answered).length;
   }
-  if (!S.deepMode) total += 40; // 정밀 리포트를 고르기 전에는 전체 여정의 일부로 보여준다
+  if (!S.deepMode) total += 40; // 전체 리포트를 고르기 전에는 전체 여정의 일부로 보여준다
   return Math.min(100, Math.round((done / Math.max(1, total)) * 100));
 }
 
@@ -119,23 +119,42 @@ function setAnswer(id, value, extra = {}) {
 
 /* ---------- 서론: 인트로 ---------- */
 
+const MONTH = (d = new Date()) => `${d.getMonth() + 1}월`;
+/** 30일 미션 기간의 대부분이 속한 달 (예: 11월 30일에 시작하면 12월) */
+const MISSION_MONTH = (start = new Date()) => MONTH(new Date(new Date(start).getTime() + 15 * DAY_MS));
+
 function missionTracker() {
   const t = store.get(MISSION_KEY, null);
   if (!t) return null;
   const day = daysSince(t.start) + 1;
-  return day <= 35 ? { ...t, day } : null;
+  return day <= 40 ? { ...t, day } : null;
+}
+
+/** 오늘을 포함해 하루도 빠짐없이 체크한 연속 일수 */
+function streakOf(checks) {
+  let n = 0;
+  const d = new Date();
+  if (!(checks[ymd(d)] || []).length) d.setDate(d.getDate() - 1); // 오늘 아직 안 했으면 어제부터 센다
+  while ((checks[ymd(d)] || []).length) { n++; d.setDate(d.getDate() - 1); }
+  return n;
 }
 
 function trackerCard(t) {
   const today = ymd();
   const done = new Set(t.checks[today] || []);
-  const totalDone = Object.values(t.checks).reduce((s, ids) => s + ids.length, 0);
-  const open = t.missions.filter((m) => (m.startDay || 1) <= t.day).length || 1;
+  const openList = t.missions.filter((m) => (m.startDay || 1) <= t.day);
+  const open = openList.length || 1;
   const rate = Math.round(E.missionRate(t.checks, open, Math.min(t.day, 30)) * 100);
+  const streak = streakOf(t.checks);
+  const allDone = openList.length > 0 && openList.every((m) => done.has(m.id));
+  const monthEnd = t.day >= 28;
   return `
-    <section class="card tracker">
-      <div class="eyebrow">30일 미션 · ${Math.min(t.day, 30)}일째</div>
-      <h3>오늘의 미션</h3>
+    <section class="card tracker${allDone ? " cheer" : ""}">
+      <div class="tracker-head">
+        <div><div class="eyebrow">${h(t.month || MISSION_MONTH(t.start))}의 미션 · ${Math.min(t.day, 30)}일째</div><h3>오늘의 미션</h3></div>
+        ${streak ? `<span class="streak" aria-label="${streak}일 연속">🔥 ${streak}일 연속</span>` : ""}
+      </div>
+      ${allDone ? `<p class="done-msg">🎉 오늘 미션 완료! 내일도 이어 가 봐요.</p>` : ""}
       <div class="checks">${t.missions.map((m, i) => (m.startDay || 1) > t.day ? `
         <div class="check locked"><span class="box" aria-hidden="true">🔒</span>
           <span><b>${h(m.title)}</b><small>${(m.startDay || 1) - t.day}일 뒤에 열려요</small></span></div>` : `
@@ -145,7 +164,8 @@ function trackerCard(t) {
         </button>`).join("")}
       </div>
       <div class="meter" role="img" aria-label="달성률 ${rate}%"><div style="width:${rate}%"></div></div>
-      <p class="muted small">지금까지 ${totalDone}번 체크 · 달성률 ${rate}%${t.day >= 28 ? " · 이제 다시 검사해서 변화를 확인해 보세요!" : ""}</p>
+      <p class="muted small">이번 달 달성률 ${rate}%</p>
+      ${monthEnd ? `<button class="btn primary" id="nextmonth">다음 달 미션 받기</button><p class="muted small center">다시 답하면 이번 달과 비교하고, 새 미션을 골라 드려요.</p>` : ""}
     </section>`;
 }
 
@@ -162,12 +182,24 @@ function bindTracker() {
     track("hbti_mission_check", { mission: id, on: set.has(id) ? 1 : 0 });
     drawIntro();
   });
+  on("#nextmonth", "click", () => { track("hbti_next_month"); startJourney(true); });
+}
+
+const SAMPLE_TYPES = ["LSMB", "OWMG", "LWCB", "OSCG"];
+
+function startJourney(isRetest) {
+  S.answers = {}; S.chapter = 0; S.deepMode = false; S.consent = null; S.savedCore = false;
+  S.result = null; S.prev = null; S.prevTracker = null; S.draftMulti = {}; S.justDeep = false;
+  track("hbti_start", { retest: isRetest ? 1 : 0, invited: S.vs ? 1 : 0 });
+  S.mode = "chapter";
+  draw();
 }
 
 function drawIntro() {
   const t = missionTracker();
   const hs = store.get(HISTORY_KEY, []);
   const last = hs.at(-1);
+  const P = D.modules.pillars;
   const vsHtml = S.vs ? `
     <div class="card invite">
       <div class="eyebrow">친구의 초대</div>
@@ -177,18 +209,23 @@ function drawIntro() {
     <section class="hero">
       <div class="logo" aria-hidden="true">H</div>
       <h1>HBTI</h1>
-      <p class="sub">건강 행동 유형 검사</p>
-      <p class="lead">내 생활 패턴을 알고,<br><b>30일 동안 바꿀 것 3~5가지</b>를 받아 가세요.</p>
+      <p class="sub">건강 행동 유형 검사<br><small>Health Behavior Type Indicator</small></p>
+      <p class="lead"><b>나를 아는 15분, 달라지는 30일</b><br>내 습관을 들여다보고, 이번 달 바꿀 것 3~5가지를 받아 가세요.</p>
+      <div class="pillars">${Object.values(P).map((p) => `<span class="pillar"><i aria-hidden="true">${p.icon}</i>${h(p.name)}</span>`).join("")}</div>
     </section>
     ${t ? trackerCard(t) : ""}
     ${vsHtml}
+    <button class="btn primary big" id="start">${last ? "다시 하기" : "시작하기"}</button>
+    <p class="muted center small">핵심 질문 5분 · 전체 리포트까지 15분쯤</p>
     <ol class="steps">
-      <li class="step s1"><span class="step-no">STEP 1</span><b>답하기</b><p>쉬운 객관식이에요. 탭하면 다음 질문으로 넘어가요.</p></li>
-      <li class="step s2"><span class="step-no">STEP 2</span><b>나를 알기</b><p>16가지 유형과 6개 영역 점수로 지금 상태를 보여 드려요.</p></li>
-      <li class="step s3"><span class="step-no">STEP 3</span><b>30일 미션</b><p>나에게 가장 효과가 큰 행동 3~5개를 시각과 횟수까지 정해 드려요.</p></li>
+      <li class="step s1"><span class="step-no">1단계</span><b>답하기</b><p>쉬운 객관식이에요. 누르면 다음 질문으로 넘어가요.</p></li>
+      <li class="step s2"><span class="step-no">2단계</span><b>나를 알기</b><p>16가지 유형과 영역별 리포트로 지금 내 상태를 보여 드려요.</p></li>
+      <li class="step s3"><span class="step-no">3단계</span><b>이달의 미션</b><p>효과가 가장 큰 행동 3~5개를 언제·얼마나까지 정해 드려요.</p></li>
     </ol>
-    <button class="btn primary big" id="start">${last ? "다시 검사하기" : "시작하기"}</button>
-    <p class="muted center small">핵심 검사 5분 · 정밀 리포트까지 15분쯤</p>
+    <section class="samples" aria-label="유형 예시">
+      <div class="eyebrow center">나는 어떤 유형일까?</div>
+      <div class="sample-row">${SAMPLE_TYPES.map((c) => `<div class="sample"><b>${h(c)}</b><span>${h(D.types.types[c].nickname)}</span></div>`).join("")}</div>
+    </section>
     ${last && daysSince(last.date) >= 7 ? `<p class="muted center small">지난 결과는 <b>${h(last.code)}</b>, ${daysSince(last.date)}일 전이에요. 다시 하면 달라진 점을 보여 드려요.</p>` : ""}
     <p class="note center">${h(D.safety.state_note)} 바뀌는 게 목표예요.</p>
     <p class="fine center">${h(D.safety.disclaimer)}</p>
@@ -196,12 +233,7 @@ function drawIntro() {
   `, () => {
     bindTracker();
     on("#wipe", "click", wipeLocal);
-    on("#start", "click", () => {
-      S.answers = {}; S.chapter = 0; S.deepMode = false; S.consent = null; S.savedCore = false;
-      track("hbti_start", { retest: last ? 1 : 0, invited: S.vs ? 1 : 0 });
-      S.mode = "chapter";
-      draw();
-    });
+    on("#start", "click", () => startJourney(!!last));
   });
 }
 
@@ -281,8 +313,8 @@ function drawChapter({ focusNext = false, keep = false } = {}) {
       <span class="pct">${pct}%</span>
     </header>
     <section class="chapter-head">
-      <div class="eyebrow">CHAPTER ${S.chapter + 1} / ${chs.length}${S.deepMode ? "" : " · 핵심 검사"}</div>
-      <h2>${h(ch.title)}</h2>
+      <div class="eyebrow">챕터 ${S.chapter + 1} / ${chs.length}${S.deepMode ? "" : " · 핵심 질문"}</div>
+      <h2><span class="ch-icon" aria-hidden="true">${ch.icon || ""}</span>${h(ch.title)}</h2>
       <p class="muted">${h(ch.subtitle)}</p>
     </section>
     <section class="qlist">${qs.map((q, i) => qCard(q, i, firstOpen?.id)).join("")}</section>
@@ -410,8 +442,8 @@ function drawInterlude() {
       <p class="cheer">${cheer}</p>
       ${teaser}
       <div class="card next-chapter">
-        <div class="eyebrow">다음 · CHAPTER ${S.chapter + 1} / ${chs.length}</div>
-        <h2>${h(ch.title)}</h2>
+        <div class="eyebrow">다음 · 챕터 ${S.chapter + 1} / ${chs.length}</div>
+        <h2><span class="ch-icon" aria-hidden="true">${ch.icon || ""}</span>${h(ch.title)}</h2>
         <p class="muted">${h(ch.subtitle)}</p>
         <p class="small muted">질문 ${qs.length}개 · ${ch.minutes ? `${ch.minutes}분쯤` : "1~2분"}</p>
         <button class="btn primary big" id="go">시작</button>
@@ -421,23 +453,23 @@ function drawInterlude() {
   });
 }
 
-/* ---------- 갈림길: 핵심 검사 끝 ---------- */
+/* ---------- 갈림길: 핵심 질문 끝 ---------- */
 
 function drawCheckpoint() {
   const a = E.analyze(S.answers, D);
   const t = D.types.types[a.code];
   render(`
     <section class="interlude">
-      <div class="eyebrow center">핵심 검사 끝!</div>
+      <div class="eyebrow center">핵심 질문 끝!</div>
       <div class="code-reveal">${a.code.split("").map((c, i) => `<span style="--i:${i}">${h(c)}</span>`).join("")}</div>
       <h2 class="center">${h(t.nickname)}</h2>
       <p class="muted center">유형이 나왔어요. 여기서 결과를 봐도 되고, 조금 더 답하고 훨씬 정확한 리포트를 받아도 돼요.</p>
       <div class="choice-cards">
         <button class="choice-card primary" id="deep">
           <span class="tag">추천</span>
-          <b>정밀 리포트까지 받기</b>
+          <b>전체 리포트까지 받기</b>
           <span>${(() => { const it = (Array.isArray(S.answers.interests) ? S.answers.interests : []).filter((x) => INTEREST_LABEL[x]); return it.length ? `관심사(${it.map((x) => INTEREST_LABEL[x]).join("·")}) 맞춤 질문 · ` : ""; })()}6개 영역 점수 · 검진 수치 해석 · 미션 최대 5개</span>
-          <em>질문 40개쯤 · 8~10분</em>
+          <em>질문 40~50개 · 10분쯤</em>
         </button>
         <button class="choice-card" id="quick">
           <b>여기서 결과 보기</b>
@@ -503,6 +535,7 @@ function snapshot(r) {
 }
 
 function showResult() {
+  S.answers = E.pruneDetail(S.answers, D); // 더는 묻지 않는 문항(예: 해제한 관심사)의 답은 지운다
   const hs = store.get(HISTORY_KEY, []);
   const isUpdate = S.result && S.deepMode && S.result.deep === false;
   if (!S.result) {
@@ -522,6 +555,7 @@ function showResult() {
     }
     if (S.result.deep) saveToFirestore({ result: S.result, answers: S.answers, pid: pid(), stage: "deep" });
   }
+  if (!isUpdate) S.prevTracker = store.get(MISSION_KEY, null); // 지난달 달성률 비교용
   startMissions(S.result, false);
   S.mode = "result";
   draw();
@@ -533,7 +567,7 @@ function startMissions(r, announce) {
   const sameDay = old && ymd(new Date(old.start)) === ymd();
   const t = {
     start: sameDay ? old.start : new Date().toISOString(), code: r.code,
-    missions: r.missions.map((m) => ({ id: m.id, title: m.title, goal: m.goal, cue: m.cue, startDay: m.startDay })),
+    month: MISSION_MONTH(), missions: r.missions.map((m) => ({ id: m.id, title: m.title, goal: m.goal, cue: m.cue, startDay: m.startDay })),
     checks: sameDay ? old.checks : {}
   };
   store.set(MISSION_KEY, t);
@@ -577,6 +611,8 @@ function battery(v) {
 }
 
 const STATUS_ICON = { good: "✓", fair: "–", care: "!" };
+const icon = (id) => { const m = D.modules.modules.find((x) => x.id === id); return m?.icon ? `<i class="dicon" aria-hidden="true">${m.icon}</i>` : ""; };
+const pillarOf = (domain) => D.modules.modules.find((x) => x.id === domain)?.pillar;
 
 function statusChip(st) {
   if (!st) return `<span class="status none">미측정</span>`;
@@ -586,13 +622,13 @@ function statusChip(st) {
 function domainBars(domains, lite) {
   return `<div class="dbars">${Object.values(domains).map((d) => d.display === "status" && d.score !== null ? `
     <div class="dbar status-only">
-      <span class="dname">${h(d.name)}</span>
+      <span class="dname">${icon(d.id)}${h(d.name)}</span>
       <span class="dstate">${statusChip(d.status)}</span>
     </div>` : `
     <div class="dbar${d.score === null ? " locked" : ""}">
-      <span class="dname">${h(d.name)}</span>
+      <span class="dname">${icon(d.id)}${h(d.name)}</span>
       <div class="dtrack">${d.score === null ? "" : `<div class="dfill" style="width:${d.score}%"></div>`}</div>
-      <span class="dval">${d.score === null ? (lite ? "정밀 리포트" : "–") : `<b>${d.score}</b>`}</span>
+      <span class="dval">${d.score === null ? (lite ? "전체 리포트에서" : "–") : `<b>${d.score}</b>`}</span>
       ${statusChip(d.status)}
     </div>`).join("")}</div>`;
 }
@@ -612,11 +648,11 @@ function insightCard(i, big) {
 function missionCard(m, i) {
   return `
     <article class="mission${m.main ? " main" : ""}">
-      <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 1주차부터" : `미션 ${i + 1} · ${m.startWeek}주차부터`}${(m.interest || []).map((x) => ` <span class="int-tag">${h(INTEREST_LABEL[x])}</span>`).join("")}</div><h3>${h(m.title)}</h3></div></div>
+      <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 1주차부터" : `미션 ${i + 1} · ${m.startWeek}주차부터`}${pillarOf(m.domain) ? ` <span class="pillar-tag p-${pillarOf(m.domain)}">${D.modules.pillars[pillarOf(m.domain)].icon} ${h(D.modules.pillars[pillarOf(m.domain)].name)}</span>` : ""}${(m.interest || []).map((x) => ` <span class="int-tag">${h(INTEREST_LABEL[x])}</span>`).join("")}</div><h3>${h(m.title)}</h3></div></div>
       ${m.why ? `<p class="mwhy"><b>왜 나에게?</b> ${h(m.why)}</p>` : ""}
       ${m.cue ? `<p class="mcue"><b>언제</b> ${h(m.cue)}</p>` : ""}
       <p class="mhow"><b>이렇게</b> ${h(m.action)}</p>
-      <p class="mgoal"><b>성공 기준</b> ${h(m.goal)}</p>
+      <p class="mgoal"><b>목표</b> ${h(m.goal)}</p>
       ${m.planB ? `<p class="mplanb"><b>못 한 날엔</b> ${h(m.planB)}</p>` : ""}
       ${why(m.source, m.grade, "action")}
     </article>`;
@@ -644,7 +680,7 @@ function icsFile(d) {
   const url = location.origin + location.pathname;
   const ics = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HBTI//KO", "BEGIN:VEVENT",
-    `UID:hbti-${Date.now()}@hbti`, `DTSTAMP:${s}`, `DTSTART:${s}`, `DTEND:${e}`,
+    `UID:hbti-${Date.now()}@hbti`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`, `DTSTART:${s}`, `DTEND:${e}`,
     "SUMMARY:HBTI 30일 뒤 다시 해 보기", `DESCRIPTION:내 유형이 바뀌었는지 확인해 보세요 ${url}`, `URL:${url}`,
     "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:HBTI 다시 해 보기", "END:VALARM",
     "END:VEVENT", "END:VCALENDAR"
@@ -653,6 +689,7 @@ function icsFile(d) {
 }
 
 const SEASON = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
+const NAV = { type: "유형", missions: "미션", timeline: "하루", focus: "관심사", domains: "리포트", screenings: "검진", share: "공유" };
 
 function retestSection(r) {
   const c = E.compareResults(S.prev, r);
@@ -660,7 +697,7 @@ function retestSection(r) {
   const days = daysSince(S.prev.date);
   const hl = c.highlight;
   const fmt = (v, u) => `${Number.isInteger(v) ? v : v.toFixed(1)}${u}`;
-  const t = store.get(MISSION_KEY, null);
+  const t = S.prevTracker;
   const rate = t ? Math.round(E.missionRate(t.checks, t.missions.length, Math.min(days, 30)) * 100) : null;
   return `
     <section class="card retest-hero">
@@ -672,7 +709,7 @@ function retestSection(r) {
     const d = v.to - v.from;
     return `<div><span>${h(D.core.axes[k].name)}</span><b>${v.from} → ${v.to}</b>${d < 0 ? `<em class="muted">이번 달엔 여기가 흔들렸어요</em>` : ""}</div>`;
   }).join("")}</div>
-      ${rate !== null ? `<p class="muted">지난 미션 달성률 ${rate}%</p>` : ""}
+      ${rate !== null ? `<p class="muted">지난달 미션 달성률 ${rate}%</p>` : ""}
       ${c.seasonChanged ? `<p class="muted">계절이 바뀌었어요(${h(SEASON[c.fromSeason])} → ${h(SEASON[c.toSeason])}). 햇빛과 활동량도 계절에 맞춰 다시 봤어요.</p>` : ""}
     </section>`;
 }
@@ -681,7 +718,7 @@ function domainSection(d, open) {
   return `
     <details class="domain"${open ? " open" : ""}>
       <summary>
-        <span class="dtitle">${h(d.name)}</span>
+        <span class="dtitle">${icon(d.id)}${h(d.name)}</span>
         ${d.display === "status" ? "" : `<span class="dscore">${d.score === null ? "–" : d.score}</span>`}
         ${statusChip(d.status)}
       </summary>
@@ -726,7 +763,7 @@ function drawResult() {
   const parts = {
     type: `
       <section class="card type-card">
-        <div class="eyebrow">나의 건강 행동 유형${r.deep ? " · 정밀 리포트" : ""}</div>
+        <div class="eyebrow">나의 건강 행동 유형${r.deep ? " · 전체 리포트" : ""}</div>
         <div class="code">${h(r.code)}</div>
         <h2>${h(t.nickname)}</h2>
         <p>${h(t.desc)}</p>
@@ -749,7 +786,7 @@ function drawResult() {
       <section class="card dashboard">
         <div class="eyebrow">영역별 점수</div>
         ${domainBars(r.domains, true)}
-        <p class="muted small">정밀 리포트를 받으면 6개 영역 점수와 종합 점수를 모두 볼 수 있어요.</p>
+        <p class="muted small">전체 리포트를 받으면 6개 영역과 생활 습관 점수를 모두 볼 수 있어요.</p>
       </section>`,
     top: r.top.length ? `
       <section class="block">
@@ -767,7 +804,12 @@ function drawResult() {
       </section>`,
     missions: `
       <section class="block missions">
-        <h2 class="sec">나의 30일 미션 ${r.missions.length}가지</h2>
+        <div class="keyword"><span class="eyebrow">${MISSION_MONTH()}의 키워드</span><b>${h(D.modules.keywords[r.missions[0].domain] || r.missions[0].title)}</b></div>
+        <h2 class="sec">${MISSION_MONTH()}의 미션 ${r.missions.length}가지</h2>
+        <div class="balance" aria-label="이달의 밸런스">${Object.entries(D.modules.pillars).map(([k, p]) => {
+          const n = r.missions.filter((m) => pillarOf(m.domain) === k).length;
+          return `<span class="bal${n ? "" : " zero"}">${p.icon} ${h(p.name)} <b>${n}</b></span>`;
+        }).join("")}</div>
         <p class="muted">내 답변에서 효과가 가장 클 행동만 골랐어요. 한꺼번에 하면 지치기 쉬워서, <b>1주차엔 핵심 미션 하나만</b> 하고 한 주에 하나씩 더해요.</p>
         <p class="note">습관이 자리 잡는 데는 평균 2달쯤 걸려요. 30일은 시작점이에요. 못 한 날이 있어도 다음 날 다시 하면 돼요.</p>
         ${r.missions.map(missionCard).join("")}
@@ -794,7 +836,7 @@ function drawResult() {
         <h2 class="sec">관심사 리포트</h2>
         ${(r.focusDetails || []).map((d) => `
           <article class="card focus">
-            <div class="eyebrow">관심사 · ${h(d.name)}</div>
+            <div class="eyebrow">${icon(d.id)}관심사: ${h(d.name)}</div>
             ${d.findings.length ? d.findings.map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("") : `<p>지금 습관으로 잘하고 있어요. 아래 영역별 리포트도 확인해 보세요.</p>`}
             ${d.actions.length ? `<h4>추천 행동</h4>${d.actions.map((a) => `<div class="finding"><b>${h(a.title)}</b><p>${h(a.action)}</p>${why(a.source, a.grade, "action")}</div>`).join("")}` : ""}
           </article>`).join("")}
@@ -809,14 +851,12 @@ function drawResult() {
       </section>`,
     pattern: `
       <section class="block">
-        <h2 class="sec">나의 패턴</h2>
+        <h2 class="sec">나는 이런 사람</h2>
         <ul class="lines">${r.patterns.map((p) => `<li>${h(p)}</li>`).join("")}</ul>
-      </section>`,
-    strengths: `
-      <section class="block">
-        <h2 class="sec">잘하고 있는 것</h2>
+        <h4 class="subsec">잘하고 있는 것</h4>
         <ul class="lines good">${r.strengths.map((s) => `<li>${h(s.text)}</li>`).join("")}</ul>
       </section>`,
+    strengths: "",
     improvements: `
       <section class="block">
         <h2 class="sec">바꾸면 좋은 것</h2>
@@ -825,8 +865,8 @@ function drawResult() {
     supplements: suppSection(r.supplements),
     deep: `
       <section class="card cta">
-        <div class="eyebrow">STEP 2 · 더 정확하게</div>
-        <h3>정밀 리포트 받기 <span class="muted">· 8~10분</span></h3>
+        <div class="eyebrow">2단계 · 더 정확하게</div>
+        <h3>전체 리포트 받기 <span class="muted">· 10분쯤</span></h3>
         <p class="muted">수면, 활동·체력, 영양, 마음, 음주·흡연, 몸 상태까지 6개 영역을 보고 미션을 최대 5개로 늘려 드려요. 건강검진 수치도 해석해 드려요.</p>
         <button class="btn primary" id="deep">이어서 하기</button>
       </section>`,
@@ -867,9 +907,10 @@ function drawResult() {
   };
 
   render(`
-    ${S.justDeep ? `<p class="toast">정밀 리포트를 반영했어요. 미션도 다시 골랐어요.</p>` : ""}
+    ${S.justDeep ? `<p class="toast">전체 리포트를 반영했어요. 미션도 다시 골랐어요.</p>` : ""}
     ${retestSection(r)}
-    ${r.sections.map((s) => parts[s] || "").join("")}
+    <nav class="rnav" aria-label="결과 바로가기">${r.sections.filter((s) => NAV[s] && parts[s]).map((s) => `<a href="#sec-${s}" data-nav="${s}">${NAV[s]}</a>`).join("")}</nav>
+    ${r.sections.map((s) => parts[s] ? `<div id="sec-${s}" class="anchor">${parts[s]}</div>` : "").join("")}
     <footer class="foot">
       <p><b>${h(D.safety.disclaimer)}</b></p>
       <p class="fine">근거 등급 · A ${h(D.recs.grades.A)} · B ${h(D.recs.grades.B)} · C ${h(D.recs.grades.C)}<br>'근거'는 그 사실이 맞다는 근거, '효과 근거'는 그 행동이 효과가 있다는 근거예요.</p>
@@ -892,6 +933,10 @@ function bindResult() {
   on(".why", "toggle", (e) => { if (e.currentTarget.open) track("hbti_evidence_open"); });
   on(".domain", "toggle", (e) => { if (e.currentTarget.open) track("hbti_domain_open"); });
   on("#deep", "click", startDeep);
+  on("[data-nav]", "click", (e) => {
+    e.preventDefault();
+    document.getElementById("sec-" + e.currentTarget.dataset.nav)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   on("#home", "click", () => { S.mode = "intro"; draw(); });
   on("#wipe", "click", wipeLocal);
   on("#print", "click", () => { track("hbti_print"); $app.querySelectorAll("details").forEach((d) => { d.open = true; }); window.print(); });

@@ -16,7 +16,7 @@
       "title": "매주 시차 비행 중",
       "template": "쉬는 날엔 잠자는 시간대가 평일보다 {SJL}시간 {SJL_dir_verb}. 매주 {jetlag_city} 시차를 겪는 셈이에요.",
       "evidence_grade": "B",
-      "source": "Parsons 외(2015, Int J Obesity) · 뉴질랜드 약 1,000명 추적 연구. 사회적 시차가 클수록 비만·대사 지표가 나빴어요.",
+      "source": "Parsons 외(2015, Int J Obesity) · 뉴질랜드 약 1,000명 추적 연구. 주말 시차(사회적 시차)가 클수록 비만·대사 지표가 나빴어요.",
       "domain": "sleep"
     },
     {

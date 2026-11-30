@@ -632,3 +632,25 @@ test("감마지티피는 남녀 기준이 다르다", () => {
   assert.equal(E.labFacts({ sex: "f", lab_ggt: 50 }, {}, data.labs).labs[0].status, "watch");
   assert.equal(E.labFacts({ sex: "m", lab_alt: 40 }, {}, data.labs).labs[0].status, "watch");
 });
+
+/* ---- 협업 리뷰(CTO) 수정 확인 ---- */
+
+test("관심사 문항·검진 수치도 정밀 답변으로 분류된다", () => {
+  for (const k of ["a_goal", "h_liver", "p_chair", "f_mood", "d_smoke", "lab_alt", "labs"]) assert.equal(E.isDetailKey(k), true, k);
+  for (const k of ["c1", "r3", "interests", "dx", "age"]) assert.equal(E.isDetailKey(k), false, k);
+});
+
+test("관심사를 해제하면 그 챕터의 답(섭식 선별 포함)이 결과에서 사라진다", () => {
+  const pick = (q) => q.id === "a_goal" ? "shape" : q.id === "a_diet" ? "skip" : q.id === "a_control" ? "often" : q.id === "a_purge" ? "yes" : firstOpt(q);
+  const { ans } = askedFor({ sex: "f", age: "20", interests: ["appearance"] }, pick);
+  assert.ok(E.buildResult(ans, data, NOV).safety.some((s) => s.id === "eating"));
+  const changed = E.pruneDetail({ ...ans, interests: ["fitness"] }, data, NOV);
+  assert.ok(!("a_purge" in changed) && !("a_goal" in changed));
+  assert.ok(!E.buildResult(changed, data, NOV).safety.some((s) => s.id === "eating"));
+});
+
+test("검진 수치를 건너뛰면 입력했던 수치도 지워진다", () => {
+  const ans = { ...base({ d_labs_have: "no" }), lab_alt: 80, lab_when: "<1y" };
+  const out = E.pruneDetail(ans, data, NOV);
+  assert.ok(!("lab_alt" in out));
+});
