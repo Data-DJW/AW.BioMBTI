@@ -352,6 +352,75 @@
           "label": "날마다 달라요"
         }
       ]
+    },
+    {
+      "id": "interests",
+      "section": "bio",
+      "type": "multi",
+      "prompt": "요즘 가장 관심 있는 건 뭐예요?",
+      "hint": "여러 개 골라도 돼요. 고른 주제는 정밀 리포트에서 더 자세히 물어보고 미션에도 반영해요.",
+      "options": [
+        {
+          "value": "appearance",
+          "label": "외모·다이어트",
+          "desc": "체형, 피부, 탄탄한 몸",
+          "recommend_if": {
+            "in": [
+              "$age",
+              [
+                "10",
+                "20",
+                "30"
+              ]
+            ]
+          }
+        },
+        {
+          "value": "health",
+          "label": "건강",
+          "desc": "혈압·혈당·간, 검진, 성인병 예방",
+          "recommend_if": {
+            "any": [
+              {
+                "in": [
+                  "$age",
+                  [
+                    "40",
+                    "50",
+                    "60"
+                  ]
+                ]
+              },
+              {
+                "eq": [
+                  "$has_dx",
+                  true
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "value": "fitness",
+          "label": "체력",
+          "desc": "지구력, 근력, 피로, 균형",
+          "recommend_if": {
+            "in": [
+              "$age",
+              [
+                "30",
+                "40",
+                "60"
+              ]
+            ]
+          }
+        },
+        {
+          "value": "none",
+          "label": "아직 잘 모르겠어요",
+          "exclusive": true
+        }
+      ]
     }
   ]
 }

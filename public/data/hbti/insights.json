@@ -765,6 +765,298 @@
       "template": "입력한 수치 {mets_known}가지 중 {mets_count}가지가 대사증후군 기준에 해당해요. 생활 습관 미션과 함께 진료를 받아 보세요.",
       "evidence_grade": "A",
       "source": "대사증후군 진단 기준(NCEP-ATP III, 한국인 허리둘레 기준) · 허리둘레, 중성지방, HDL, 혈압, 공복혈당 중 3가지 이상이면 해당해요."
+    },
+    {
+      "id": "extreme_diet",
+      "domain": "appearance",
+      "surprise_score": 82,
+      "plan": "protein_anchor",
+      "condition": {
+        "in": [
+          "$a_a_diet",
+          [
+            "skip",
+            "mono",
+            "pill"
+          ]
+        ]
+      },
+      "title": "굶는 다이어트의 함정",
+      "template": "굶거나 한 가지만 먹는 다이어트는 지방보다 근육이 먼저 빠지고, 끝나면 다시 찌기 쉬워요. 끼니를 거르기보다 끼니마다 단백질을 챙기는 게 체형을 바꾸는 지름길이에요.",
+      "evidence_grade": "B",
+      "source": "극단적인 열량 제한은 근육량 감소와 체중 재증가로 이어지기 쉬워요(대한비만학회 진료지침 2022)."
+    },
+    {
+      "id": "sun_skin",
+      "domain": "appearance",
+      "surprise_score": 76,
+      "plan": "sunscreen_daily",
+      "condition": {
+        "in": [
+          "$a_a_sun",
+          [
+            "out",
+            "rare"
+          ]
+        ]
+      },
+      "title": "피부 노화의 주범",
+      "template": "피부가 늙어 보이는 변화의 대부분은 나이보다 햇빛 때문이에요. 자외선 차단제를 매일 바르는 것만으로 피부 노화가 덜 진행된다는 무작위 연구가 있어요.",
+      "evidence_grade": "A",
+      "source": "Hughes 외(2013, Ann Intern Med) 무작위 연구 · 자외선 차단제를 매일 바른 사람은 4년 반 뒤 피부 노화가 덜 진행됐어요."
+    },
+    {
+      "id": "beauty_sleep",
+      "domain": "appearance",
+      "surprise_score": 58,
+      "plan": "bed_only_sleep",
+      "condition": {
+        "all": [
+          {
+            "includes": [
+              "$a_interests",
+              "appearance"
+            ]
+          },
+          {
+            "any": [
+              {
+                "eq": [
+                  "$short_sleep",
+                  true
+                ]
+              },
+              {
+                "gte": [
+                  "$r4_idx",
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "title": "잠은 얼굴에 보여요",
+      "template": "잠이 모자란 날 찍은 얼굴 사진은 다른 사람이 보기에도 더 피곤하고 덜 건강해 보였어요. 외모를 바꾸고 싶다면 잠부터 챙기는 게 가장 싸고 확실해요.",
+      "evidence_grade": "B",
+      "source": "Axelsson 외(2010, BMJ) · 잠을 못 잔 날의 사진이 덜 건강하고 덜 매력적으로 평가됐어요."
+    },
+    {
+      "id": "acne_note",
+      "domain": "appearance",
+      "surprise_score": 50,
+      "plan": "acne_care",
+      "condition": {
+        "eq": [
+          "$a_a_skin",
+          "acne"
+        ]
+      },
+      "title": "여드름은 치료할 수 있어요",
+      "template": "여드름은 화장품보다 진료가 빠를 때가 많아요. 3개월 넘게 이어지거나 흉터가 남는다면 피부과에서 효과가 확실한 치료를 받을 수 있어요. 당이 많은 음식과의 관련은 아직 근거가 약해요.",
+      "evidence_grade": "A",
+      "source": "대한피부과학회·미국피부과학회 여드름 진료지침."
+    },
+    {
+      "id": "bp_unknown",
+      "domain": "health",
+      "surprise_score": 80,
+      "plan": "bp_check",
+      "condition": {
+        "eq": [
+          "$a_h_bp",
+          "never"
+        ]
+      },
+      "title": "증상 없는 혈압",
+      "template": "혈압은 높아도 증상이 거의 없어요. 1년 넘게 안 쟀다면 이번 달 안에 약국이나 보건소 자동 혈압계로 재 보세요.",
+      "evidence_grade": "A",
+      "source": "대한고혈압학회 진료지침(2022) · 성인은 정기적으로 혈압을 확인하길 권해요."
+    },
+    {
+      "id": "bp_told_high",
+      "domain": "health",
+      "surprise_score": 86,
+      "plan": "bp_check",
+      "condition": {
+        "eq": [
+          "$a_h_bp",
+          "high"
+        ]
+      },
+      "title": "높다고 들었던 혈압",
+      "template": "혈압이 높다는 말을 들었다면 한 번 더 재서 확인하는 게 먼저예요. 일주일에 한 번 같은 시간에 재서 기록하고, 계속 높으면 진료를 받아 보세요.",
+      "evidence_grade": "A",
+      "source": "대한고혈압학회 진료지침(2022) · 고혈압은 반복 측정으로 확인해요."
+    },
+    {
+      "id": "liver_told",
+      "domain": "health",
+      "surprise_score": 88,
+      "plan": "liver_reset",
+      "condition": {
+        "eq": [
+          "$a_h_liver",
+          "yes"
+        ]
+      },
+      "title": "간 수치가 높다면",
+      "template": "간 수치가 높은 가장 흔한 원인은 술과 지방간이에요. 술, 단 음료, 야식을 4주만 줄여도 수치가 내려가는 경우가 많아요. 3~6개월 뒤 다시 확인하세요.",
+      "evidence_grade": "A",
+      "source": "대한간학회 비알코올 지방간 진료지침(2021) · 생활 습관 교정을 1차 치료로 권해요."
+    },
+    {
+      "id": "sugar_told",
+      "domain": "health",
+      "surprise_score": 84,
+      "plan": "sugar_swap",
+      "condition": {
+        "eq": [
+          "$a_h_sugar",
+          "yes"
+        ]
+      },
+      "title": "혈당이 높다고 들었다면",
+      "template": "혈당이 높다는 말을 들었다면 지금이 가장 되돌리기 좋은 때예요. 단 음료 끊기, 식후 10분 걷기, 1년 안에 다시 검사하기를 권해요.",
+      "evidence_grade": "A",
+      "source": "Knowler 외(2002, NEJM, 당뇨병 예방 프로그램) · 생활 습관 교정으로 당뇨병 진행이 58% 줄었어요."
+    },
+    {
+      "id": "nocturia",
+      "domain": "health",
+      "surprise_score": 62,
+      "plan": null,
+      "condition": {
+        "eq": [
+          "$a_h_nocturia",
+          "yes"
+        ]
+      },
+      "title": "밤에 자주 깨는 소변",
+      "template": "밤에 소변 때문에 2번 넘게 깬다면 잠의 질도 떨어져요. 자기 2시간 전부터 물과 술을 줄이고, 계속되면 비뇨의학과 상담을 받아 보세요.",
+      "evidence_grade": "B",
+      "source": "야간뇨는 수면을 방해하는 흔한 원인이에요(대한비뇨의학회 야간뇨 진료 권고)."
+    },
+    {
+      "id": "period_issue",
+      "domain": "health",
+      "surprise_score": 64,
+      "plan": null,
+      "condition": {
+        "eq": [
+          "$a_h_period",
+          "yes"
+        ]
+      },
+      "title": "생리 주기와 생리통",
+      "template": "생리가 많이 불규칙하거나 생리통이 일상을 방해한다면 참고 넘기지 말고 산부인과 진료를 받아 보세요. 치료할 수 있는 원인이 있는 경우가 많아요.",
+      "evidence_grade": "B",
+      "source": "대한산부인과학회 · 심한 생리통과 불규칙한 주기는 진료로 원인을 확인하길 권해요."
+    },
+    {
+      "id": "meno",
+      "domain": "health",
+      "surprise_score": 66,
+      "plan": "room_setup",
+      "condition": {
+        "in": [
+          "$a_h_meno",
+          [
+            "sometimes",
+            "often"
+          ]
+        ]
+      },
+      "title": "갱년기 신호",
+      "template": "화끈거림이나 밤땀은 흔한 갱년기 증상이에요. 침실을 서늘하게 하고 술·카페인을 줄이면 도움이 되고, 자주 반복되면 산부인과에서 치료를 상담할 수 있어요.",
+      "evidence_grade": "B",
+      "source": "대한폐경학회 권고 · 증상이 생활을 방해하면 치료를 상담하길 권해요."
+    },
+    {
+      "id": "bone_unknown",
+      "domain": "health",
+      "surprise_score": 60,
+      "plan": "bone_check",
+      "condition": {
+        "eq": [
+          "$a_h_bone",
+          "no"
+        ]
+      },
+      "title": "골밀도",
+      "template": "여성은 폐경 뒤 뼈가 빠르게 약해져요. 국가건강검진에서 만 54세·66세 여성은 골밀도 검사를 받을 수 있어요.",
+      "evidence_grade": "A",
+      "source": "국민건강보험공단 · 국가건강검진 골밀도 검사 대상(만 54세·66세 여성)."
+    },
+    {
+      "id": "strength_low",
+      "domain": "fitness",
+      "surprise_score": 70,
+      "plan": "strength_base",
+      "condition": {
+        "in": [
+          "$a_p_pushup",
+          [
+            "0-4",
+            "5-9"
+          ]
+        ]
+      },
+      "title": "근력이 보내는 신호",
+      "template": "푸시업이 {p_pushup_label}라면 상체 근력이 약한 편이에요. 근력은 운동을 시작하면 가장 빨리 느는 체력이라, 4주만 해도 개수가 눈에 띄게 늘어요.",
+      "evidence_grade": "B",
+      "source": "Yang 외(2019, JAMA Netw Open) · 푸시업을 많이 할수록 심혈관 질환 발생이 적었어요(성인 남성 연구)."
+    },
+    {
+      "id": "chair_low",
+      "domain": "fitness",
+      "surprise_score": 78,
+      "plan": "chair_stand",
+      "condition": {
+        "in": [
+          "$a_p_chair",
+          [
+            "<8",
+            "8-11"
+          ]
+        ]
+      },
+      "title": "다리 근력",
+      "template": "30초 의자 일어나기가 {p_chair_label}라면 다리 근력이 약해진 신호예요. 다리 근력은 걷기와 낙상 예방의 기본이고, 매일 10번씩만 해도 좋아져요.",
+      "evidence_grade": "A",
+      "source": "30초 의자 일어나기 검사(Rikli·Jones) · 노인 체력 평가에 쓰는 표준 검사예요. 근력 운동은 낙상을 줄여요(코크란 리뷰 2019)."
+    },
+    {
+      "id": "balance_low",
+      "domain": "fitness",
+      "surprise_score": 80,
+      "plan": "balance_daily",
+      "condition": {
+        "eq": [
+          "$a_p_balance",
+          "no"
+        ]
+      },
+      "title": "한 발 서기 10초",
+      "template": "한 발로 10초 서기가 어렵다면 균형 감각을 키울 때예요. 양치할 때 한 발 서기처럼 하루 1분이면 충분해요.",
+      "evidence_grade": "A",
+      "source": "Araujo 외(2022, BJSM) · 한 발로 10초 서기가 어려운 51~75세는 건강 지표가 나빴어요. 균형 운동은 낙상을 줄여요(코크란 리뷰 2019)."
+    },
+    {
+      "id": "afternoon_slump",
+      "domain": "fitness",
+      "surprise_score": 52,
+      "plan": "water_break",
+      "condition": {
+        "eq": [
+          "$a_p_slump",
+          "often"
+        ]
+      },
+      "title": "오후 3시의 방전",
+      "template": "오후에 기운이 뚝 떨어진다면 점심 메뉴(흰 탄수화물 위주), 모자란 잠, 오래 앉아 있기가 흔한 원인이에요. 점심 후 10분 걷기가 커피보다 오래가요.",
+      "evidence_grade": "C",
+      "source": "식후 졸음과 활동량의 관련을 다룬 소규모 연구들 · 아직 근거는 부족해요."
     }
   ]
 }

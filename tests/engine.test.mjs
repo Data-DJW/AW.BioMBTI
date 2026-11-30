@@ -10,7 +10,7 @@ const load = (n) => JSON.parse(readFileSync(join(root, "public/data/hbti", n + "
 const data = {
   bio: load("questions.bio"), core: load("questions.core"), modules: load("modules"),
   types: load("types"), insights: load("insights"), recs: load("recommendations"),
-  safety: load("safety"), summary: load("summary"), labs: load("labs")
+  safety: load("safety"), summary: load("summary"), labs: load("labs"), screenings: load("screenings")
 };
 const T = E.parseTime;
 const NOV = new Date(2026, 10, 30);
@@ -557,4 +557,78 @@ test("미션은 1주차 핵심 하나부터 한 주에 하나씩 열리고, 언�
   assert.equal(r.missions[1].startWeek, 2);
   for (let i = 1; i < r.missions.length; i++) assert.ok(r.missions[i].startDay >= r.missions[i - 1].startDay);
   for (const m of r.missions) { assert.ok(m.cue.length > 3, m.id); assert.ok(m.planB.length > 3, m.id); }
+});
+
+/* ---- 관심사 맞춤 ---- */
+
+const askedFor = (over, pick = firstOpt) => { const a = base(over); return { ans: a, asked: answerDetail(a, pick) }; };
+
+test("관심사를 고르면 그 챕터가 정밀 리포트 맨 앞에 온다", () => {
+  const { asked } = askedFor({ interests: ["fitness", "health"] });
+  const mods = asked.map((id) => E.detailQuestions(data).find((q) => q.id === id).module);
+  assert.equal(mods[0], "health");
+  assert.ok(mods.includes("fitness"));
+  assert.ok(mods.indexOf("fitness") < mods.indexOf("sleep"));
+  const { asked: none } = askedFor({ interests: ["none"] });
+  assert.ok(!none.some((id) => /^(a|h|p)_/.test(id)));
+});
+
+test("건강 + 50대 남성: 간 수치·야간뇨를 묻고 생리 질문은 없다", () => {
+  const { asked } = askedFor({ sex: "m", age: "50", interests: ["health"] });
+  assert.ok(asked.includes("h_liver") && asked.includes("h_nocturia") && asked.includes("h_screen"));
+  assert.ok(!asked.includes("h_period") && !asked.includes("h_meno"));
+});
+
+test("건강 + 20대 여성: 생리·자궁경부암 검진을 묻고 야간뇨는 없다", () => {
+  const { asked } = askedFor({ sex: "f", age: "20", interests: ["health"] });
+  assert.ok(asked.includes("h_period") && asked.includes("h_screen"));
+  assert.ok(!asked.includes("h_nocturia") && !asked.includes("h_bone"));
+});
+
+test("체력 + 60대: 의자 일어나기·한 발 서기를 묻고 푸시업은 묻지 않는다", () => {
+  const { asked } = askedFor({ age: "60", interests: ["fitness"] });
+  assert.ok(asked.includes("p_chair") && asked.includes("p_balance"));
+  assert.ok(!asked.includes("p_pushup"));
+});
+
+test("간 수치가 높다고 들었으면 '간 쉬게 하기'가 미션에 들어간다", () => {
+  const { ans } = askedFor({ sex: "m", age: "50", interests: ["health"] }, (q) => q.id === "h_liver" ? "yes" : firstOpt(q));
+  const r = E.buildResult(ans, data, NOV);
+  assert.ok(r.missions.some((m) => m.id === "liver_reset"), r.missions.map((m) => m.id).join(","));
+  assert.ok(r.focusDetails.some((d) => d.id === "health" && d.findings.some((x) => x.id === "liver_told")));
+});
+
+test("관심사를 고르면 미션 중 최소 하나는 그 관심사에서 나온다", () => {
+  for (const it of ["appearance", "health", "fitness"]) {
+    const { ans } = askedFor({ interests: [it] }, (q) => q.type === "time" ? T("21:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.options[q.options.length - 1].value);
+    const r = E.buildResult(ans, data, NOV);
+    assert.ok(r.missions.some((m) => m.interest.includes(it)), `${it}: ${r.missions.map((m) => m.id).join(",")}`);
+  }
+});
+
+test("외모: 먹고 나서 토하거나 굶는다고 하면 상담을 먼저 안내하고 다이어트 조언을 뺀다", () => {
+  const pick = (q) => q.id === "a_goal" ? "shape" : q.id === "a_diet" ? "skip" : q.id === "a_control" ? "often" : q.id === "a_purge" ? "yes" : firstOpt(q);
+  const { ans, asked } = askedFor({ sex: "f", age: "20", interests: ["appearance"] }, pick);
+  assert.ok(asked.includes("a_purge"));
+  const r = E.buildResult(ans, data, NOV);
+  assert.ok(r.safety.some((s) => s.id === "eating"));
+  assert.ok(r.missions.every((m) => m.id !== "body_comp" && m.id !== "waist_track"));
+  assert.ok(r.sections.indexOf("safety") < r.sections.indexOf("missions"));
+});
+
+test("나이·성별별 국가 암검진·예방접종", () => {
+  const ids = (over) => E.buildScreenings(E.analyze(base(over), data, NOV).facts, data).map((x) => x.id);
+  const f50 = ids({ sex: "f", age: "50" });
+  for (const k of ["cervical", "stomach", "breast", "colon", "bone", "zoster"]) assert.ok(f50.includes(k), k);
+  assert.ok(!f50.includes("hpv"));
+  const m20 = ids({ sex: "m", age: "20" });
+  assert.deepEqual(m20, ["hpv"]);
+  const m60smoke = ids({ sex: "m", age: "60", d_smoke: "daily" });
+  assert.ok(m60smoke.includes("lung") && m60smoke.includes("pneumo") && m60smoke.includes("flu"));
+});
+
+test("감마지티피는 남녀 기준이 다르다", () => {
+  assert.equal(E.labFacts({ sex: "m", lab_ggt: 50 }, {}, data.labs).labs[0].status, "ok");
+  assert.equal(E.labFacts({ sex: "f", lab_ggt: 50 }, {}, data.labs).labs[0].status, "watch");
+  assert.equal(E.labFacts({ sex: "m", lab_alt: 40 }, {}, data.labs).labs[0].status, "watch");
 });

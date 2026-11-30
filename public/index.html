@@ -315,6 +315,22 @@
   .linkish { font: inherit; font-size: 13px; color: var(--muted); background: none; border: none; text-decoration: underline; cursor: pointer; }
   .overall .status { margin-top: 6px; }
 
+
+  .cards { display: grid; gap: 8px; }
+  .pick { font: inherit; text-align: left; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  .pick.on { border-color: var(--accent); background: var(--accent-soft); }
+  .pick-box { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 800; color: var(--accent-ink); }
+  .pick.on .pick-box { background: var(--accent); border-color: var(--accent); }
+  .pick-text small { display: block; color: var(--muted); font-size: 13px; }
+  .rec-tag { font-style: normal; font-size: 11px; font-weight: 800; color: var(--accent-ink); background: var(--accent); padding: 1px 7px; border-radius: 999px; margin-left: 4px; vertical-align: 2px; }
+  .int-tag { font-size: 11px; font-weight: 700; color: var(--s3); background: var(--bg); padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
+  .card.focus h4 { margin: 14px 0 6px; font-size: 14px; color: var(--accent); }
+  .screen-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .screen-list li { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .screen-list p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+  .kind { flex: none; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; margin-top: 2px; }
+  .kind.k1 { color: var(--s1); background: var(--bg); } .kind.k2 { color: var(--s3); background: var(--bg); }
+
   /* ---------- 인쇄 (PDF 저장) ---------- */
   @media print {
     :root { --bg: #fff; --card: #fff; }

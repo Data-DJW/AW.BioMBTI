@@ -142,7 +142,8 @@ export function fill(template, f) {
 export function detailQuestions(data) {
   if (!data._detail) {
     Object.defineProperty(data, "_detail", {
-      value: data.modules.modules.flatMap((m) => m.questions.map((q) => ({ ...q, module: m.id }))), enumerable: false
+      value: data.modules.modules.flatMap((m) => m.questions.map((q) => ({ ...q, module: m.id, moduleTrigger: m.trigger ?? true, focus: !!m.focus }))),
+      enumerable: false
     });
   }
   return data._detail;
@@ -411,7 +412,7 @@ export function labFacts(answers, f, labs) {
   for (const it of labs.items) {
     const v = num(it.id);
     if (v === undefined) continue;
-    const b = band(it.bands, v);
+    const b = band(sexKey === "f" && it.bands_f ? it.bands_f : it.bands, v);
     items.push({ id: it.id, name: it.name, value: String(v), unit: it.unit, status: b.status, label: b.label, text: b.text, source: it.source });
   }
   // 진단 질환에 따라 해석을 보완
@@ -486,6 +487,7 @@ export function domainScores(facts, data) {
   const qmap = questionMap(data);
   const out = {};
   for (const m of data.modules.modules) {
+    if (m.focus) continue;
     let total = 0, have = 0, sum = 0;
     for (const [src, w] of m.score) {
       total += w;
@@ -575,12 +577,24 @@ function recAllowed(id, facts, hidden, data) {
   if (!item) return false;
   if (hidden.includes(item.category)) return false;
   if (item.intense && hidden.includes("intense")) return false;
+  if (item.diet && hidden.includes("diet")) return false;
   if (!evalCond(item.condition, facts)) return false;
   if (facts.shift && id !== "shift_anchor" && (item.group === "wake" || item.group === "light")) return false;
   return true;
 }
 
 const GRADE_W = { A: 3, B: 2, C: 1 };
+
+/** 사용자가 고른 관심사 */
+export function chosenInterests(facts) {
+  const v = Array.isArray(facts.a_interests) ? facts.a_interests : [];
+  return v.filter((x) => x !== "none");
+}
+
+function interestMatch(item, facts) {
+  const mine = chosenInterests(facts);
+  return !!item?.interest?.some((x) => mine.includes(x));
+}
 
 /**
  * 정밀 리포트용 우선순위: 효과 × 근거 × (영역 점수가 낮을수록 가중) ÷ 난이도.
@@ -597,7 +611,8 @@ export function priorityActions(facts, domains, insights, hidden, data) {
     const ds = domains[r.domain]?.score;
     const need = 1 + (100 - (ds ?? 60)) / 50;
     const reason = insights.find((i) => i.plan === id && !i.praise);
-    const boost = (data.recs.items[id].boosts || []).reduce((t, b) => t + (evalCond(b.condition, facts) ? b.add : 0), 0);
+    let boost = (data.recs.items[id].boosts || []).reduce((t, b) => t + (evalCond(b.condition, facts) ? b.add : 0), 0);
+    if (interestMatch(data.recs.items[id], facts)) boost += data.recs.mission.interest_boost || 0;
     const score = (r.impact * GRADE_W[r.grade] * need) / r.effort + (reason ? reason.surprise / 100 : 0) + boost;
     scored.push({ ...r, score: Math.round(score * 10) / 10 });
   }
@@ -638,6 +653,17 @@ export function buildPlan(facts, code, insights, improvements, hidden, data, pri
     if (priorities && supports.length >= cfg.min - 1 && (!p || p.score < cfg.min_score)) { next.push(r); used.add(id); continue; }
     supports.push(r); used.add(id); groupsOf(id).forEach((g) => usedGroups.add(g));
   }
+  // 관심사를 골랐다면 미션 중 최소 하나는 관심사에서 (없으면 마지막 보조 미션을 바꾼다)
+  if (priorities && chosenInterests(facts).length && ![core, ...supports].some((r) => interestMatch(data.recs.items[r.id], facts))) {
+    const out = supports.length >= maxSupports ? supports[supports.length - 1] : null;
+    const freed = out ? groupsOf(out.id) : [];
+    const pick = priorities.find((p) => !used.has(p.id) && interestMatch(data.recs.items[p.id], facts)
+      && groupsOf(p.id).every((g) => !usedGroups.has(g) || freed.includes(g)));
+    if (pick) {
+      if (out) { supports.pop(); freed.forEach((g) => usedGroups.delete(g)); next.unshift(out); }
+      supports.push(pick); used.add(pick.id); groupsOf(pick.id).forEach((g) => usedGroups.add(g));
+    }
+  }
   if (priorities) {
     for (const p of priorities) {
       if (next.length >= 3) break;
@@ -657,8 +683,9 @@ export function buildPlan(facts, code, insights, improvements, hidden, data, pri
 }
 
 /** 30일 미션: 핵심 행동 + 보조 행동. 각 미션에 '왜 나에게'를 붙인다. */
-export function buildMissions(plan, insights, improvements, domains, data) {
+export function buildMissions(plan, insights, improvements, domains, data, facts = {}) {
   const list = [plan.core, ...plan.supports];
+  const chosenInterestsList = chosenInterests(facts);
   const groupsOf = (id) => (data?.recs.items[id] ? [data.recs.items[id].group, ...(data.recs.items[id].also_groups || [])] : []);
   return list.map((r, i) => {
     const mine = groupsOf(r.id);
@@ -672,7 +699,8 @@ export function buildMissions(plan, insights, improvements, domains, data) {
     if (!why && i === 0) why = "내 유형에서 가장 먼저 바꾸면 좋은 습관이에요.";
     // 한 번에 다 하지 않도록 1주차엔 핵심 하나, 이후 한 주에 하나씩 연다
     const startDay = [1, 8, 15, 22, 22][i] ?? 22;
-    return { ...r, why, main: i === 0, startDay, startWeek: Math.ceil(startDay / 7) };
+    const interest = (data?.recs.items[r.id]?.interest || []).filter((x) => chosenInterestsList.includes(x));
+    return { ...r, why, main: i === 0, startDay, startWeek: Math.ceil(startDay / 7), interest };
   });
 }
 
@@ -710,13 +738,20 @@ export function supplements(facts, hidden, data) {
   return { status: "ok", items, notes, dose_note: cfg.dose_note };
 }
 
+/** 나이·성별·상태에 맞는 국가 암검진·예방접종 */
+export function buildScreenings(facts, data) {
+  if (!data.screenings) return [];
+  return data.screenings.items.filter((x) => evalCond(x.condition, facts))
+    .map(({ id, kind, name, when, text }) => ({ id, kind, name, when, text }));
+}
+
 /* ---------- 정밀 리포트 질문 흐름 ---------- */
 
 /** 지금 답변 기준으로 물어야 할 정밀 문항 목록 (조건이 맞는 것만, 영역 순서대로, final은 맨 끝) */
 export function detailQueue(answers, data, now = new Date()) {
   const { facts } = analyze(answers, data, now);
   const qs = detailQuestions(data);
-  const list = qs.filter((q) => !q.final && evalCond(q.trigger, facts));
+  const list = qs.filter((q) => !q.final && evalCond(q.moduleTrigger, facts) && evalCond(q.trigger, facts));
   return [...list, ...qs.filter((q) => q.final)];
 }
 
@@ -760,12 +795,18 @@ export function buildResult(answers, data, now = new Date()) {
   const overall = f.deep ? overallScore(domains) : null;
   const priorities = f.deep ? priorityActions(f, domains, insights, hidden, data) : null;
   const plan = buildPlan(f, a.code, insights, improvements, hidden, data, priorities);
-  const missions = buildMissions(plan, insights, improvements, domains, data);
+  const missions = buildMissions(plan, insights, improvements, domains, data, f);
   const timeline = buildTimeline(f, [...missions, ...(plan.food ? [plan.food.add, plan.food.reduce] : [])]);
   const supp = supplements(f, hidden, data);
 
   // 영역별 상세 (정밀 리포트)
-  const domainDetails = data.modules.modules.map((m) => ({
+  const focusDetails = f.deep ? data.modules.modules.filter((m) => m.focus && evalCond(m.trigger, f)).map((m) => ({
+    id: m.id, name: m.name, intro: m.intro,
+    findings: insights.filter((i) => i.domain === m.id && !i.praise),
+    actions: (priorities || []).filter((p) => p.domain === m.id || (data.recs.items[p.id].interest || []).includes(m.id)).slice(0, 3)
+  })) : [];
+  const screenings = buildScreenings(f, data);
+  const domainDetails = data.modules.modules.filter((m) => !m.focus).map((m) => ({
     ...domains[m.id],
     intro: m.intro,
     findings: insights.filter((i) => i.domain === m.id && !i.praise),
@@ -782,7 +823,9 @@ export function buildResult(answers, data, now = new Date()) {
   if (safety.length) sections.push("safety"); // 상담 권유가 미션보다 먼저
   sections.push("missions");
   if (timeline.length > 2) sections.push("timeline");
+  if (focusDetails.length) sections.push("focus");
   if (f.deep) sections.push("domains");
+  if (screenings.length) sections.push("screenings");
   sections.push("pattern", "strengths");
   if (!f.deep) sections.push("improvements", "dashboard_lite", "deep");
   else sections.push("supplements");
@@ -794,7 +837,7 @@ export function buildResult(answers, data, now = new Date()) {
     type, mate: { code: type.mate, reason: type.mate_reason, nickname: data.types.types[type.mate].nickname },
     shift: !!f.shift, shiftNote: f.shift ? data.types.shift_note : null,
     insights, top, strengths, improvements, patterns, safety, hidden, plan, missions, timeline, supplements: supp,
-    domains, domainDetails, overall, priorities,
+    domains, domainDetails, focusDetails, screenings, interests: chosenInterests(f), overall, priorities,
     deep: !!f.deep, facts: f, sections,
     metrics: {
       SJL: f.SJL, exMin: f.exMin, SD_avg: f.SD_avg, recovery: a.recovery, overall,

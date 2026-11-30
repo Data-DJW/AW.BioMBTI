@@ -58,6 +58,30 @@
       "min": 3,
       "max": 150,
       "placeholder": "25"
+    },
+    {
+      "id": "lab_ast",
+      "label": "AST(간 수치)",
+      "unit": "U/L",
+      "min": 5,
+      "max": 2000,
+      "placeholder": "25"
+    },
+    {
+      "id": "lab_alt",
+      "label": "ALT(간 수치)",
+      "unit": "U/L",
+      "min": 5,
+      "max": 2000,
+      "placeholder": "25"
+    },
+    {
+      "id": "lab_ggt",
+      "label": "감마지티피(γ-GTP)",
+      "unit": "U/L",
+      "min": 3,
+      "max": 3000,
+      "placeholder": "30"
     }
   ],
   "bp": {
@@ -227,6 +251,100 @@
           "status": "ok",
           "label": "충분",
           "text": "충분한 범위예요."
+        }
+      ]
+    },
+    {
+      "id": "lab_ast",
+      "name": "AST",
+      "unit": "U/L",
+      "source": "국가건강검진 판정 기준(AST 40 이하 정상)",
+      "bands": [
+        {
+          "lt": 41,
+          "status": "ok",
+          "label": "정상",
+          "text": "정상 범위예요."
+        },
+        {
+          "lt": 120,
+          "status": "watch",
+          "label": "높음",
+          "text": "높은 편이에요. 술과 지방간이 흔한 원인이에요. 3~6개월 뒤 다시 확인해 보세요."
+        },
+        {
+          "status": "see",
+          "label": "많이 높음",
+          "text": "많이 높은 범위예요. 진료를 받아 원인을 확인해 보세요."
+        }
+      ]
+    },
+    {
+      "id": "lab_alt",
+      "name": "ALT",
+      "unit": "U/L",
+      "source": "국가건강검진 판정 기준(ALT 35 이하 정상)",
+      "bands": [
+        {
+          "lt": 36,
+          "status": "ok",
+          "label": "정상",
+          "text": "정상 범위예요."
+        },
+        {
+          "lt": 105,
+          "status": "watch",
+          "label": "높음",
+          "text": "높은 편이에요. 지방간이 가장 흔한 원인이에요. 단 음료·야식·술을 줄이고 3~6개월 뒤 다시 확인해 보세요."
+        },
+        {
+          "status": "see",
+          "label": "많이 높음",
+          "text": "많이 높은 범위예요. 진료를 받아 원인을 확인해 보세요."
+        }
+      ]
+    },
+    {
+      "id": "lab_ggt",
+      "name": "감마지티피",
+      "unit": "U/L",
+      "source": "국가건강검진 판정 기준(남성 63, 여성 35 이하 정상)",
+      "bands": [
+        {
+          "lt": 64,
+          "status": "ok",
+          "label": "정상",
+          "text": "정상 범위예요."
+        },
+        {
+          "lt": 200,
+          "status": "watch",
+          "label": "높음",
+          "text": "높은 편이에요. 술과 가장 관련이 큰 수치예요. 4주 절주 뒤 다시 확인해 보세요."
+        },
+        {
+          "status": "see",
+          "label": "많이 높음",
+          "text": "많이 높은 범위예요. 진료를 받아 보세요."
+        }
+      ],
+      "bands_f": [
+        {
+          "lt": 36,
+          "status": "ok",
+          "label": "정상",
+          "text": "정상 범위예요."
+        },
+        {
+          "lt": 150,
+          "status": "watch",
+          "label": "높음",
+          "text": "높은 편이에요. 술과 가장 관련이 큰 수치예요. 4주 절주 뒤 다시 확인해 보세요."
+        },
+        {
+          "status": "see",
+          "label": "많이 높음",
+          "text": "많이 높은 범위예요. 진료를 받아 보세요."
         }
       ]
     }

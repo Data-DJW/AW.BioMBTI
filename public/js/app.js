@@ -6,8 +6,9 @@ import { initAnalytics, track, saveToFirestore } from "./firebase.js";
 const $app = document.getElementById("app");
 const DATA_FILES = {
   bio: "questions.bio", core: "questions.core", modules: "modules", types: "types", insights: "insights",
-  recs: "recommendations", safety: "safety", summary: "summary", labs: "labs"
+  recs: "recommendations", safety: "safety", summary: "summary", labs: "labs", screenings: "screenings"
 };
+const INTEREST_LABEL = { appearance: "외모·다이어트", health: "건강", fitness: "체력" };
 const HISTORY_KEY = "hbti.history";
 const MISSION_KEY = "hbti.missions";
 const PID_KEY = "hbti.pid";
@@ -82,7 +83,13 @@ function downloadBlob(blob, name) {
 function chapters() {
   const list = [{ id: "bio", kind: "bio", title: "기본 정보", subtitle: "잠자는 시간과 생활 패턴을 간단히 알려 주세요." }];
   for (const c of D.core.chapters) list.push({ id: c.id, kind: "core", title: c.title, subtitle: c.subtitle, items: c.items });
-  if (S.deepMode) for (const m of D.modules.modules) list.push({ id: m.id, kind: "module", title: m.name, subtitle: m.intro, minutes: m.minutes });
+  if (S.deepMode) {
+    const facts = E.analyze(S.answers, D).facts;
+    for (const m of D.modules.modules) {
+      if (m.focus && !E.evalCond(m.trigger, facts)) continue;
+      list.push({ id: m.id, kind: "module", title: m.focus ? `관심사 · ${m.name}` : m.name, subtitle: m.intro, minutes: m.minutes });
+    }
+  }
   return list;
 }
 
@@ -211,8 +218,14 @@ function qCard(q, idx, activeId) {
       <button class="pill${v === o.value ? " on" : ""}" data-q="${h(q.id)}" data-v="${h(o.value)}">${h(o.label)}</button>`).join("")}</div>`;
   } else if (q.type === "multi") {
     const sel = Array.isArray(v) ? v : (S.draftMulti?.[q.id] || []);
-    body = `<div class="pills">${q.options.map((o) => `
-      <button class="pill${sel.includes(o.value) ? " on" : ""}" data-multi="${h(q.id)}" data-mv="${h(o.value)}" data-excl="${o.exclusive ? 1 : 0}" aria-pressed="${sel.includes(o.value)}">${sel.includes(o.value) ? "✓ " : ""}${h(o.label)}</button>`).join("")}</div>
+    const facts = q.options.some((o) => o.recommend_if) ? E.analyze(S.answers, D).facts : null;
+    const rich = q.options.some((o) => o.desc);
+    body = `<div class="${rich ? "cards" : "pills"}">${q.options.map((o) => {
+      const rec = facts && o.recommend_if && E.evalCond(o.recommend_if, facts);
+      return `<button class="${rich ? "pick" : "pill"}${sel.includes(o.value) ? " on" : ""}" data-multi="${h(q.id)}" data-mv="${h(o.value)}" data-excl="${o.exclusive ? 1 : 0}" aria-pressed="${sel.includes(o.value)}">
+        ${rich ? `<span class="pick-box" aria-hidden="true">${sel.includes(o.value) ? "✓" : ""}</span><span class="pick-text"><b>${h(o.label)}${rec ? ` <em class="rec-tag">추천</em>` : ""}</b>${o.desc ? `<small>${h(o.desc)}</small>` : ""}</span>`
+        : `${sel.includes(o.value) ? "✓ " : ""}${h(o.label)}`}</button>`;
+    }).join("")}</div>
       <div class="inline" style="margin-top:8px"><button class="pill ok${isDone ? " on" : ""}" data-multiok="${h(q.id)}">${isDone ? "✓ 확인됨" : "선택 완료"}</button></div>`;
   } else if (q.type === "time") {
     const opts = E.timeOptions(q.range[0], q.range[1]);
@@ -423,7 +436,7 @@ function drawCheckpoint() {
         <button class="choice-card primary" id="deep">
           <span class="tag">추천</span>
           <b>정밀 리포트까지 받기</b>
-          <span>6개 영역 점수 · 검진 수치 해석 · 미션 최대 5개</span>
+          <span>${(() => { const it = (Array.isArray(S.answers.interests) ? S.answers.interests : []).filter((x) => INTEREST_LABEL[x]); return it.length ? `관심사(${it.map((x) => INTEREST_LABEL[x]).join("·")}) 맞춤 질문 · ` : ""; })()}6개 영역 점수 · 검진 수치 해석 · 미션 최대 5개</span>
           <em>질문 40개쯤 · 8~10분</em>
         </button>
         <button class="choice-card" id="quick">
@@ -599,7 +612,7 @@ function insightCard(i, big) {
 function missionCard(m, i) {
   return `
     <article class="mission${m.main ? " main" : ""}">
-      <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 1주차부터" : `미션 ${i + 1} · ${m.startWeek}주차부터`}</div><h3>${h(m.title)}</h3></div></div>
+      <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 1주차부터" : `미션 ${i + 1} · ${m.startWeek}주차부터`}${(m.interest || []).map((x) => ` <span class="int-tag">${h(INTEREST_LABEL[x])}</span>`).join("")}</div><h3>${h(m.title)}</h3></div></div>
       ${m.why ? `<p class="mwhy"><b>왜 나에게?</b> ${h(m.why)}</p>` : ""}
       ${m.cue ? `<p class="mcue"><b>언제</b> ${h(m.cue)}</p>` : ""}
       <p class="mhow"><b>이렇게</b> ${h(m.action)}</p>
@@ -775,6 +788,24 @@ function drawResult() {
       <section class="block">
         <h2 class="sec">영역별 리포트</h2>
         ${r.domainDetails.map((d) => domainSection(d, lowest && d.id === lowest.id)).join("")}
+      </section>`,
+    focus: `
+      <section class="block">
+        <h2 class="sec">관심사 리포트</h2>
+        ${(r.focusDetails || []).map((d) => `
+          <article class="card focus">
+            <div class="eyebrow">관심사 · ${h(d.name)}</div>
+            ${d.findings.length ? d.findings.map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("") : `<p>지금 습관으로 잘하고 있어요. 아래 영역별 리포트도 확인해 보세요.</p>`}
+            ${d.actions.length ? `<h4>추천 행동</h4>${d.actions.map((a) => `<div class="finding"><b>${h(a.title)}</b><p>${h(a.action)}</p>${why(a.source, a.grade, "action")}</div>`).join("")}` : ""}
+          </article>`).join("")}
+      </section>`,
+    screenings: `
+      <section class="block">
+        <h2 class="sec">내 나이에 챙길 검진·예방접종</h2>
+        <p class="muted">${h(D.screenings.note)}</p>
+        <ul class="screen-list">${(r.screenings || []).map((x) => `
+          <li><span class="kind ${x.kind === "검진" ? "k1" : "k2"}">${h(x.kind)}</span><div><b>${h(x.name)}</b> <span class="muted small">· ${h(x.when)}</span><p>${h(x.text)}</p></div></li>`).join("")}
+        </ul>
       </section>`,
     pattern: `
       <section class="block">

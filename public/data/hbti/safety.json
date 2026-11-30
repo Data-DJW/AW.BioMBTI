@@ -183,6 +183,51 @@
         "intense",
         "weight"
       ]
+    },
+    {
+      "id": "eating",
+      "condition": {
+        "any": [
+          {
+            "eq": [
+              "$a_a_purge",
+              "yes"
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  "$a_a_control",
+                  "often"
+                ]
+              },
+              {
+                "in": [
+                  "$a_a_diet",
+                  [
+                    "skip",
+                    "mono",
+                    "pill"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "title": "먹는 것 때문에 힘들다면",
+      "message": "먹고 나서 죄책감이 들거나, 일부러 토하거나 굶는 일이 있다면 혼자 해결하기보다 전문가와 이야기해 보세요. 이 결과에서는 다이어트·체중 관련 조언을 빼 두었어요.",
+      "contacts": [
+        {
+          "label": "정신건강 위기상담",
+          "tel": "1577-0199"
+        }
+      ],
+      "hide": [
+        "weight",
+        "diet"
+      ]
     }
   ],
   "supplement_gate": {
