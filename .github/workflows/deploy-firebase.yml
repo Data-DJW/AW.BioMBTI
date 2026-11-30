@@ -26,11 +26,21 @@ jobs:
         with:
           node-version: 20
 
-      - name: Deploy hosting + Firestore rules
+      - name: Write credentials
         if: env.HAS_KEY == 'true'
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          npx --yes firebase-tools@13 deploy --only hosting,firestore:rules --non-interactive
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      - name: Deploy hosting
+        if: env.HAS_KEY == 'true'
+        run: npx --yes firebase-tools@13 deploy --only hosting --non-interactive
+
+      # Firestore 데이터베이스를 콘솔에서 만들기 전에는 실패할 수 있어 경고만 남깁니다.
+      - name: Deploy Firestore rules
+        if: env.HAS_KEY == 'true'
+        run: |
+          npx --yes firebase-tools@13 deploy --only firestore:rules --non-interactive \
+            || echo "::warning::Firestore rules deploy failed - create the Firestore database in the Firebase console first."

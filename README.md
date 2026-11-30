@@ -11,7 +11,7 @@
 | 대상 | 주소 | 워크플로 |
 |---|---|---|
 | GitHub Pages | https://data-djw.github.io/AW.BioMBTI/ | `.github/workflows/deploy-pages.yml` |
-| Firebase Hosting | https://aw-biombti.web.app | `.github/workflows/deploy-firebase.yml` |
+| Firebase Hosting | https://aw-personal-bio-mbti.web.app | `.github/workflows/deploy-firebase.yml` |
 
 Firebase 배포는 저장소 Secret `FIREBASE_SERVICE_ACCOUNT`가 있어야 동작합니다 (없으면 건너뜀).
-Firebase 프로젝트 ID가 `aw-biombti`가 아니라면 `.firebaserc`를 수정하세요.
+Firebase 프로젝트: `AW-PERSONAL-BIO-MBTI` (ID `aw-personal-bio-mbti`, `.firebaserc`)
