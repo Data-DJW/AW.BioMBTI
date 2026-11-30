@@ -1,0 +1,248 @@
+{
+  "version": "labs-1",
+  "_note": "일반적으로 쓰는 기준. 결과지의 참고 범위와 함께 보도록 안내한다. status: ok / watch / see(진료 권유).",
+  "note": "일반적으로 쓰는 기준이에요. 검진 결과지의 참고 범위도 함께 확인하세요.",
+  "fields": [
+    {
+      "id": "lab_sbp",
+      "label": "수축기 혈압 (높은 쪽)",
+      "unit": "mmHg",
+      "min": 70,
+      "max": 250,
+      "placeholder": "120"
+    },
+    {
+      "id": "lab_dbp",
+      "label": "이완기 혈압 (낮은 쪽)",
+      "unit": "mmHg",
+      "min": 40,
+      "max": 150,
+      "placeholder": "80"
+    },
+    {
+      "id": "lab_glucose",
+      "label": "공복혈당",
+      "unit": "mg/dL",
+      "min": 50,
+      "max": 400,
+      "placeholder": "95"
+    },
+    {
+      "id": "lab_tg",
+      "label": "중성지방",
+      "unit": "mg/dL",
+      "min": 20,
+      "max": 2000,
+      "placeholder": "120"
+    },
+    {
+      "id": "lab_hdl",
+      "label": "HDL 콜레스테롤",
+      "unit": "mg/dL",
+      "min": 10,
+      "max": 150,
+      "placeholder": "55"
+    },
+    {
+      "id": "lab_ldl",
+      "label": "LDL 콜레스테롤",
+      "unit": "mg/dL",
+      "min": 20,
+      "max": 400,
+      "placeholder": "110"
+    },
+    {
+      "id": "lab_vitd",
+      "label": "비타민D",
+      "unit": "ng/mL",
+      "min": 3,
+      "max": 150,
+      "placeholder": "25"
+    }
+  ],
+  "bp": {
+    "name": "혈압",
+    "source": "대한고혈압학회 진료지침(2022)",
+    "bands": [
+      {
+        "sbp_lt": 120,
+        "dbp_lt": 80,
+        "status": "ok",
+        "label": "정상",
+        "text": "정상 혈압이에요."
+      },
+      {
+        "sbp_lt": 130,
+        "dbp_lt": 80,
+        "status": "watch",
+        "label": "주의 혈압",
+        "text": "주의 혈압 범위예요. 짜게 먹지 않기, 걷기, 절주가 도움이 돼요."
+      },
+      {
+        "sbp_lt": 140,
+        "dbp_lt": 90,
+        "status": "watch",
+        "label": "고혈압 전단계",
+        "text": "고혈압 전단계 범위예요. 생활 습관을 바꾸고 3~6개월 뒤 다시 재 보세요."
+      },
+      {
+        "status": "see",
+        "label": "고혈압 범위",
+        "text": "고혈압 범위의 수치예요. 한 번 측정으로 진단하지 않으니, 진료를 받아 다시 확인해 보세요."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "lab_glucose",
+      "name": "공복혈당",
+      "unit": "mg/dL",
+      "source": "대한당뇨병학회 진료지침(2023)",
+      "bands": [
+        {
+          "lt": 100,
+          "status": "ok",
+          "label": "정상",
+          "text": "정상 범위예요."
+        },
+        {
+          "lt": 126,
+          "status": "watch",
+          "label": "공복혈당장애",
+          "text": "공복혈당장애 범위예요. 운동과 식사 습관을 바꾸고 1년 안에 다시 확인해 보세요."
+        },
+        {
+          "status": "see",
+          "label": "당뇨병 기준 수치",
+          "text": "당뇨병 진단 기준에 해당하는 수치예요. 진료를 받아 다시 확인해 보세요."
+        }
+      ]
+    },
+    {
+      "id": "lab_tg",
+      "name": "중성지방",
+      "unit": "mg/dL",
+      "source": "한국지질·동맥경화학회 진료지침(2022)",
+      "bands": [
+        {
+          "lt": 150,
+          "status": "ok",
+          "label": "정상",
+          "text": "정상 범위예요."
+        },
+        {
+          "lt": 200,
+          "status": "watch",
+          "label": "경계",
+          "text": "경계 범위예요. 단 음료, 술, 흰 탄수화물을 줄이면 가장 잘 내려가요."
+        },
+        {
+          "lt": 500,
+          "status": "watch",
+          "label": "높음",
+          "text": "높은 범위예요. 단 음료와 술을 줄이고, 다음 검진에서 다시 확인해 보세요."
+        },
+        {
+          "status": "see",
+          "label": "매우 높음",
+          "text": "매우 높은 범위예요. 진료를 받아 보세요."
+        }
+      ]
+    },
+    {
+      "id": "lab_hdl",
+      "name": "HDL 콜레스테롤",
+      "unit": "mg/dL",
+      "source": "한국지질·동맥경화학회 진료지침(2022)",
+      "bands": [
+        {
+          "lt": 40,
+          "status": "watch",
+          "label": "낮음",
+          "text": "낮은 편이에요. 유산소 운동과 금연이 HDL을 올리는 데 도움이 돼요."
+        },
+        {
+          "lt": 60,
+          "status": "ok",
+          "label": "보통",
+          "text": "보통 범위예요."
+        },
+        {
+          "status": "ok",
+          "label": "좋음",
+          "text": "좋은 수치예요."
+        }
+      ]
+    },
+    {
+      "id": "lab_ldl",
+      "name": "LDL 콜레스테롤",
+      "unit": "mg/dL",
+      "source": "한국지질·동맥경화학회 진료지침(2022)",
+      "bands": [
+        {
+          "lt": 130,
+          "status": "ok",
+          "label": "정상",
+          "text": "정상 범위예요."
+        },
+        {
+          "lt": 160,
+          "status": "watch",
+          "label": "경계",
+          "text": "경계 범위예요. 포화지방(튀김·가공육·버터)을 줄이고 식이섬유를 늘려 보세요."
+        },
+        {
+          "lt": 190,
+          "status": "see",
+          "label": "높음",
+          "text": "높은 범위예요. 진료를 받아 치료가 필요한지 확인해 보세요."
+        },
+        {
+          "status": "see",
+          "label": "매우 높음",
+          "text": "매우 높은 범위예요. 진료를 꼭 받아 보세요."
+        }
+      ]
+    },
+    {
+      "id": "lab_vitd",
+      "name": "비타민D",
+      "unit": "ng/mL",
+      "source": "미국내분비학회 기준(2011)",
+      "bands": [
+        {
+          "lt": 20,
+          "status": "watch",
+          "label": "결핍",
+          "text": "결핍 범위예요. 햇빛을 늘리고, 보충제는 의사와 상의해 보세요."
+        },
+        {
+          "lt": 30,
+          "status": "watch",
+          "label": "부족",
+          "text": "부족한 편이에요. 하루 15~30분 햇빛을 쬐어 보세요."
+        },
+        {
+          "status": "ok",
+          "label": "충분",
+          "text": "충분한 범위예요."
+        }
+      ]
+    }
+  ],
+  "mets": {
+    "waist": {
+      "m": 90,
+      "f": 85
+    },
+    "tg": 150,
+    "hdl": {
+      "m": 40,
+      "f": 50
+    },
+    "sbp": 130,
+    "dbp": 85,
+    "glucose": 100
+  }
+}

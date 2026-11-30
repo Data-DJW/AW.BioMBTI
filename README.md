@@ -9,16 +9,17 @@
 public/
   index.html                 화면 뼈대 + 스타일
   js/engine.js               점수·규칙 엔진 (순수 함수, 테스트 대상)
-  js/app.js                  화면 흐름 (인트로 → Bio → 미리보기 → 핵심 20문항 → 결과 → 심화)
+  js/app.js                  화면 흐름: 서론(3단계 안내) → 본론(챕터 페이지) → 결론(30일 미션 + 리포트)
   js/firebase.js             Analytics 이벤트 + 동의 시 Firestore 저장
   firebase-config.js         Firebase 웹 설정 (공개 값)
   data/hbti/
     questions.bio.json       Bio 입력 + 직업별 꼬리 질문
     questions.core.json      고정 20문항 + 축 설정 (version 필드)
-    questions.followups.json 심화 꼬리 질문 규칙 (최대 12개)
+    modules.json             정밀 리포트 6개 영역: 질문, 점수 가중치, 추천 행동
+    labs.json                건강검진 수치 기준 (혈압·혈당·지질·비타민D, 대사증후군)
     types.json               16유형: 별명, 설명, 첫 번째 레버, 운동 메이트
     insights.json            인사이트 규칙 + 근거 등급 + 출처
-    recommendations.json     플랜 행동, 음식 더하기/줄이기, 영양제 규칙
+    recommendations.json     행동(영역·효과·난이도·성공 기준·타임라인), 음식 더하기/줄이기, 영양제
     safety.json              상담 권유, 영양제 안전 게이트, 고정 문구
     summary.json             결과 화면 문구 (패턴, 잘하는 것, 바꾸면 좋은 것)
 tests/engine.test.mjs        스펙 15장 필수 케이스 포함
@@ -26,6 +27,17 @@ tests/engine.test.mjs        스펙 15장 필수 케이스 포함
 
 조건식은 JSON으로 쓴다: `{"gte": ["$SJL", 1]}`, `{"all": [...]}`, `{"in": ["$a_f_sun", ["none", "lt30"]]}`.
 `$이름`은 엔진이 만든 facts 값(예: `SJL`, `SD_avg`, `c11_idx`, `a_f_snore`, `letter_clock`).
+
+## 흐름
+
+1. **서론**: 3단계 안내 (답하기 → 나를 알기 → 30일 미션)
+2. **본론**: 챕터 페이지. 답하면 다음 질문으로 자동 스크롤.
+   - 기본 정보 → 몸 시계 → 움직임과 식사 → 회복 (핵심 검사, 유형 결정)
+   - 갈림길: 여기서 결과 보기 / 정밀 리포트 받기
+   - 정밀: 수면 → 활동·체력 → 영양 → 마음·스트레스 → 음주·흡연·카페인 → 몸 상태·예방관리
+3. **결론**: 유형 카드, 종합·영역 점수, 나도 몰랐던 것, (상담 권유), 30일 미션 3~5개, 하루 타임라인, 영역별 리포트, 영양제, 공유, 재검사
+   - 미션 우선순위 = 효과 × 근거 등급 × 영역 점수가 낮을수록 가중 ÷ 난이도 (+ 심각도 가산점)
+   - 첫 화면에서 '오늘의 미션'을 체크하면 달성률이 쌓이고, 재검사 때 비교에 쓴다.
 
 ## 테스트
 

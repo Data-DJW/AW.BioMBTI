@@ -8,6 +8,7 @@
   },
   "fallback_supports": [
     "move_step",
+    "walk_more",
     "veg_add",
     "phone_down",
     "morning_light",
@@ -32,7 +33,11 @@
         }
       ],
       "evidence_grade": "A",
-      "source": "WHO 신체활동 지침(2020) · 일주일에 중강도 운동 150~300분, 근력 운동 2번 이상을 권해요."
+      "source": "WHO 신체활동 지침(2020) · 일주일에 중강도 운동 150~300분, 근력 운동 2번 이상을 권해요.",
+      "domain": "activity",
+      "impact": 2,
+      "effort": 2,
+      "goal": "주 2회 × 4주"
     },
     "protein_anchor": {
       "category": "food",
@@ -51,7 +56,15 @@
         }
       ],
       "evidence_grade": "B",
-      "source": "단백질을 끼니마다 나눠 먹을 때 근육을 만드는 데 더 유리했어요(단백질 섭취 연구 종합)."
+      "source": "단백질을 끼니마다 나눠 먹을 때 근육을 만드는 데 더 유리했어요(단백질 섭취 연구 종합).",
+      "domain": "nutrition",
+      "impact": 2,
+      "effort": 1,
+      "goal": "30일 중 20일 이상",
+      "timeline": {
+        "at": "t_noon",
+        "label": "점심에 단백질 반찬"
+      }
     },
     "sit_breaks": {
       "category": "exercise",
@@ -59,7 +72,15 @@
       "title": "30분마다 일어나기",
       "action": "일할 때 폰에 30분 반복 타이머를 맞춰요. 울리면 2~3분 서서 걷거나 물을 마셔요.",
       "evidence_grade": "B",
-      "source": "Buffey 외(2022, Sports Med) 메타분석 · 오래 앉아 있는 중간중간 움직이면 식후 혈당이 낮아졌어요."
+      "source": "Buffey 외(2022, Sports Med) 메타분석 · 오래 앉아 있는 중간중간 움직이면 식후 혈당이 낮아졌어요.",
+      "domain": "activity",
+      "impact": 3,
+      "effort": 1,
+      "goal": "평일 매일",
+      "timeline": {
+        "at": "t_work",
+        "label": "30분 반복 타이머 켜기"
+      }
     },
     "lunch_walk": {
       "category": "exercise",
@@ -67,7 +88,15 @@
       "title": "점심 먹고 10분 걷기",
       "action": "점심 먹고 12시 40분에 10분 걸어요. 비 오는 날엔 계단 3층을 오르내려요.",
       "evidence_grade": "B",
-      "source": "Buffey 외(2022, Sports Med) 메타분석 · 밥 먹고 가볍게 걸으면 혈당이 덜 올랐어요."
+      "source": "Buffey 외(2022, Sports Med) 메타분석 · 밥 먹고 가볍게 걸으면 혈당이 덜 올랐어요.",
+      "domain": "activity",
+      "impact": 2,
+      "effort": 1,
+      "goal": "평일 매일",
+      "timeline": {
+        "at": "t_lunch",
+        "label": "점심 먹고 10분 걷기"
+      }
     },
     "weekend_wake": {
       "category": "sleep",
@@ -75,7 +104,15 @@
       "title": "쉬는 날에도 비슷한 시각에 일어나기",
       "action": "쉬는 날에도 {weekend_wake_target}에는 일어나요. 평일보다 1시간 넘게 늦지 않게요. 모자란 잠은 전날 30분 일찍 자서 채워요.",
       "evidence_grade": "A",
-      "source": "Windred 외(2024, SLEEP) · 규칙적으로 자는 게 잠을 몇 시간 자느냐보다 사망 위험과 더 관련이 컸어요."
+      "source": "Windred 외(2024, SLEEP) · 규칙적으로 자는 게 잠을 몇 시간 자느냐보다 사망 위험과 더 관련이 컸어요.",
+      "domain": "sleep",
+      "impact": 3,
+      "effort": 2,
+      "goal": "쉬는 날 8번 중 6번 이상",
+      "timeline": {
+        "at": "t_weekend_wake",
+        "label": "쉬는 날 기상 마감"
+      }
     },
     "wake_anchor": {
       "category": "sleep",
@@ -83,7 +120,15 @@
       "title": "딱 하나만: 같은 시각에 일어나기",
       "action": "쉬는 날을 포함해 매일 {wake_w_str}에 일어나요. 앞뒤 30분은 괜찮아요. 잠드는 시각은 신경 쓰지 않아도 돼요.",
       "evidence_grade": "A",
-      "source": "Windred 외(2024, SLEEP) · 규칙적으로 자는 게 잠을 몇 시간 자느냐보다 사망 위험과 더 관련이 컸어요."
+      "source": "Windred 외(2024, SLEEP) · 규칙적으로 자는 게 잠을 몇 시간 자느냐보다 사망 위험과 더 관련이 컸어요.",
+      "domain": "sleep",
+      "impact": 3,
+      "effort": 2,
+      "goal": "30일 중 25일 이상",
+      "timeline": {
+        "at": "t_wake",
+        "label": "일어나기 (매일 같은 시각)"
+      }
     },
     "wake_breakfast": {
       "category": "sleep",
@@ -91,7 +136,18 @@
       "title": "일어나는 시각 + 아침 고정",
       "action": "매일 {wake_w_str}에 일어나서 1시간 안에 아침을 먹어요. 바나나나 요거트처럼 간단해도 돼요.",
       "evidence_grade": "B",
-      "source": "일어나는 시각과 첫 끼 시각은 몸의 시계를 맞추는 대표적인 신호예요(생체리듬 연구 종합)."
+      "source": "일어나는 시각과 첫 끼 시각은 몸의 시계를 맞추는 대표적인 신호예요(생체리듬 연구 종합).",
+      "domain": "sleep",
+      "impact": 2,
+      "effort": 2,
+      "goal": "30일 중 22일 이상",
+      "timeline": {
+        "at": "t_breakfast",
+        "label": "아침 먹기"
+      },
+      "also_groups": [
+        "breakfast"
+      ]
     },
     "light_wake": {
       "category": "sleep",
@@ -99,7 +155,18 @@
       "title": "아침 햇빛 + 같은 시각에 일어나기",
       "action": "매일 {wake_w_str}에 일어나서 {light_time}까지 밖에서 햇빛을 10분 쬐어요. 흐린 날도 효과가 있어요.",
       "evidence_grade": "B",
-      "source": "아침 빛은 몸의 시계를 앞당기는 가장 강한 신호예요(생체리듬 연구 종합)."
+      "source": "아침 빛은 몸의 시계를 앞당기는 가장 강한 신호예요(생체리듬 연구 종합).",
+      "domain": "sleep",
+      "impact": 2,
+      "effort": 2,
+      "goal": "30일 중 22일 이상",
+      "timeline": {
+        "at": "t_light",
+        "label": "밖에서 햇빛 10분"
+      },
+      "also_groups": [
+        "light"
+      ]
     },
     "morning_light": {
       "category": "sleep",
@@ -107,7 +174,15 @@
       "title": "아침 햇빛 10분",
       "action": "일어나서 {light_time}까지 밖에서 햇빛을 10분 쬐어요. 출근길에 한 정거장 먼저 내려 걸어도 좋아요.",
       "evidence_grade": "B",
-      "source": "아침 빛은 몸의 시계를 앞당기는 가장 강한 신호예요(생체리듬 연구 종합)."
+      "source": "아침 빛은 몸의 시계를 앞당기는 가장 강한 신호예요(생체리듬 연구 종합).",
+      "domain": "sleep",
+      "impact": 2,
+      "effort": 1,
+      "goal": "30일 중 20일 이상",
+      "timeline": {
+        "at": "t_light",
+        "label": "밖에서 햇빛 10분"
+      }
     },
     "caffeine_cutoff": {
       "category": "sleep",
@@ -115,7 +190,26 @@
       "title": "카페인은 {caffeine_cutoff}까지만",
       "action": "{caffeine_cutoff} 이후엔 커피·에너지드링크·진한 차 대신 디카페인이나 보리차를 마셔요.",
       "evidence_grade": "B",
-      "source": "Drake 외(2013, J Clin Sleep Med) · 잠들기 6시간 전에 마신 카페인도 잠을 1시간 넘게 줄였어요."
+      "source": "Drake 외(2013, J Clin Sleep Med) · 잠들기 6시간 전에 마신 카페인도 잠을 1시간 넘게 줄였어요.",
+      "domain": "sleep",
+      "impact": 3,
+      "effort": 1,
+      "goal": "매일",
+      "timeline": {
+        "at": "t_caffeine_cutoff",
+        "label": "카페인 마감"
+      },
+      "boosts": [
+        {
+          "condition": {
+            "lt": [
+              "$caffeine_gap",
+              4
+            ]
+          },
+          "add": 4
+        }
+      ]
     },
     "late_snack_cut": {
       "category": "food",
@@ -123,7 +217,15 @@
       "title": "야식은 {last_meal_cutoff}까지만",
       "action": "{last_meal_cutoff} 이후엔 물이나 무가당 차만 마셔요. 출출할 것 같으면 그 전에 두유나 계란을 먹어 둬요.",
       "evidence_grade": "C",
-      "source": "늦은 식사와 잠·대사의 관련성을 다룬 관찰·소규모 연구들 · 아직 근거는 부족해요."
+      "source": "늦은 식사와 잠·대사의 관련성을 다룬 관찰·소규모 연구들 · 아직 근거는 부족해요.",
+      "domain": "nutrition",
+      "impact": 2,
+      "effort": 2,
+      "goal": "30일 중 22일 이상",
+      "timeline": {
+        "at": "t_last_meal",
+        "label": "마지막 식사 마감"
+      }
     },
     "phone_down": {
       "category": "sleep",
@@ -156,6 +258,14 @@
             ]
           }
         ]
+      },
+      "domain": "sleep",
+      "impact": 2,
+      "effort": 2,
+      "goal": "30일 중 20일 이상",
+      "timeline": {
+        "at": "t_phone_down",
+        "label": "폰 내려놓기"
       }
     },
     "move_step": {
@@ -270,7 +380,11 @@
         }
       ],
       "evidence_grade": "A",
-      "source": "WHO 신체활동 지침(2020) · 조금이라도 움직이는 게 안 움직이는 것보다 나아요. 목표는 일주일에 150분과 근력 운동 2번이에요."
+      "source": "WHO 신체활동 지침(2020) · 조금이라도 움직이는 게 안 움직이는 것보다 나아요. 목표는 일주일에 150분과 근력 운동 2번이에요.",
+      "domain": "activity",
+      "impact": 3,
+      "effort": 2,
+      "goal": "주 3회 × 4주"
     },
     "veg_add": {
       "category": "food",
@@ -284,6 +398,14 @@
           "$c16_idx",
           1
         ]
+      },
+      "domain": "nutrition",
+      "impact": 2,
+      "effort": 1,
+      "goal": "30일 중 22일 이상",
+      "timeline": {
+        "at": "t_noon",
+        "label": "점심에 채소 한 접시"
       }
     },
     "breakfast_add": {
@@ -328,6 +450,14 @@
           "$c13_idx",
           1
         ]
+      },
+      "domain": "nutrition",
+      "impact": 1,
+      "effort": 1,
+      "goal": "30일 중 20일 이상",
+      "timeline": {
+        "at": "t_breakfast",
+        "label": "가벼운 아침"
       }
     },
     "alcohol_cut": {
@@ -336,7 +466,11 @@
       "title": "술 마시는 날 하루 줄이기",
       "action": "술 마시는 날을 일주일에 하루 줄여요. 마시는 날엔 한 잔마다 물 한 컵을 같이 마셔요.",
       "evidence_grade": "B",
-      "source": "Ebrahim 외(2013, Alcohol Clin Exp Res) 리뷰 · 술은 잠의 뒷부분을 얕게 만들어요."
+      "source": "Ebrahim 외(2013, Alcohol Clin Exp Res) 리뷰 · 술은 잠의 뒷부분을 얕게 만들어요.",
+      "domain": "substances",
+      "impact": 2,
+      "effort": 2,
+      "goal": "4주 연속"
     },
     "stress_relief": {
       "category": "stress",
@@ -373,7 +507,11 @@
         }
       ],
       "evidence_grade": "B",
-      "source": "규칙적인 운동이 스트레스와 불안을 줄인다는 메타분석이 여럿 있어요."
+      "source": "규칙적인 운동이 스트레스와 불안을 줄인다는 메타분석이 여럿 있어요.",
+      "domain": "mind",
+      "impact": 2,
+      "effort": 2,
+      "goal": "주 2회 × 4주"
     },
     "shift_anchor": {
       "category": "sleep",
@@ -392,7 +530,11 @@
         }
       ],
       "evidence_grade": "C",
-      "source": "교대근무자 수면 관리 권고(생체리듬 연구 종합) · 빛을 조절하고 같은 잠 루틴을 지키는 게 핵심이에요."
+      "source": "교대근무자 수면 관리 권고(생체리듬 연구 종합) · 빛을 조절하고 같은 잠 루틴을 지키는 게 핵심이에요.",
+      "domain": "sleep",
+      "impact": 3,
+      "effort": 2,
+      "goal": "근무가 끝날 때마다"
     },
     "keep_food": {
       "category": "food",
@@ -400,7 +542,11 @@
       "title": "지금 식사 그대로",
       "action": "식사 패턴이 좋아요. 이번 달엔 안 먹어 본 채소 하나만 장바구니에 넣어 봐요.",
       "evidence_grade": "B",
-      "source": "여러 가지 채소를 먹는 게 건강에 좋다는 식사 연구가 많아요."
+      "source": "여러 가지 채소를 먹는 게 건강에 좋다는 식사 연구가 많아요.",
+      "domain": "nutrition",
+      "impact": 1,
+      "effort": 1,
+      "goal": "4주 동안 4가지"
     },
     "keep_late": {
       "category": "food",
@@ -408,7 +554,11 @@
       "title": "단 음료 줄이기",
       "action": "탄산음료나 달달한 커피를 일주일에 2번만 물이나 탄산수로 바꿔요.",
       "evidence_grade": "B",
-      "source": "WHO 당류 섭취 지침 · 단 음료는 대사 건강과 관련이 있어요."
+      "source": "WHO 당류 섭취 지침 · 단 음료는 대사 건강과 관련이 있어요.",
+      "domain": "nutrition",
+      "impact": 1,
+      "effort": 1,
+      "goal": "주 2회 × 4주"
     },
     "stairs": {
       "category": "exercise",
@@ -416,7 +566,11 @@
       "title": "3층까지는 계단으로",
       "action": "하루에 한 번 이상, 3층까지는 엘리베이터 대신 계단으로 올라가요.",
       "evidence_grade": "B",
-      "source": "WHO 신체활동 지침(2020) · 짧게라도 더 움직이면 건강에 도움이 돼요."
+      "source": "WHO 신체활동 지침(2020) · 짧게라도 더 움직이면 건강에 도움이 돼요.",
+      "domain": "activity",
+      "impact": 1,
+      "effort": 1,
+      "goal": "평일 매일"
     },
     "water_break": {
       "category": "sleep",
@@ -424,7 +578,442 @@
       "title": "오후 3시, 물 한 컵과 5분 걷기",
       "action": "매일 오후 3시에 물 한 컵을 마시고 5분 걸어요. 오후 졸음과 군것질을 줄이는 데 도움이 돼요.",
       "evidence_grade": "C",
-      "source": "오후에 짧게 움직이면 졸음이 줄었다는 소규모 연구들 · 아직 근거는 부족해요."
+      "source": "오후에 짧게 움직이면 졸음이 줄었다는 소규모 연구들 · 아직 근거는 부족해요.",
+      "domain": "nutrition",
+      "impact": 1,
+      "effort": 1,
+      "goal": "평일 매일",
+      "timeline": {
+        "at": "t_afternoon",
+        "label": "물 한 컵 + 5분 걷기"
+      }
+    },
+    "bed_only_sleep": {
+      "category": "sleep",
+      "group": "bed",
+      "domain": "sleep",
+      "impact": 3,
+      "effort": 2,
+      "goal": "30일 중 22일 이상",
+      "title": "침대는 잠잘 때만",
+      "action": "침대에선 폰을 보지 않아요. 누운 지 20분이 지나도 잠이 안 오면 침대에서 나와 조명을 낮추고, 졸릴 때 다시 누워요.",
+      "timeline": {
+        "at": "t_bed",
+        "label": "폰 없이 눕기"
+      },
+      "evidence_grade": "A",
+      "source": "불면증 인지행동치료(CBT-I)의 '자극 조절법' · 미국수면의학회 지침(2021)이 불면증 1차 치료로 권해요.",
+      "boosts": [
+        {
+          "condition": {
+            "eq": [
+              "$r1_idx",
+              3
+            ]
+          },
+          "add": 4
+        }
+      ]
+    },
+    "room_setup": {
+      "category": "sleep",
+      "group": "room",
+      "domain": "sleep",
+      "impact": 2,
+      "effort": 1,
+      "goal": "첫 주 안에 준비 끝내기",
+      "title": "침실을 어둡고 서늘하게",
+      "action": "암막 커튼이나 수면 안대, 귀마개를 준비하고, 잘 때 실내 온도를 18~20℃쯤으로 맞춰요.",
+      "evidence_grade": "B",
+      "source": "수면 위생 권고 · 어둡고 조용하고 약간 서늘한 방에서 잠이 더 잘 와요."
+    },
+    "no_snooze": {
+      "category": "sleep",
+      "group": "snooze",
+      "domain": "sleep",
+      "impact": 1,
+      "effort": 2,
+      "goal": "30일 중 20일 이상",
+      "title": "알람은 한 번에",
+      "action": "알람을 침대에서 손이 닿지 않는 곳에 둬요. 미루던 시간만큼 전날 일찍 자요.",
+      "evidence_grade": "C",
+      "source": "알람을 여러 번 미루는 습관은 잠이 모자란 사람에게 많아요(관찰 연구) · 아직 근거는 부족해요."
+    },
+    "caffeine_limit": {
+      "category": "substances",
+      "group": "caffeine",
+      "domain": "substances",
+      "impact": 2,
+      "effort": 2,
+      "goal": "30일 중 25일 이상",
+      "title": "커피는 하루 2잔까지",
+      "action": "커피·에너지드링크는 하루 2잔까지 마시고, 세 번째 잔부터는 디카페인이나 보리차로 바꿔요.",
+      "evidence_grade": "A",
+      "source": "식품의약품안전처 · 성인의 카페인 하루 최대 섭취 권고량은 400mg이에요. 커피 전문점 아메리카노 한 잔은 보통 100~200mg 안팎이에요."
+    },
+    "walk_more": {
+      "category": "exercise",
+      "group": "walk",
+      "domain": "activity",
+      "impact": 3,
+      "effort": 1,
+      "goal": "30일 중 22일 이상",
+      "title": "하루 걷기 30분 채우기",
+      "action": "점심과 퇴근길에 15분씩, 하루 30분을 걸어요. 폰 걸음 수로 하루 7,000보를 목표로 해요.",
+      "timeline": {
+        "at": "t_lunch",
+        "label": "점심 산책 15분"
+      },
+      "evidence_grade": "A",
+      "source": "Paluch 외(2022, Lancet Public Health) 메타분석 · 하루 걸음 수가 많을수록 사망률이 낮았어요. 60세 미만은 8,000~10,000보, 60세 이상은 6,000~8,000보까지 효과가 커졌어요."
+    },
+    "cardio_build": {
+      "category": "exercise",
+      "group": "exercise",
+      "domain": "activity",
+      "impact": 3,
+      "effort": 2,
+      "goal": "주 3회 × 4주",
+      "title": "심폐 체력 키우기",
+      "action": "주 3회, 대화는 되지만 노래는 힘든 속도로 30분 걸어요. 3주째부터는 오르막이나 계단을 섞어요.",
+      "evidence_grade": "A",
+      "source": "Kodama 외(2009, JAMA) 메타분석 · 심폐 체력이 좋을수록 심혈관 질환과 사망률이 낮았어요."
+    },
+    "pain_care": {
+      "category": "exercise",
+      "group": "pain",
+      "domain": "activity",
+      "impact": 2,
+      "effort": 2,
+      "goal": "주 2회 × 4주",
+      "title": "통증 줄이는 근력 운동",
+      "action": "30분마다 자세를 바꾸고, 주 2회 브릿지와 버드독을 10회씩 3세트 해요. 통증이 심해지면 운동을 멈추고 진료를 받아요.",
+      "evidence_grade": "A",
+      "source": "미국내과학회 허리 통증 진료지침(2017) · 운동 치료를 1차 치료로 권해요."
+    },
+    "stretch_routine": {
+      "category": "exercise",
+      "group": "stretch",
+      "domain": "activity",
+      "impact": 1,
+      "effort": 1,
+      "goal": "30일 중 20일 이상",
+      "title": "자기 전 스트레칭 10분",
+      "action": "자기 전 10분, 목·어깨·허리·허벅지 뒤를 30초씩 늘려요.",
+      "timeline": {
+        "at": "t_phone_down",
+        "label": "스트레칭 10분"
+      },
+      "evidence_grade": "C",
+      "source": "꾸준한 스트레칭이 유연성과 통증 완화에 도움이 된다는 연구들 · 아직 근거는 부족해요."
+    },
+    "sugar_swap": {
+      "category": "food",
+      "group": "sugar",
+      "domain": "nutrition",
+      "impact": 3,
+      "effort": 1,
+      "goal": "4주 연속",
+      "title": "단 음료를 물·탄산수로",
+      "action": "단 음료를 일주일에 3번만 탄산수나 보리차로 바꿔요. 편의점에선 '무가당'부터 찾아요.",
+      "evidence_grade": "A",
+      "source": "WHO 당류 섭취 지침(2015) · 당류는 하루 에너지의 10% 미만, 가능하면 5% 미만으로 먹기를 권해요."
+    },
+    "processed_cut": {
+      "category": "food",
+      "group": "processed",
+      "domain": "nutrition",
+      "impact": 2,
+      "effort": 2,
+      "goal": "4주 연속",
+      "title": "가공식품은 주 2번까지",
+      "action": "라면·패스트푸드·햄·소시지를 일주일에 2번까지만 먹어요. 대신 계란, 두부, 생선 통조림을 집에 둬요.",
+      "evidence_grade": "B",
+      "source": "Lane 외(2024, BMJ) 종합 리뷰 · 초가공식품을 많이 먹을수록 심혈관·대사·정신건강 지표가 나빴어요."
+    },
+    "salt_cut": {
+      "category": "food",
+      "group": "salt",
+      "domain": "nutrition",
+      "impact": 2,
+      "effort": 1,
+      "goal": "30일 중 22일 이상",
+      "title": "국물은 반만",
+      "action": "국·찌개 국물은 반만 먹고, 김치나 장아찌는 한 끼에 한 접시만 먹어요.",
+      "evidence_grade": "A",
+      "source": "한국인 영양소 섭취기준 · 나트륨은 하루 2,300mg 이하가 목표예요. 국·찌개 한 그릇에 1,000~2,000mg이 들어 있기도 해요."
+    },
+    "water_more": {
+      "category": "food",
+      "group": "water",
+      "domain": "nutrition",
+      "impact": 1,
+      "effort": 1,
+      "goal": "30일 중 22일 이상",
+      "title": "물 하루 5잔 이상",
+      "action": "책상에 500ml 물병을 두고 오전에 한 병, 오후에 한 병을 비워요.",
+      "timeline": {
+        "at": "t_work",
+        "label": "물병 채우기"
+      },
+      "evidence_grade": "B",
+      "source": "유럽식품안전청(EFSA) · 성인 하루 수분 권장량은 여성 2L, 남성 2.5L예요(음식 포함)."
+    },
+    "grain_mix": {
+      "category": "food",
+      "group": "grain",
+      "domain": "nutrition",
+      "impact": 2,
+      "effort": 1,
+      "goal": "4주 연속",
+      "title": "잡곡 3분의 1 섞기",
+      "action": "밥을 지을 때 현미·귀리·보리를 3분의 1 섞어요. 햇반도 잡곡밥으로 바꿔요.",
+      "evidence_grade": "A",
+      "source": "Reynolds 외(2019, Lancet) 메타분석 · 식이섬유와 통곡물을 많이 먹을수록 여러 만성질환과 사망률이 낮았어요."
+    },
+    "slow_eating": {
+      "category": "food",
+      "group": "speed",
+      "domain": "nutrition",
+      "impact": 1,
+      "effort": 2,
+      "goal": "30일 중 20일 이상",
+      "title": "한 끼 20분",
+      "action": "한 끼에 최소 20분을 써요. 한 입 먹을 때마다 수저를 내려놓아요.",
+      "evidence_grade": "B",
+      "source": "Ohkuma 외(2015, Int J Obes) 메타분석 · 빨리 먹는 사람일수록 비만 지표가 높았어요."
+    },
+    "delivery_rule": {
+      "category": "food",
+      "group": "delivery",
+      "domain": "nutrition",
+      "impact": 2,
+      "effort": 1,
+      "goal": "4주 연속",
+      "title": "배달 메뉴 고르는 기준",
+      "action": "배달·외식은 '단백질 하나 + 채소 하나'가 들어간 메뉴로 고르고, 밥은 3분의 2만 먹어요.",
+      "evidence_grade": "C",
+      "source": "외식이 잦을수록 식사의 질이 낮아진다는 관찰 연구들 · 아직 근거는 부족해요."
+    },
+    "meal_timing": {
+      "category": "food",
+      "group": "late_meal",
+      "domain": "nutrition",
+      "impact": 1,
+      "effort": 2,
+      "goal": "30일 중 20일 이상",
+      "title": "첫 끼·마지막 끼 시각 고정",
+      "action": "첫 끼는 일어나고 2시간 안에, 마지막 끼는 {last_meal_cutoff}까지 먹어요. 매일 같은 시각으로요.",
+      "timeline": {
+        "at": "t_last_meal",
+        "label": "마지막 식사 마감"
+      },
+      "evidence_grade": "C",
+      "source": "식사 시각이 몸의 시계에 영향을 준다는 연구들 · 아직 근거는 부족해요."
+    },
+    "worry_time": {
+      "category": "stress",
+      "group": "worry",
+      "domain": "mind",
+      "impact": 2,
+      "effort": 2,
+      "goal": "30일 중 20일 이상",
+      "title": "걱정 시간 15분 정하기",
+      "action": "매일 저녁 7시에 15분 동안 걱정을 종이에 몰아서 적어요. 다른 시간에 걱정이 떠오르면 '7시에 생각하자'고 미뤄요.",
+      "timeline": {
+        "at": "t_worry",
+        "label": "걱정 시간 15분"
+      },
+      "evidence_grade": "B",
+      "source": "걱정 시간을 정해 두는 방법(걱정 미루기)이 걱정을 줄였다는 무작위 연구들이 있어요."
+    },
+    "shutdown_ritual": {
+      "category": "stress",
+      "group": "shutdown",
+      "domain": "mind",
+      "impact": 2,
+      "effort": 1,
+      "goal": "평일 매일",
+      "title": "퇴근 의식 만들기",
+      "action": "일을 끝낼 때 내일 할 일 3개를 적고 노트북을 닫아요. 그다음부터는 일 생각이 나도 '내일 목록에 있다'고 넘겨요.",
+      "timeline": {
+        "at": "t_shutdown",
+        "label": "내일 할 일 3개 적고 끝내기"
+      },
+      "evidence_grade": "B",
+      "source": "Scullin 외(2018, J Exp Psychol Gen) · 자기 전 할 일 목록을 적은 사람이 더 빨리 잠들었어요."
+    },
+    "connect_weekly": {
+      "category": "stress",
+      "group": "social",
+      "domain": "mind",
+      "impact": 2,
+      "effort": 1,
+      "goal": "주 1회 × 4주",
+      "title": "일주일에 한 번, 먼저 연락하기",
+      "action": "일주일에 한 번, 가까운 사람에게 먼저 전화하거나 만나요. 10분 통화도 충분해요.",
+      "evidence_grade": "A",
+      "source": "Holt-Lunstad 외(2010, PLoS Med) 메타분석 · 사회적 관계가 튼튼한 사람의 생존율이 더 높았어요."
+    },
+    "nature_time": {
+      "category": "stress",
+      "group": "nature",
+      "domain": "mind",
+      "impact": 2,
+      "effort": 1,
+      "goal": "주 2시간 × 4주",
+      "title": "주말 자연 산책 2시간",
+      "action": "주말에 공원이나 산책로에서 1시간씩 2번 걸어요. 평일 점심 산책도 합산해요.",
+      "evidence_grade": "B",
+      "source": "White 외(2019, Sci Rep) · 약 2만 명 조사. 자연에서 일주일에 120분 넘게 보낸 사람이 건강과 행복감을 더 높게 답했어요."
+    },
+    "breathing": {
+      "category": "stress",
+      "group": "breath",
+      "domain": "mind",
+      "impact": 1,
+      "effort": 1,
+      "goal": "30일 중 20일 이상",
+      "title": "4-6 호흡 5분",
+      "action": "긴장되거나 잠이 안 올 때, 4초 들이쉬고 6초 내쉬기를 5분 해요.",
+      "evidence_grade": "B",
+      "source": "느린 호흡이 불안과 스트레스 지표를 낮췄다는 연구들(Zaccaro 외 2018, Front Hum Neurosci 리뷰)."
+    },
+    "me_time": {
+      "category": "stress",
+      "group": "leisure",
+      "domain": "mind",
+      "impact": 1,
+      "effort": 1,
+      "goal": "주 2시간 × 4주",
+      "title": "나를 위한 2시간 예약",
+      "action": "달력에 일주일에 2시간을 '내 시간'으로 먼저 막아 두고, 그 시간엔 하고 싶은 것만 해요.",
+      "evidence_grade": "C",
+      "source": "여가 활동과 정신건강의 관련을 다룬 관찰 연구들 · 아직 근거는 부족해요."
+    },
+    "quit_smoking": {
+      "category": "substances",
+      "group": "smoke",
+      "domain": "substances",
+      "impact": 3,
+      "effort": 3,
+      "goal": "이번 주 안에 등록하기",
+      "title": "금연 도움 받기",
+      "action": "금연상담전화(1544-9030)에 전화하거나 가까운 보건소 금연클리닉에 등록해요. 상담과 금연 보조제를 무료로 받을 수 있어요.",
+      "evidence_grade": "A",
+      "source": "금연 상담과 약물을 함께 쓰면 혼자 끊을 때보다 성공률이 높아요(코크란 리뷰).",
+      "boosts": [
+        {
+          "condition": {
+            "eq": [
+              "$a_d_smoke",
+              "daily"
+            ]
+          },
+          "add": 14
+        },
+        {
+          "condition": {
+            "eq": [
+              "$a_d_smoke",
+              "sometimes"
+            ]
+          },
+          "add": 8
+        }
+      ]
+    },
+    "drink_limit": {
+      "category": "substances",
+      "group": "alcohol",
+      "domain": "substances",
+      "impact": 3,
+      "effort": 2,
+      "goal": "술자리마다",
+      "title": "마실 최대 잔 수 미리 정하기",
+      "action": "술자리 전에 '오늘은 최대 몇 잔'을 정해 두고, 잔마다 물 한 컵을 같이 마셔요.",
+      "evidence_grade": "A",
+      "source": "질병관리청 · 한 번에 남성 7잔, 여성 5잔 넘게 마시는 날이 일주일에 2번 이상이면 고위험 음주예요.",
+      "boosts": [
+        {
+          "condition": {
+            "eq": [
+              "$d_binge_idx",
+              3
+            ]
+          },
+          "add": 8
+        }
+      ]
+    },
+    "checkup_book": {
+      "category": "body",
+      "group": "checkup",
+      "domain": "body",
+      "impact": 2,
+      "effort": 1,
+      "goal": "이번 달 안에 예약",
+      "title": "건강검진 예약하기",
+      "action": "'The건강보험' 앱에서 올해 검진 대상인지 확인하고, 이번 달 안에 예약해요.",
+      "evidence_grade": "A",
+      "source": "국민건강보험공단 · 일반건강검진은 2년마다(사무직 외 근로자는 매년) 받을 수 있고, 대부분 비용 부담이 없어요."
+    },
+    "dental_book": {
+      "category": "body",
+      "group": "dental",
+      "domain": "body",
+      "impact": 1,
+      "effort": 1,
+      "goal": "이번 달 안에 예약",
+      "title": "스케일링 예약하기",
+      "action": "올해 스케일링을 아직 안 받았다면 이번 달 안에 치과를 예약해요.",
+      "evidence_grade": "B",
+      "source": "국민건강보험공단 · 만 19세 이상은 1년에 한 번 스케일링에 건강보험이 적용돼요."
+    },
+    "bp_check": {
+      "category": "body",
+      "group": "bp",
+      "domain": "body",
+      "impact": 2,
+      "effort": 1,
+      "goal": "주 1회 × 4주",
+      "title": "혈압 기록하기",
+      "action": "약국·보건소·헬스장의 자동 혈압계로 일주일에 한 번 혈압을 재서 기록해요. 5분 앉아 쉰 뒤에 재요.",
+      "evidence_grade": "A",
+      "source": "대한고혈압학회 진료지침(2022) · 가정·자가 혈압 측정을 권해요.",
+      "boosts": [
+        {
+          "condition": {
+            "any": [
+              {
+                "eq": [
+                  "$labs_see",
+                  true
+                ]
+              },
+              {
+                "gte": [
+                  "$mets_count",
+                  3
+                ]
+              }
+            ]
+          },
+          "add": 8
+        }
+      ]
+    },
+    "waist_track": {
+      "category": "body",
+      "group": "waist",
+      "domain": "body",
+      "impact": 1,
+      "effort": 1,
+      "goal": "매주 1회",
+      "title": "허리둘레 기록하기",
+      "action": "매주 월요일 아침, 배꼽 높이에서 허리둘레를 재서 기록해요.",
+      "evidence_grade": "B",
+      "source": "대한비만학회 진료지침(2022) · 허리둘레는 복부비만을 보는 핵심 지표예요."
     }
   },
   "food_pair": {
@@ -498,25 +1087,40 @@
         "id": "vitamin_d",
         "name": "비타민D",
         "condition": {
-          "all": [
+          "any": [
             {
-              "in": [
-                "$a_f_sun",
-                [
-                  "none",
-                  "lt30"
-                ]
+              "lt": [
+                "$lab_vitd",
+                20
               ]
             },
             {
-              "eq": [
-                "$winter",
-                true
+              "all": [
+                {
+                  "not": {
+                    "has": "$lab_vitd"
+                  }
+                },
+                {
+                  "in": [
+                    "$a_f_sun",
+                    [
+                      "none",
+                      "lt30"
+                    ]
+                  ]
+                },
+                {
+                  "eq": [
+                    "$winter",
+                    true
+                  ]
+                }
               ]
             }
           ]
         },
-        "text": "먹어 볼 만해요. 건강검진에서 수치를 확인하면 더 정확해요.",
+        "text": "먹어 볼 만해요. 검진 수치가 있다면 의사와 용량을 상의하는 게 가장 정확해요.",
         "evidence_grade": "A",
         "source": "국민건강영양조사 · 성인 여성 81.4%, 20대 84.2%가 비타민D 결핍이었어요."
       },
@@ -558,5 +1162,10 @@
         "text": "단백질은 보충제보다 음식이 먼저예요. 30일 플랜의 음식 항목을 확인해 주세요."
       }
     ]
+  },
+  "mission": {
+    "min": 3,
+    "max": 5,
+    "min_score": 4
   }
 }

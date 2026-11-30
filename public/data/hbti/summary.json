@@ -46,7 +46,8 @@
           "S"
         ]
       },
-      "text": "잠 리듬이 일정해요. 몇 시간 자느냐보다 더 중요할 수 있어요."
+      "text": "잠 리듬이 일정해요. 몇 시간 자느냐보다 더 중요할 수 있어요.",
+      "domain": "sleep"
     },
     {
       "id": "move_target",
@@ -57,7 +58,8 @@
           150
         ]
       },
-      "text": "일주일에 150분 넘게 움직여요. WHO 권장량을 채웠어요."
+      "text": "일주일에 150분 넘게 움직여요. WHO 권장량을 채웠어요.",
+      "domain": "activity"
     },
     {
       "id": "sleep_enough",
@@ -78,7 +80,8 @@
           }
         ]
       },
-      "text": "주 평균 {SD_avg}시간, 잠을 충분히 자요."
+      "text": "주 평균 {SD_avg}시간, 잠을 충분히 자요.",
+      "domain": "sleep"
     },
     {
       "id": "strength2",
@@ -89,7 +92,8 @@
           2
         ]
       },
-      "text": "근력 운동을 일주일에 2번 넘게 해요. 많이들 놓치는 부분이에요."
+      "text": "근력 운동을 일주일에 2번 넘게 해요. 많이들 놓치는 부분이에요.",
+      "domain": "activity"
     },
     {
       "id": "protein2",
@@ -100,7 +104,8 @@
           2
         ]
       },
-      "text": "단백질을 하루 두 끼 넘게 챙겨요."
+      "text": "단백질을 하루 두 끼 넘게 챙겨요.",
+      "domain": "nutrition"
     },
     {
       "id": "veg2",
@@ -111,7 +116,8 @@
           2
         ]
       },
-      "text": "채소·과일을 하루 두 끼 넘게 먹어요."
+      "text": "채소·과일을 하루 두 끼 넘게 먹어요.",
+      "domain": "nutrition"
     },
     {
       "id": "late_ok",
@@ -122,7 +128,8 @@
           0
         ]
       },
-      "text": "자기 직전엔 거의 안 먹어요. 잠에도 소화에도 좋아요."
+      "text": "자기 직전엔 거의 안 먹어요. 잠에도 소화에도 좋아요.",
+      "domain": "nutrition"
     },
     {
       "id": "breakfast5",
@@ -133,7 +140,8 @@
           2
         ]
       },
-      "text": "아침을 거의 매일 챙겨요. 몸의 시계를 맞춰 주는 습관이에요."
+      "text": "아침을 거의 매일 챙겨요. 몸의 시계를 맞춰 주는 습관이에요.",
+      "domain": "nutrition"
     },
     {
       "id": "sit_low",
@@ -144,7 +152,8 @@
           1
         ]
       },
-      "text": "하루에 앉아 있는 시간이 6시간이 안 돼요."
+      "text": "하루에 앉아 있는 시간이 6시간이 안 돼요.",
+      "domain": "activity"
     },
     {
       "id": "latency_ok",
@@ -155,7 +164,8 @@
           0
         ]
       },
-      "text": "15분 안에 잠들어요. 잠드는 힘이 좋아요."
+      "text": "15분 안에 잠들어요. 잠드는 힘이 좋아요.",
+      "domain": "sleep"
     },
     {
       "id": "refreshed",
@@ -166,7 +176,8 @@
           0
         ]
       },
-      "text": "대부분의 아침에 개운하게 일어나요."
+      "text": "대부분의 아침에 개운하게 일어나요.",
+      "domain": "sleep"
     },
     {
       "id": "stress_ok",
@@ -177,7 +188,8 @@
           0
         ]
       },
-      "text": "버겁다고 느끼는 날이 거의 없어요."
+      "text": "버겁다고 느끼는 날이 거의 없어요.",
+      "domain": "mind"
     },
     {
       "id": "clock_l",
@@ -188,7 +200,8 @@
           "L"
         ]
       },
-      "text": "아침에 강한 몸 시계를 가졌어요. 오전 일정에 유리해요."
+      "text": "아침에 강한 몸 시계를 가졌어요. 오전 일정에 유리해요.",
+      "domain": "sleep"
     },
     {
       "id": "clock_o",
@@ -199,7 +212,198 @@
           "O"
         ]
       },
-      "text": "저녁에 집중력이 살아나요. 시간대를 잘 쓰면 큰 무기예요."
+      "text": "저녁에 집중력이 살아나요. 시간대를 잘 쓰면 큰 무기예요.",
+      "domain": "sleep"
+    },
+    {
+      "id": "walk_good",
+      "domain": "activity",
+      "priority": 74,
+      "condition": {
+        "eq": [
+          "$d_walk_idx",
+          3
+        ]
+      },
+      "text": "하루 1시간 넘게 걸어요. 움직임의 기본이 탄탄해요."
+    },
+    {
+      "id": "stairs_easy",
+      "domain": "activity",
+      "priority": 72,
+      "condition": {
+        "eq": [
+          "$d_stairs_idx",
+          0
+        ]
+      },
+      "text": "계단 3층이 거뜬해요. 심폐 체력이 좋은 편이에요."
+    },
+    {
+      "id": "flex_good",
+      "domain": "activity",
+      "priority": 55,
+      "condition": {
+        "eq": [
+          "$d_flex_idx",
+          2
+        ]
+      },
+      "text": "스트레칭을 일주일에 3번 넘게 해요."
+    },
+    {
+      "id": "water_good",
+      "domain": "nutrition",
+      "priority": 58,
+      "condition": {
+        "eq": [
+          "$d_water_idx",
+          2
+        ]
+      },
+      "text": "물을 하루 7잔 넘게 마셔요."
+    },
+    {
+      "id": "sugar_low",
+      "domain": "nutrition",
+      "priority": 73,
+      "condition": {
+        "eq": [
+          "$d_sugar_drink_idx",
+          0
+        ]
+      },
+      "text": "단 음료를 거의 안 마셔요. 많이들 어려워하는 부분이에요."
+    },
+    {
+      "id": "instant_low",
+      "domain": "nutrition",
+      "priority": 65,
+      "condition": {
+        "eq": [
+          "$d_instant_idx",
+          0
+        ]
+      },
+      "text": "가공식품을 거의 안 먹어요."
+    },
+    {
+      "id": "grain_good",
+      "domain": "nutrition",
+      "priority": 57,
+      "condition": {
+        "eq": [
+          "$d_grain_idx",
+          2
+        ]
+      },
+      "text": "잡곡이나 통곡물을 주로 먹어요."
+    },
+    {
+      "id": "social_ok",
+      "domain": "mind",
+      "priority": 69,
+      "condition": {
+        "eq": [
+          "$d_social_idx",
+          0
+        ]
+      },
+      "text": "고민을 털어놓을 사람이 있어요. 건강에 큰 자산이에요."
+    },
+    {
+      "id": "nature_ok",
+      "domain": "mind",
+      "priority": 60,
+      "condition": {
+        "eq": [
+          "$d_nature_idx",
+          3
+        ]
+      },
+      "text": "자연에서 일주일에 2시간 넘게 보내요."
+    },
+    {
+      "id": "smoke_none",
+      "domain": "substances",
+      "priority": 71,
+      "condition": {
+        "eq": [
+          "$a_d_smoke",
+          "none"
+        ]
+      },
+      "text": "담배를 피우지 않아요."
+    },
+    {
+      "id": "smoke_quit",
+      "domain": "substances",
+      "priority": 86,
+      "condition": {
+        "eq": [
+          "$a_d_smoke",
+          "quit"
+        ]
+      },
+      "text": "담배를 끊었어요. 가장 어려운 일을 해냈어요."
+    },
+    {
+      "id": "no_binge",
+      "domain": "substances",
+      "priority": 63,
+      "condition": {
+        "all": [
+          {
+            "eq": [
+              "$d_binge_idx",
+              0
+            ]
+          },
+          {
+            "ne": [
+              "$a_f_alcohol",
+              "none"
+            ]
+          }
+        ]
+      },
+      "text": "술을 마셔도 과음은 하지 않아요."
+    },
+    {
+      "id": "checkup_recent",
+      "domain": "body",
+      "priority": 56,
+      "condition": {
+        "eq": [
+          "$d_checkup_idx",
+          0
+        ]
+      },
+      "text": "1년 안에 건강검진을 받았어요."
+    },
+    {
+      "id": "room_good",
+      "domain": "sleep",
+      "priority": 54,
+      "condition": {
+        "eq": [
+          "$d_room_idx",
+          0
+        ]
+      },
+      "text": "침실이 어둡고 조용해요. 잠자기 좋은 환경이에요."
+    },
+    {
+      "id": "leisure_good",
+      "domain": "mind",
+      "priority": 52,
+      "condition": {
+        "gte": [
+          "$d_leisure_idx",
+          2
+        ]
+      },
+      "text": "나를 위한 시간을 일주일에 3시간 넘게 써요."
     },
     {
       "id": "showed_up",

@@ -1,0 +1,1925 @@
+{
+  "version": "modules-1",
+  "_note": "정밀 리포트 6개 영역. score는 [출처, 가중치] 목록: q:문항id(선택지 score) 또는 fact:엔진 계산값(0~100). 측정된 가중치가 절반이 안 되면 그 영역 점수는 표시하지 않는다.",
+  "status": [
+    [
+      75,
+      "good",
+      "좋음"
+    ],
+    [
+      50,
+      "fair",
+      "보통"
+    ],
+    [
+      0,
+      "care",
+      "관리 필요"
+    ]
+  ],
+  "modules": [
+    {
+      "id": "sleep",
+      "name": "수면",
+      "minutes": 2,
+      "intro": "잠을 몇 시간 자는지보다 얼마나 규칙적이고 깊게 자는지를 봐요. 카페인, 침실 환경, 자기 전 습관까지 확인해요.",
+      "score": [
+        [
+          "fact:cs_sleep_dur",
+          3
+        ],
+        [
+          "fact:cs_sjl",
+          2
+        ],
+        [
+          "q:r1",
+          1.5
+        ],
+        [
+          "q:r2",
+          1.5
+        ],
+        [
+          "q:r4",
+          2
+        ],
+        [
+          "q:c7",
+          0.5
+        ],
+        [
+          "fact:cs_caffeine",
+          1
+        ],
+        [
+          "q:d_snooze",
+          0.5
+        ],
+        [
+          "q:d_bed_screen",
+          1
+        ],
+        [
+          "q:d_room",
+          0.5
+        ],
+        [
+          "q:f_prebed",
+          0.5
+        ]
+      ],
+      "questions": [
+        {
+          "id": "f_caffeine",
+          "type": "time",
+          "trigger": true,
+          "prompt": "카페인(커피·에너지드링크·진한 차)은 보통 몇 시에 마지막으로 마시나요?",
+          "range": [
+            "06:00",
+            "00:00"
+          ],
+          "default": "15:00",
+          "none_option": "카페인은 안 마셔요"
+        },
+        {
+          "id": "f_snore",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "코를 곤다는 말을 들어 본 적 있나요?",
+          "options": [
+            {
+              "value": "yes",
+              "label": "네",
+              "score": 40
+            },
+            {
+              "value": "no",
+              "label": "아니요",
+              "score": 100
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요",
+              "score": 80
+            }
+          ]
+        },
+        {
+          "id": "f_dozing",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "낮에 앉아 있다가 꾸벅 조는 일이 잦나요?",
+          "options": [
+            {
+              "value": "yes",
+              "label": "자주 그래요",
+              "score": 30
+            },
+            {
+              "value": "no",
+              "label": "거의 없어요",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "d_snooze",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "아침 알람, 한 번에 일어나나요?",
+          "options": [
+            {
+              "value": "once",
+              "label": "한 번에 일어나요",
+              "score": 100
+            },
+            {
+              "value": "few",
+              "label": "한두 번 미뤄요",
+              "score": 65
+            },
+            {
+              "value": "many",
+              "label": "여러 번 미뤄요",
+              "score": 25
+            }
+          ]
+        },
+        {
+          "id": "f_prebed",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "자기 전 1시간, 주로 뭘 하나요?",
+          "options": [
+            {
+              "value": "phone",
+              "label": "폰 보기",
+              "score": 40
+            },
+            {
+              "value": "video",
+              "label": "영상 보기",
+              "score": 50
+            },
+            {
+              "value": "work",
+              "label": "일·공부",
+              "score": 40
+            },
+            {
+              "value": "rest",
+              "label": "책 읽기·쉬기",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "d_bed_screen",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "침대에 누워서 폰을 보는 시간은?",
+          "options": [
+            {
+              "value": "none",
+              "label": "거의 안 봐요",
+              "score": 100,
+              "say": "거의 안"
+            },
+            {
+              "value": "15",
+              "label": "15분 이내",
+              "score": 75,
+              "say": "15분쯤"
+            },
+            {
+              "value": "30",
+              "label": "30분쯤",
+              "score": 45,
+              "say": "30분쯤"
+            },
+            {
+              "value": "60",
+              "label": "1시간 넘게",
+              "score": 15,
+              "say": "1시간 넘게"
+            }
+          ]
+        },
+        {
+          "id": "d_room",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "잘 때 방은 어떤가요?",
+          "options": [
+            {
+              "value": "good",
+              "label": "어둡고 조용해요",
+              "score": 100
+            },
+            {
+              "value": "light",
+              "label": "빛이 좀 들어와요",
+              "score": 55,
+              "say": "방에 빛이 들어온다면,"
+            },
+            {
+              "value": "noise",
+              "label": "소음이 있어요",
+              "score": 55,
+              "say": "방이 시끄럽다면,"
+            },
+            {
+              "value": "temp",
+              "label": "덥거나 추워요",
+              "score": 55,
+              "say": "방이 덥거나 춥다면,"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "bed_only_sleep",
+          "condition": {
+            "any": [
+              {
+                "gte": [
+                  "$d_bed_screen_idx",
+                  2
+                ]
+              },
+              {
+                "gte": [
+                  "$r1_idx",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "room_setup",
+          "condition": {
+            "gte": [
+              "$d_room_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "caffeine_cutoff",
+          "condition": {
+            "eq": [
+              "$caffeine_late",
+              true
+            ]
+          }
+        },
+        {
+          "id": "no_snooze",
+          "condition": {
+            "eq": [
+              "$d_snooze_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "phone_down",
+          "condition": {
+            "in": [
+              "$a_f_prebed",
+              [
+                "phone",
+                "video"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "wake_anchor",
+          "condition": {
+            "all": [
+              {
+                "gte": [
+                  "$SJL",
+                  1
+                ]
+              },
+              {
+                "ne": [
+                  "$shift",
+                  true
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "activity",
+      "name": "활동·체력",
+      "minutes": 1,
+      "intro": "운동량뿐 아니라 앉아 있는 시간, 걷는 양, 체력, 통증까지 함께 봐요.",
+      "score": [
+        [
+          "fact:cs_ex",
+          3
+        ],
+        [
+          "fact:cs_strength",
+          2
+        ],
+        [
+          "fact:cs_sit",
+          2
+        ],
+        [
+          "q:d_walk",
+          1.5
+        ],
+        [
+          "q:d_stairs",
+          1.5
+        ],
+        [
+          "q:d_flex",
+          1
+        ],
+        [
+          "q:d_pain",
+          1
+        ]
+      ],
+      "questions": [
+        {
+          "id": "f_noex",
+          "type": "choice",
+          "trigger": {
+            "eq": [
+              "$c9_idx",
+              0
+            ]
+          },
+          "prompt": "운동을 못 하는 가장 큰 이유는?",
+          "options": [
+            {
+              "value": "time",
+              "label": "시간이 없어요",
+              "score": 50
+            },
+            {
+              "value": "lazy",
+              "label": "귀찮아요",
+              "score": 50
+            },
+            {
+              "value": "knowhow",
+              "label": "뭘 해야 할지 몰라요",
+              "score": 50
+            },
+            {
+              "value": "stamina",
+              "label": "체력이 부족해요",
+              "score": 50
+            },
+            {
+              "value": "pain",
+              "label": "아픈 데가 있어요",
+              "score": 50
+            }
+          ],
+          "unscored": true
+        },
+        {
+          "id": "d_walk",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "출퇴근·이동까지 합쳐서, 하루에 걷는 시간은?",
+          "options": [
+            {
+              "value": "<15",
+              "label": "15분이 안 돼요",
+              "score": 15
+            },
+            {
+              "value": "15-30",
+              "label": "15~30분",
+              "score": 50
+            },
+            {
+              "value": "30-60",
+              "label": "30분~1시간",
+              "score": 85
+            },
+            {
+              "value": "60+",
+              "label": "1시간 넘게",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "d_stairs",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "계단 3층을 쉬지 않고 오르면?",
+          "options": [
+            {
+              "value": "easy",
+              "label": "거뜬해요",
+              "score": 100
+            },
+            {
+              "value": "bit",
+              "label": "숨이 조금 차요",
+              "score": 70
+            },
+            {
+              "value": "hard",
+              "label": "숨이 많이 차서 쉬어요",
+              "score": 30
+            },
+            {
+              "value": "avoid",
+              "label": "아예 피해요",
+              "score": 15
+            }
+          ]
+        },
+        {
+          "id": "d_flex",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "스트레칭이나 요가는 일주일에 몇 번?",
+          "options": [
+            {
+              "value": "0",
+              "label": "거의 안 해요",
+              "score": 30
+            },
+            {
+              "value": "1-2",
+              "label": "1~2번",
+              "score": 70
+            },
+            {
+              "value": "3+",
+              "label": "3번 이상",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "d_pain",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "최근 3개월, 목·어깨·허리가 아팠던 적은?",
+          "options": [
+            {
+              "value": "rare",
+              "label": "거의 없어요",
+              "score": 100
+            },
+            {
+              "value": "sometimes",
+              "label": "가끔 있어요",
+              "score": 70
+            },
+            {
+              "value": "often",
+              "label": "자주 아파요",
+              "score": 35
+            },
+            {
+              "value": "daily",
+              "label": "일상에 지장이 있을 정도예요",
+              "score": 10
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "move_step",
+          "condition": {
+            "lt": [
+              "$exMin",
+              150
+            ]
+          }
+        },
+        {
+          "id": "walk_more",
+          "condition": {
+            "lte": [
+              "$d_walk_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "cardio_build",
+          "condition": {
+            "gte": [
+              "$d_stairs_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "keep_strength",
+          "condition": {
+            "lte": [
+              "$c12_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "sit_breaks",
+          "condition": {
+            "gte": [
+              "$c11_idx",
+              3
+            ]
+          }
+        },
+        {
+          "id": "pain_care",
+          "condition": {
+            "gte": [
+              "$d_pain_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "stretch_routine",
+          "condition": {
+            "eq": [
+              "$d_flex_idx",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nutrition",
+      "name": "영양",
+      "minutes": 2,
+      "intro": "숫자를 세지 않고, 무엇을 언제 어떻게 먹는지로 식사의 질을 봐요.",
+      "score": [
+        [
+          "q:c13",
+          1
+        ],
+        [
+          "q:c14",
+          2
+        ],
+        [
+          "q:c15",
+          1
+        ],
+        [
+          "q:c16",
+          2
+        ],
+        [
+          "q:d_water",
+          1
+        ],
+        [
+          "q:d_sugar_drink",
+          1.5
+        ],
+        [
+          "q:d_instant",
+          1.5
+        ],
+        [
+          "q:d_delivery",
+          1
+        ],
+        [
+          "q:d_salt",
+          1
+        ],
+        [
+          "q:d_grain",
+          1
+        ],
+        [
+          "q:d_meal_regular",
+          1
+        ],
+        [
+          "q:d_speed",
+          0.5
+        ],
+        [
+          "q:d_snack",
+          1
+        ],
+        [
+          "q:f_fish",
+          1
+        ]
+      ],
+      "questions": [
+        {
+          "id": "f_bf_reason",
+          "type": "choice",
+          "trigger": {
+            "eq": [
+              "$c13_idx",
+              0
+            ]
+          },
+          "prompt": "아침을 거르는 이유는?",
+          "options": [
+            {
+              "value": "appetite",
+              "label": "입맛이 없어요",
+              "score": 50
+            },
+            {
+              "value": "time",
+              "label": "시간이 없어요",
+              "score": 50
+            },
+            {
+              "value": "diet",
+              "label": "다이어트 중이에요",
+              "score": 50
+            },
+            {
+              "value": "never",
+              "label": "원래 안 먹어요",
+              "score": 50
+            }
+          ],
+          "unscored": true
+        },
+        {
+          "id": "d_water",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "물(차 포함, 단 음료 제외)은 하루에 몇 잔? (1잔 = 200ml)",
+          "options": [
+            {
+              "value": "<=3",
+              "label": "3잔 이하",
+              "score": 30
+            },
+            {
+              "value": "4-6",
+              "label": "4~6잔",
+              "score": 75
+            },
+            {
+              "value": "7+",
+              "label": "7잔 이상",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "d_sugar_drink",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "단 음료(탄산·달달한 커피·주스)는 일주일에 몇 번?",
+          "options": [
+            {
+              "value": "rare",
+              "label": "거의 안 마셔요",
+              "score": 100,
+              "say": "거의 안"
+            },
+            {
+              "value": "1-3",
+              "label": "1~3번",
+              "score": 70,
+              "say": "일주일에 1~3번"
+            },
+            {
+              "value": "4-6",
+              "label": "4~6번",
+              "score": 35,
+              "say": "일주일에 4~6번"
+            },
+            {
+              "value": "daily",
+              "label": "매일",
+              "score": 10,
+              "say": "매일"
+            }
+          ]
+        },
+        {
+          "id": "d_instant",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "라면·패스트푸드·햄·소시지 같은 가공식품은 일주일에 몇 번?",
+          "options": [
+            {
+              "value": "0-1",
+              "label": "0~1번",
+              "score": 100,
+              "say": "거의 안"
+            },
+            {
+              "value": "2-3",
+              "label": "2~3번",
+              "score": 70,
+              "say": "일주일에 2~3번"
+            },
+            {
+              "value": "4-6",
+              "label": "4~6번",
+              "score": 35,
+              "say": "일주일에 4~6번"
+            },
+            {
+              "value": "daily",
+              "label": "거의 매일",
+              "score": 10,
+              "say": "거의 매일"
+            }
+          ]
+        },
+        {
+          "id": "d_delivery",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "배달·외식은 일주일에 몇 끼?",
+          "options": [
+            {
+              "value": "0-2",
+              "label": "0~2끼",
+              "score": 100
+            },
+            {
+              "value": "3-5",
+              "label": "3~5끼",
+              "score": 75
+            },
+            {
+              "value": "6-9",
+              "label": "6~9끼",
+              "score": 45
+            },
+            {
+              "value": "10+",
+              "label": "10끼 이상",
+              "score": 25
+            }
+          ]
+        },
+        {
+          "id": "d_salt",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "국·찌개 국물은 얼마나 먹나요?",
+          "options": [
+            {
+              "value": "little",
+              "label": "거의 안 먹어요",
+              "score": 100
+            },
+            {
+              "value": "half",
+              "label": "반쯤 먹어요",
+              "score": 65
+            },
+            {
+              "value": "all",
+              "label": "거의 다 먹어요",
+              "score": 25
+            }
+          ]
+        },
+        {
+          "id": "d_grain",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "잡곡밥이나 통곡물(현미·귀리 등)을 먹나요?",
+          "options": [
+            {
+              "value": "rare",
+              "label": "거의 안 먹어요",
+              "score": 35
+            },
+            {
+              "value": "sometimes",
+              "label": "가끔 먹어요",
+              "score": 70
+            },
+            {
+              "value": "mostly",
+              "label": "주로 먹어요",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "d_meal_regular",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "끼니 시각이 매일 비슷한가요?",
+          "options": [
+            {
+              "value": "same",
+              "label": "비슷해요",
+              "score": 100
+            },
+            {
+              "value": "bit",
+              "label": "조금 달라요",
+              "score": 65
+            },
+            {
+              "value": "varies",
+              "label": "매일 달라요",
+              "score": 30
+            }
+          ]
+        },
+        {
+          "id": "d_speed",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "한 끼를 먹는 데 보통 얼마나 걸리나요?",
+          "options": [
+            {
+              "value": "<10",
+              "label": "10분이 안 돼요",
+              "score": 35
+            },
+            {
+              "value": "10-20",
+              "label": "10~20분",
+              "score": 75
+            },
+            {
+              "value": "20+",
+              "label": "20분 넘게",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "d_snack",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "과자·빵·디저트 같은 간식은 하루에?",
+          "options": [
+            {
+              "value": "rare",
+              "label": "거의 안 먹어요",
+              "score": 100
+            },
+            {
+              "value": "1",
+              "label": "1번",
+              "score": 65
+            },
+            {
+              "value": "2+",
+              "label": "2번 이상",
+              "score": 30
+            }
+          ]
+        },
+        {
+          "id": "f_fish",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "생선(특히 고등어·연어 같은 등푸른 생선)은 일주일에 몇 번 먹나요?",
+          "options": [
+            {
+              "value": "rare",
+              "label": "거의 안 먹어요",
+              "score": 35
+            },
+            {
+              "value": "1",
+              "label": "주 1번쯤",
+              "score": 70
+            },
+            {
+              "value": "2+",
+              "label": "주 2번 이상",
+              "score": 100
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "sugar_swap",
+          "condition": {
+            "gte": [
+              "$d_sugar_drink_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "processed_cut",
+          "condition": {
+            "gte": [
+              "$d_instant_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "salt_cut",
+          "condition": {
+            "eq": [
+              "$d_salt_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "protein_anchor",
+          "condition": {
+            "lte": [
+              "$c14_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "veg_add",
+          "condition": {
+            "lte": [
+              "$c16_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "grain_mix",
+          "condition": {
+            "eq": [
+              "$d_grain_idx",
+              0
+            ]
+          }
+        },
+        {
+          "id": "water_more",
+          "condition": {
+            "eq": [
+              "$d_water_idx",
+              0
+            ]
+          }
+        },
+        {
+          "id": "slow_eating",
+          "condition": {
+            "eq": [
+              "$d_speed_idx",
+              0
+            ]
+          }
+        },
+        {
+          "id": "delivery_rule",
+          "condition": {
+            "gte": [
+              "$d_delivery_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "meal_timing",
+          "condition": {
+            "eq": [
+              "$d_meal_regular_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "late_snack_cut",
+          "condition": {
+            "gte": [
+              "$c15_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "breakfast_add",
+          "condition": {
+            "eq": [
+              "$c13_idx",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mind",
+      "name": "마음·스트레스",
+      "minutes": 2,
+      "intro": "최근 2주를 떠올리며 답해 주세요. 정답은 없어요.",
+      "score": [
+        [
+          "q:r3",
+          2
+        ],
+        [
+          "q:f_mood",
+          2
+        ],
+        [
+          "q:d_anxiety",
+          2
+        ],
+        [
+          "q:d_energy",
+          1.5
+        ],
+        [
+          "q:d_social",
+          1.5
+        ],
+        [
+          "q:d_leisure",
+          1
+        ],
+        [
+          "q:d_burnout",
+          1.5
+        ],
+        [
+          "q:d_nature",
+          1
+        ],
+        [
+          "q:f_coping",
+          0.5
+        ]
+      ],
+      "questions": [
+        {
+          "id": "f_mood",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "최근 2주, 의욕이 없거나 기분이 가라앉은 날이 많았나요?",
+          "options": [
+            {
+              "value": "yes",
+              "label": "네, 많았어요",
+              "score": 10
+            },
+            {
+              "value": "no",
+              "label": "아니요",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "d_anxiety",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "최근 2주, 걱정이 멈추지 않거나 마음이 불안했던 날은?",
+          "options": [
+            {
+              "value": "rare",
+              "label": "거의 없어요",
+              "score": 100
+            },
+            {
+              "value": "some",
+              "label": "며칠 있었어요",
+              "score": 70
+            },
+            {
+              "value": "half",
+              "label": "절반 넘게요",
+              "score": 30
+            },
+            {
+              "value": "daily",
+              "label": "거의 매일요",
+              "score": 10
+            }
+          ]
+        },
+        {
+          "id": "d_energy",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "최근 2주, 쉽게 지치고 기운이 없던 날은?",
+          "options": [
+            {
+              "value": "rare",
+              "label": "거의 없어요",
+              "score": 100
+            },
+            {
+              "value": "some",
+              "label": "며칠 있었어요",
+              "score": 70
+            },
+            {
+              "value": "half",
+              "label": "절반 넘게요",
+              "score": 35
+            },
+            {
+              "value": "daily",
+              "label": "거의 매일요",
+              "score": 15
+            }
+          ]
+        },
+        {
+          "id": "d_burnout",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "쉬는 시간에도 일·공부 생각이 계속 나나요?",
+          "options": [
+            {
+              "value": "rare",
+              "label": "거의 없어요",
+              "score": 100
+            },
+            {
+              "value": "sometimes",
+              "label": "가끔요",
+              "score": 75
+            },
+            {
+              "value": "often",
+              "label": "자주요",
+              "score": 40
+            },
+            {
+              "value": "always",
+              "label": "거의 늘 그래요",
+              "score": 15
+            }
+          ]
+        },
+        {
+          "id": "d_social",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "고민을 털어놓을 수 있는 사람이 있나요?",
+          "options": [
+            {
+              "value": "yes",
+              "label": "있어요",
+              "score": 100
+            },
+            {
+              "value": "unsure",
+              "label": "잘 모르겠어요",
+              "score": 55
+            },
+            {
+              "value": "no",
+              "label": "없어요",
+              "score": 20
+            }
+          ]
+        },
+        {
+          "id": "d_leisure",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "취미나 휴식처럼 나를 위해 쓰는 시간은 일주일에?",
+          "options": [
+            {
+              "value": "<1",
+              "label": "거의 없어요",
+              "score": 20
+            },
+            {
+              "value": "1-2",
+              "label": "1~2시간",
+              "score": 55
+            },
+            {
+              "value": "3-5",
+              "label": "3~5시간",
+              "score": 85
+            },
+            {
+              "value": "6+",
+              "label": "6시간 이상",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "d_nature",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "공원·산책로처럼 자연에서 보내는 시간은 일주일에?",
+          "options": [
+            {
+              "value": "none",
+              "label": "거의 없어요",
+              "score": 20
+            },
+            {
+              "value": "<1",
+              "label": "1시간이 안 돼요",
+              "score": 45
+            },
+            {
+              "value": "1-2",
+              "label": "1~2시간",
+              "score": 75
+            },
+            {
+              "value": "2+",
+              "label": "2시간 넘게",
+              "score": 100
+            }
+          ]
+        },
+        {
+          "id": "f_coping",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "스트레스는 주로 어떻게 푸나요?",
+          "options": [
+            {
+              "value": "eat",
+              "label": "먹기",
+              "score": 40
+            },
+            {
+              "value": "alcohol",
+              "label": "술",
+              "score": 25
+            },
+            {
+              "value": "sleep",
+              "label": "잠",
+              "score": 60
+            },
+            {
+              "value": "exercise",
+              "label": "운동",
+              "score": 100
+            },
+            {
+              "value": "people",
+              "label": "사람 만나기",
+              "score": 90
+            },
+            {
+              "value": "endure",
+              "label": "그냥 참기",
+              "score": 30
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "worry_time",
+          "condition": {
+            "gte": [
+              "$d_anxiety_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "shutdown_ritual",
+          "condition": {
+            "gte": [
+              "$d_burnout_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "connect_weekly",
+          "condition": {
+            "gte": [
+              "$d_social_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "nature_time",
+          "condition": {
+            "lte": [
+              "$d_nature_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "breathing",
+          "condition": {
+            "any": [
+              {
+                "gte": [
+                  "$r3_idx",
+                  2
+                ]
+              },
+              {
+                "gte": [
+                  "$d_anxiety_idx",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "stress_relief",
+          "condition": {
+            "in": [
+              "$a_f_coping",
+              [
+                "eat",
+                "alcohol",
+                "endure"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "me_time",
+          "condition": {
+            "eq": [
+              "$d_leisure_idx",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "substances",
+      "name": "음주·흡연·카페인",
+      "minutes": 1,
+      "intro": "솔직하게 답할수록 결과가 정확해져요.",
+      "score": [
+        [
+          "q:f_alcohol",
+          2
+        ],
+        [
+          "q:f_alcohol_amt",
+          1
+        ],
+        [
+          "q:d_binge",
+          2
+        ],
+        [
+          "q:d_smoke",
+          3
+        ],
+        [
+          "q:d_caffeine_cups",
+          1
+        ]
+      ],
+      "questions": [
+        {
+          "id": "d_smoke",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "담배(전자담배 포함)는 피우나요?",
+          "options": [
+            {
+              "value": "none",
+              "label": "안 피워요",
+              "score": 100
+            },
+            {
+              "value": "quit",
+              "label": "끊었어요",
+              "score": 90
+            },
+            {
+              "value": "sometimes",
+              "label": "가끔 피워요",
+              "score": 25
+            },
+            {
+              "value": "daily",
+              "label": "매일 피워요",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "id": "f_alcohol",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "술은 일주일에 몇 번 마시나요?",
+          "options": [
+            {
+              "value": "none",
+              "label": "거의 안 마셔요",
+              "score": 100,
+              "say": "거의 안 마시면"
+            },
+            {
+              "value": "<=1",
+              "label": "주 1번 이하",
+              "score": 85,
+              "say": "주 1번 이하로 마시면"
+            },
+            {
+              "value": "2-3",
+              "label": "주 2~3번",
+              "score": 50,
+              "say": "주 2~3번 마시면"
+            },
+            {
+              "value": "4+",
+              "label": "주 4번 이상",
+              "score": 15,
+              "say": "주 4번 넘게 마시면"
+            }
+          ]
+        },
+        {
+          "id": "f_alcohol_amt",
+          "type": "choice",
+          "trigger": {
+            "in": [
+              "$a_f_alcohol",
+              [
+                "<=1",
+                "2-3",
+                "4+"
+              ]
+            ]
+          },
+          "prompt": "한 번에 보통 얼마나 마시나요?",
+          "options": [
+            {
+              "value": "1-2",
+              "label": "1~2잔",
+              "score": 100
+            },
+            {
+              "value": "half",
+              "label": "소주 반 병쯤",
+              "score": 65
+            },
+            {
+              "value": "bottle",
+              "label": "소주 한 병쯤",
+              "score": 30
+            },
+            {
+              "value": "more",
+              "label": "그 이상",
+              "score": 10
+            }
+          ],
+          "depth": 2
+        },
+        {
+          "id": "d_binge",
+          "type": "choice",
+          "trigger": {
+            "in": [
+              "$a_f_alcohol",
+              [
+                "<=1",
+                "2-3",
+                "4+"
+              ]
+            ]
+          },
+          "prompt": "한 번에 남성은 7잔, 여성은 5잔 넘게 마시는 날은?",
+          "options": [
+            {
+              "value": "never",
+              "label": "없어요",
+              "score": 100
+            },
+            {
+              "value": "<monthly",
+              "label": "한 달에 1번이 안 돼요",
+              "score": 70
+            },
+            {
+              "value": "monthly",
+              "label": "한 달에 1~3번",
+              "score": 40
+            },
+            {
+              "value": "weekly",
+              "label": "일주일에 1번 이상",
+              "score": 10
+            }
+          ],
+          "hint": "소주 기준이에요. 맥주 한 캔(355ml)도 1잔으로 봐요.",
+          "depth": 2
+        },
+        {
+          "id": "d_caffeine_cups",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "커피·에너지드링크는 하루에 몇 잔?",
+          "options": [
+            {
+              "value": "0",
+              "label": "안 마셔요",
+              "score": 100
+            },
+            {
+              "value": "1",
+              "label": "1잔",
+              "score": 100
+            },
+            {
+              "value": "2",
+              "label": "2잔",
+              "score": 85
+            },
+            {
+              "value": "3",
+              "label": "3잔",
+              "score": 60
+            },
+            {
+              "value": "4+",
+              "label": "4잔 이상",
+              "score": 25
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "quit_smoking",
+          "condition": {
+            "in": [
+              "$a_d_smoke",
+              [
+                "sometimes",
+                "daily"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "drink_limit",
+          "condition": {
+            "gte": [
+              "$d_binge_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "alcohol_cut",
+          "condition": {
+            "in": [
+              "$a_f_alcohol",
+              [
+                "2-3",
+                "4+"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "caffeine_limit",
+          "condition": {
+            "gte": [
+              "$d_caffeine_cups_idx",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "name": "몸 상태·예방관리",
+      "minutes": 2,
+      "intro": "허리둘레, 검진 주기, 건강검진 수치를 봐요. 모르는 건 건너뛰어도 돼요.",
+      "score": [
+        [
+          "fact:cs_bmi",
+          2
+        ],
+        [
+          "fact:cs_waist",
+          1.5
+        ],
+        [
+          "q:d_checkup",
+          1.5
+        ],
+        [
+          "q:d_dental",
+          1
+        ],
+        [
+          "q:f_sun",
+          1
+        ],
+        [
+          "fact:cs_labs",
+          3
+        ]
+      ],
+      "questions": [
+        {
+          "id": "d_waist",
+          "type": "number",
+          "trigger": true,
+          "prompt": "허리둘레를 알고 있나요?",
+          "hint": "배꼽 높이에서 잰 둘레예요. 모르면 건너뛰어도 괜찮아요.",
+          "unit": "cm",
+          "min": 50,
+          "max": 160,
+          "placeholder": "80"
+        },
+        {
+          "id": "f_sun",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "하루에 햇빛을 쬐는 시간은?",
+          "options": [
+            {
+              "value": "none",
+              "label": "거의 없어요",
+              "score": 30,
+              "say": "햇빛을 거의 못 보는데"
+            },
+            {
+              "value": "lt30",
+              "label": "30분이 안 돼요",
+              "score": 60,
+              "say": "햇빛을 하루 30분도 못 보는데"
+            },
+            {
+              "value": "30+",
+              "label": "30분 넘어요",
+              "score": 100,
+              "say": "햇빛은 충분히 보지만"
+            }
+          ]
+        },
+        {
+          "id": "d_checkup",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "마지막으로 건강검진을 받은 건?",
+          "options": [
+            {
+              "value": "<1y",
+              "label": "1년 안",
+              "score": 100
+            },
+            {
+              "value": "1-2y",
+              "label": "1~2년 전",
+              "score": 85
+            },
+            {
+              "value": "2y+",
+              "label": "2년 넘었어요",
+              "score": 35
+            },
+            {
+              "value": "never",
+              "label": "받은 적 없어요",
+              "score": 15
+            }
+          ]
+        },
+        {
+          "id": "d_dental",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "마지막으로 치과 검진이나 스케일링을 받은 건?",
+          "options": [
+            {
+              "value": "<1y",
+              "label": "1년 안",
+              "score": 100
+            },
+            {
+              "value": "1-2y",
+              "label": "1~2년 전",
+              "score": 65
+            },
+            {
+              "value": "2y+",
+              "label": "2년 넘었어요",
+              "score": 30
+            }
+          ]
+        },
+        {
+          "id": "d_family",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "부모·형제 중에 고혈압·당뇨·심장병·뇌졸중이 있나요?",
+          "options": [
+            {
+              "value": "yes",
+              "label": "있어요",
+              "score": 50
+            },
+            {
+              "value": "no",
+              "label": "없어요",
+              "score": 100
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요",
+              "score": 75
+            }
+          ],
+          "unscored": true
+        },
+        {
+          "id": "d_labs_have",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "건강검진 결과지가 있나요?",
+          "options": [
+            {
+              "value": "yes",
+              "label": "있어요, 수치를 넣을게요",
+              "score": 50
+            },
+            {
+              "value": "no",
+              "label": "지금은 건너뛸게요",
+              "score": 50
+            }
+          ],
+          "hint": "혈압·혈당·콜레스테롤 수치를 넣으면 기준에 맞춰 해석해 드려요.",
+          "unscored": true
+        },
+        {
+          "id": "labs",
+          "type": "labs",
+          "trigger": {
+            "eq": [
+              "$a_d_labs_have",
+              "yes"
+            ]
+          },
+          "depth": 2,
+          "prompt": "결과지에 있는 수치만 넣어 주세요",
+          "hint": "모르는 칸은 비워 두면 돼요."
+        },
+        {
+          "id": "f_period",
+          "type": "choice",
+          "trigger": {
+            "eq": [
+              "$female",
+              true
+            ]
+          },
+          "prompt": "(선택) 생리량이 많거나 자주 어지러운가요?",
+          "options": [
+            {
+              "value": "yes",
+              "label": "네",
+              "score": 50
+            },
+            {
+              "value": "no",
+              "label": "아니요",
+              "score": 50
+            },
+            {
+              "value": "skip",
+              "label": "답하지 않을래요",
+              "score": 50
+            }
+          ],
+          "optional": true,
+          "unscored": true
+        },
+        {
+          "id": "f_meds",
+          "type": "choice",
+          "trigger": true,
+          "prompt": "지금 먹는 약이 있거나, 임신·수유 중인가요?",
+          "options": [
+            {
+              "value": "none",
+              "label": "해당 없어요",
+              "score": 50
+            },
+            {
+              "value": "meds",
+              "label": "먹는 약이 있어요",
+              "score": 50
+            },
+            {
+              "value": "pregnant",
+              "label": "임신·수유 중이에요",
+              "score": 50
+            },
+            {
+              "value": "both",
+              "label": "둘 다예요",
+              "score": 50
+            }
+          ],
+          "final": true,
+          "unscored": true
+        }
+      ],
+      "actions": [
+        {
+          "id": "checkup_book",
+          "condition": {
+            "gte": [
+              "$d_checkup_idx",
+              2
+            ]
+          }
+        },
+        {
+          "id": "dental_book",
+          "condition": {
+            "gte": [
+              "$d_dental_idx",
+              1
+            ]
+          }
+        },
+        {
+          "id": "bp_check",
+          "condition": {
+            "any": [
+              {
+                "eq": [
+                  "$a_d_family",
+                  "yes"
+                ]
+              },
+              {
+                "in": [
+                  "$bp_status",
+                  [
+                    "watch",
+                    "see"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "waist_track",
+          "condition": {
+            "eq": [
+              "$waist_over",
+              true
+            ]
+          }
+        },
+        {
+          "id": "morning_light",
+          "condition": {
+            "in": [
+              "$a_f_sun",
+              [
+                "none",
+                "lt30"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -42,8 +42,11 @@ export async function saveToFirestore({ result, answers, pid, stage }) {
       age: f.age || "na", sex: f.sex || "na", job: f.job || "na", season: f.season,
       deep: result.deep, createdAt: serverTimestamp()
     });
+    // 핵심 단계엔 기본·핵심 답변만, 정밀 단계엔 정밀 답변만 저장한다 (보안 규칙: 문서당 80개 이하)
+    const isDetail = (k) => k.startsWith("f_") || k.startsWith("d_") || k.startsWith("lab_") || k === "labs";
+    const part = Object.fromEntries(Object.entries(answers).filter(([k, v]) => v !== undefined && (stage === "deep" ? isDetail(k) : !isDetail(k))));
     await addDoc(collection(db, "hbti_answers"), {
-      pid, v: result.version, stage, answers, createdAt: serverTimestamp()
+      pid, v: result.version, stage, answers: part, createdAt: serverTimestamp()
     });
     return true;
   } catch (e) {

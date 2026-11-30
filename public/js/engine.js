@@ -137,8 +137,18 @@ export function fill(template, f) {
 
 /* ---------- 문항 ---------- */
 
+/** 정밀 리포트 문항 (영역 id를 붙여서) */
+export function detailQuestions(data) {
+  if (!data._detail) {
+    Object.defineProperty(data, "_detail", {
+      value: data.modules.modules.flatMap((m) => m.questions.map((q) => ({ ...q, module: m.id }))), enumerable: false
+    });
+  }
+  return data._detail;
+}
+
 export function allQuestions(data) {
-  return [...data.bio.questions, ...data.core.questions, ...data.followups.questions];
+  return [...data.bio.questions, ...data.core.questions, ...detailQuestions(data)];
 }
 
 function questionMap(data) {
@@ -230,7 +240,7 @@ export function analyze(answers, data, now = new Date()) {
   f.indoor = ["student", "freelance", "none"].includes(answers.job) || answers.job_sub === "office";
   f.winter = isWinter(now);
   f.season = seasonOf(now);
-  f.deep = Object.keys(answers).some((k) => k.startsWith("f_"));
+  f.deep = Object.keys(answers).some(isDetailKey);
 
   const times = ["bed_w", "wake_w", "bed_f", "wake_f"];
   if (times.every((k) => typeof answers[k] === "number")) {
@@ -254,6 +264,14 @@ export function analyze(answers, data, now = new Date()) {
     f.caffeine_cutoff = fmtKo(answers.bed_w - 360);
     f.last_meal_cutoff = fmtKo(answers.bed_w - 180);
     f.phone_down = fmtKo(answers.bed_w - 60);
+    // 타임라인용 분 단위 시각
+    Object.assign(f, {
+      t_wake: answers.wake_w, t_bed: answers.bed_w, t_light: norm(answers.wake_w + 30),
+      t_breakfast: norm(answers.wake_w + 60), t_weekend_wake: norm(answers.wake_w + 60),
+      t_caffeine_cutoff: norm(answers.bed_w - 360), t_last_meal: norm(answers.bed_w - 180),
+      t_phone_down: norm(answers.bed_w - 60), t_work: Math.max(norm(answers.wake_w + 120), 9 * 60),
+      t_noon: 12 * 60, t_lunch: 12 * 60 + 40, t_afternoon: 15 * 60, t_shutdown: 18 * 60, t_worry: 19 * 60
+    });
   }
 
   // 카페인
@@ -268,6 +286,15 @@ export function analyze(answers, data, now = new Date()) {
     f.exMin = Math.round(opt("c9").num * opt("c10").num);
     if (f.c9_idx === 0 || f.c10_idx === 0) f.exMin = 0;
   }
+
+  // 몸 상태: 체질량지수 범주(대한비만학회 2022), 허리둘레, 검진 수치
+  if (f.bmi !== undefined) {
+    f.bmi_cat = f.bmi < 18.5 ? "저체중" : f.bmi < 23 ? "정상" : f.bmi < 25 ? "비만 전단계" : f.bmi < 30 ? "비만" : "고도비만";
+  }
+  if (data.labs) Object.assign(f, labFacts(answers, f, data.labs));
+
+  // 영역 점수에 쓰는 계산값 (0~100)
+  Object.assign(f, componentScores(f));
 
   // 축 점수
   const axes = {};
@@ -340,6 +367,121 @@ export function analyze(answers, data, now = new Date()) {
   return { facts: f, axes, letters, border, code, recovery };
 }
 
+export function isDetailKey(k) {
+  return k.startsWith("f_") || k.startsWith("d_") || k.startsWith("lab_") || k === "labs";
+}
+
+/* ---------- 검진 수치 ---------- */
+
+function band(bands, v) {
+  return bands.find((b) => b.lt === undefined || v < b.lt);
+}
+
+/** 검진 수치 해석 + 대사증후군 기준 개수 + 허리둘레 */
+export function labFacts(answers, f, labs) {
+  const out = {};
+  const sexKey = answers.sex === "f" ? "f" : "m";
+  const num = (k) => (typeof answers[k] === "number" && answers[k] > 0 ? answers[k] : undefined);
+  const waist = num("d_waist");
+  if (waist !== undefined) {
+    out.waist_cut = labs.mets.waist[sexKey];
+    out.waist_over = waist >= out.waist_cut;
+  }
+  const items = [];
+  const sbp = num("lab_sbp"), dbp = num("lab_dbp");
+  if (sbp !== undefined && dbp !== undefined) {
+    const b = labs.bp.bands.find((x) => x.sbp_lt === undefined || (sbp < x.sbp_lt && dbp < x.dbp_lt));
+    out.bp_status = b.status;
+    items.push({ id: "bp", name: labs.bp.name, value: `${sbp}/${dbp}`, unit: "mmHg", status: b.status, label: b.label, text: b.text, source: labs.bp.source });
+  }
+  for (const it of labs.items) {
+    const v = num(it.id);
+    if (v === undefined) continue;
+    const b = band(it.bands, v);
+    items.push({ id: it.id, name: it.name, value: String(v), unit: it.unit, status: b.status, label: b.label, text: b.text, source: it.source });
+  }
+  out.labs = items;
+  out.labs_see = items.some((x) => x.status === "see");
+  // 대사증후군 기준 (입력된 값만 센다)
+  const m = labs.mets;
+  const crit = [];
+  if (waist !== undefined) crit.push(waist >= m.waist[sexKey]);
+  if (num("lab_tg") !== undefined) crit.push(num("lab_tg") >= m.tg);
+  if (num("lab_hdl") !== undefined) crit.push(num("lab_hdl") < m.hdl[sexKey]);
+  if (sbp !== undefined && dbp !== undefined) crit.push(sbp >= m.sbp || dbp >= m.dbp);
+  if (num("lab_glucose") !== undefined) crit.push(num("lab_glucose") >= m.glucose);
+  out.mets_known = crit.length;
+  out.mets_count = crit.filter(Boolean).length;
+  return out;
+}
+
+/* ---------- 영역 점수 ---------- */
+
+/** 문항 하나로 표현하기 어려운 계산값을 0~100점으로 */
+export function componentScores(f) {
+  const c = {};
+  const step = (v, table) => table.find(([lim]) => v < lim)[1];
+  if (typeof f.SD_avg === "number") {
+    const d = f.SD_avg;
+    c.cs_sleep_dur = d < 5 ? 10 : d < 6 ? 35 : d < 6.5 ? 60 : d < 7 ? 80 : d <= 9 ? 100 : d <= 10 ? 75 : 50;
+    c.cs_sjl = step(f.SJL, [[0.5, 100], [1, 80], [2, 50], [3, 25], [Infinity, 10]]);
+  }
+  if (f.a_f_caffeine !== undefined) {
+    c.cs_caffeine = f.a_f_caffeine < 0 || f.caffeine_gap === undefined ? 100
+      : f.caffeine_gap >= 8 ? 100 : f.caffeine_gap >= 6 ? 85 : f.caffeine_gap >= 4 ? 45 : 20;
+  }
+  if (typeof f.exMin === "number") c.cs_ex = f.exMin >= 300 ? 100 : f.exMin >= 150 ? 85 : f.exMin >= 75 ? 55 : f.exMin > 0 ? 30 : 10;
+  if (typeof f.c12_idx === "number") c.cs_strength = [20, 60, 100][f.c12_idx];
+  if (typeof f.c11_idx === "number") c.cs_sit = [100, 90, 70, 40, 20][f.c11_idx];
+  if (typeof f.bmi === "number") {
+    const b = f.bmi;
+    c.cs_bmi = b < 17 ? 30 : b < 18.5 ? 60 : b < 23 ? 100 : b < 25 ? 70 : b < 30 ? 40 : 20;
+  }
+  if (typeof f.waist_over === "boolean") {
+    const w = f.a_d_waist, cut = f.waist_cut;
+    c.cs_waist = w >= cut ? 30 : w >= cut - 5 ? 75 : 100;
+  }
+  if (Array.isArray(f.labs) && f.labs.length) {
+    const s = { ok: 100, watch: 55, see: 15 };
+    c.cs_labs = Math.round(f.labs.reduce((a, x) => a + s[x.status], 0) / f.labs.length);
+  }
+  return c;
+}
+
+export function statusOf(score, data) {
+  const s = data.modules.status.find(([min]) => score >= min);
+  return { key: s[1], label: s[2] };
+}
+
+/** 6개 영역 점수. 측정된 가중치가 절반이 안 되면 null. */
+export function domainScores(facts, data) {
+  const qmap = questionMap(data);
+  const out = {};
+  for (const m of data.modules.modules) {
+    let total = 0, have = 0, sum = 0;
+    for (const [src, w] of m.score) {
+      total += w;
+      const [kind, id] = src.split(":");
+      let v;
+      if (kind === "fact") v = facts[id];
+      else {
+        const q = qmap[id];
+        const o = q?.options?.find((x) => x.value === facts["a_" + id]);
+        v = o?.score;
+      }
+      if (typeof v === "number") { have += w; sum += v * w; }
+    }
+    const score = have / total >= 0.5 ? Math.round(sum / have) : null;
+    out[m.id] = { id: m.id, name: m.name, score, status: score === null ? null : statusOf(score, data), coverage: Math.round((have / total) * 100) };
+  }
+  return out;
+}
+
+export function overallScore(domains) {
+  const v = Object.values(domains).map((d) => d.score).filter((x) => x !== null);
+  return v.length >= 4 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+}
+
 /* ---------- 인사이트 ---------- */
 
 export function matchInsights(facts, data, { preview = false } = {}) {
@@ -349,7 +491,7 @@ export function matchInsights(facts, data, { preview = false } = {}) {
     .map((r) => {
       const boost = (r.boosts || []).reduce((s, b) => s + (evalCond(b.condition, facts) ? b.add : 0), 0);
       return {
-        id: r.id, title: r.title, text: fill(r.template, facts),
+        id: r.id, domain: r.domain, title: r.title, text: fill(r.template, facts),
         grade: r.evidence_grade, source: r.source, plan: r.plan ?? null,
         praise: !!r.praise, surprise: r.surprise_score + boost
       };
@@ -370,7 +512,9 @@ export function resolveRec(id, facts, data) {
   if (!item) return null;
   const v = (item.variants || []).find((x) => evalCond(x.condition, facts)) || {};
   return {
-    id, category: item.category, group: item.group,
+    id, category: item.category, group: item.group, domain: item.domain,
+    impact: item.impact ?? 1, effort: item.effort ?? 1, goal: item.goal ?? "",
+    timeline: item.timeline ?? null,
     title: fill(v.title ?? item.title, facts),
     action: fill(v.action ?? item.action, facts),
     grade: item.evidence_grade, source: item.source
@@ -388,41 +532,127 @@ export function pickRules(list, facts, n, hidden = []) {
     .filter((r) => !hidden.includes(r.category) && evalCond(r.condition, facts))
     .sort((a, b) => b.priority - a.priority)
     .slice(0, n)
-    .map((r) => ({ id: r.id, text: fill(r.text, facts), plan: r.plan ?? null }));
+    .map((r) => ({ id: r.id, domain: r.domain ?? null, text: fill(r.text, facts), plan: r.plan ?? null }));
 }
 
-export function buildPlan(facts, code, insights, improvements, hidden, data) {
+/** 행동 하나를 플랜에 넣어도 되는지 (숨김 범주, 해당 조건, 교대근무 예외) */
+function recAllowed(id, facts, hidden, data) {
+  const item = data.recs.items[id];
+  if (!item) return false;
+  if (hidden.includes(item.category)) return false;
+  if (!evalCond(item.condition, facts)) return false;
+  if (facts.shift && (item.group === "wake" || item.group === "light")) return false;
+  return true;
+}
+
+const GRADE_W = { A: 3, B: 2, C: 1 };
+
+/**
+ * 정밀 리포트용 우선순위: 효과 × 근거 × (영역 점수가 낮을수록 가중) ÷ 난이도.
+ * 같은 group은 하나만 남긴다.
+ */
+export function priorityActions(facts, domains, insights, hidden, data) {
+  const ids = new Set();
+  for (const m of data.modules.modules) for (const a of m.actions) if (evalCond(a.condition, facts)) ids.add(a.id);
+  for (const i of insights) if (!i.praise && i.plan) ids.add(i.plan);
+  const scored = [];
+  for (const id of ids) {
+    if (!recAllowed(id, facts, hidden, data)) continue;
+    const r = resolveRec(id, facts, data);
+    const ds = domains[r.domain]?.score;
+    const need = 1 + (100 - (ds ?? 60)) / 50;
+    const reason = insights.find((i) => i.plan === id && !i.praise);
+    const boost = (data.recs.items[id].boosts || []).reduce((t, b) => t + (evalCond(b.condition, facts) ? b.add : 0), 0);
+    const score = (r.impact * GRADE_W[r.grade] * need) / r.effort + (reason ? reason.surprise / 100 : 0) + boost;
+    scored.push({ ...r, score: Math.round(score * 10) / 10 });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  const seen = new Set();
+  return scored.filter((r) => (seen.has(r.group) ? false : (seen.add(r.group), true)));
+}
+
+export function buildPlan(facts, code, insights, improvements, hidden, data, priorities = null) {
   const t = data.types.types[code];
   const coreId = facts.shift ? "shift_anchor" : t.lever;
   const core = resolveRec(coreId, facts, data);
-  const usedGroups = new Set([core.group]);
+  const groupsOf = (id) => [data.recs.items[id].group, ...(data.recs.items[id].also_groups || [])];
+  const usedGroups = new Set(groupsOf(coreId));
   const used = new Set([coreId]);
   const supports = [];
+  const next = [];
   const candidates = [
+    ...(priorities ? priorities.map((p) => p.id) : []),
     ...insights.filter((i) => !i.praise).map((i) => i.plan),
     ...improvements.map((i) => i.plan),
     ...data.recs.fallback_supports
   ].filter(Boolean);
+  const cfg = data.recs.mission;
+  const maxSupports = priorities ? cfg.max - 1 : 2;
   for (const id of candidates) {
-    if (supports.length >= 2) break;
-    if (used.has(id)) continue;
+    if (supports.length >= maxSupports) break;
+    if (used.has(id) || !recAllowed(id, facts, hidden, data)) continue;
     const r = resolveRec(id, facts, data);
-    if (!r || hidden.includes(r.category) || usedGroups.has(r.group)) continue;
-    if (!evalCond(data.recs.items[id].condition, facts)) continue; // 해당하는 사람에게만
-    // 교대근무자에게는 기상 시각 고정·아침 햇빛을 권하지 않는다
-    if (facts.shift && (r.group === "wake" || r.group === "light")) continue;
-    supports.push(r); used.add(id); usedGroups.add(r.group);
+    if (groupsOf(id).some((g) => usedGroups.has(g))) continue;
+    // 정밀 리포트: 3개는 꼭, 그 이상은 우선순위 점수가 충분할 때만
+    const p = priorities?.find((x) => x.id === id);
+    if (priorities && supports.length >= cfg.min - 1 && (!p || p.score < cfg.min_score)) { next.push(r); used.add(id); continue; }
+    supports.push(r); used.add(id); groupsOf(id).forEach((g) => usedGroups.add(g));
+  }
+  if (priorities) {
+    for (const p of priorities) {
+      if (next.length >= 3) break;
+      if (!used.has(p.id) && !groupsOf(p.id).some((g) => usedGroups.has(g))) { next.push(p); used.add(p.id); groupsOf(p.id).forEach((g) => usedGroups.add(g)); }
+    }
   }
   let food = null;
   if (!hidden.includes("food")) {
-    // 보조 행동과 겹치지 않는 첫 번째 항목
+    // 미션과 겹치지 않는 첫 번째 항목
     const pick = (list) => list.find((x) => !used.has(x.id) && evalCond(x.condition, facts))?.id;
     food = {
       add: resolveRec(pick(data.recs.food_pair.add), facts, data),
       reduce: resolveRec(pick(data.recs.food_pair.reduce), facts, data)
     };
   }
-  return { core, supports, food };
+  return { core, supports, next: next.slice(0, 3), food };
+}
+
+/** 30일 미션: 핵심 행동 + 보조 행동. 각 미션에 '왜 나에게'를 붙인다. */
+export function buildMissions(plan, insights, improvements, domains, data) {
+  const list = [plan.core, ...plan.supports];
+  const groupsOf = (id) => (data?.recs.items[id] ? [data.recs.items[id].group, ...(data.recs.items[id].also_groups || [])] : []);
+  return list.map((r, i) => {
+    const mine = groupsOf(r.id);
+    // 같은 행동을 가리키는 인사이트, 없으면 같은 성격(group)의 인사이트
+    const ins = insights.find((x) => x.plan === r.id && !x.praise)
+      || insights.find((x) => x.plan && !x.praise && groupsOf(x.plan).some((g) => mine.includes(g)));
+    const imp = improvements.find((x) => x.plan === r.id);
+    const dom = domains[r.domain];
+    let why = ins?.text || imp?.text || "";
+    if (!why && dom?.score != null) why = `${dom.name} 점수가 ${dom.score}점이에요. 여기서 가장 쉽게 올릴 수 있는 행동이에요.`;
+    if (!why && i === 0) why = "내 유형에서 가장 먼저 바꾸면 좋은 습관이에요.";
+    return { ...r, why, main: i === 0 };
+  });
+}
+
+/** 하루 타임라인: 기상부터 취침까지, 미션·음식 행동을 시각 순서로 */
+export function buildTimeline(facts, recs) {
+  if (typeof facts.t_wake !== "number") return [];
+  const items = [{ t: facts.t_wake, label: "일어나기", kind: "anchor" }];
+  const seen = new Set();
+  for (const r of recs) {
+    if (!r?.timeline) continue;
+    const t = facts[r.timeline.at];
+    if (typeof t !== "number") continue;
+    const key = r.timeline.at + r.timeline.label;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ t, label: r.timeline.label, kind: "action", id: r.id });
+  }
+  items.push({ t: facts.t_bed, label: "잠자리에 들기", kind: "anchor" });
+  const since = (t) => norm(t - facts.t_wake);
+  return items
+    .sort((a, b) => since(a.t) - since(b.t))
+    .map((x) => ({ ...x, time: fmtKo(x.t) }));
 }
 
 export function supplements(facts, hidden, data) {
@@ -438,22 +668,27 @@ export function supplements(facts, hidden, data) {
   return { status: "ok", items, notes, dose_note: cfg.dose_note };
 }
 
-/* ---------- 꼬리 질문 ---------- */
+/* ---------- 정밀 리포트 질문 흐름 ---------- */
 
-/** 다음에 물을 꼬리 질문. 없으면 null. 최대 max_total개, final 문항은 항상 마지막. */
-export function nextFollowup(answers, data, now = new Date()) {
-  const fu = data.followups;
+/** 지금 답변 기준으로 물어야 할 정밀 문항 목록 (조건이 맞는 것만, 영역 순서대로, final은 맨 끝) */
+export function detailQueue(answers, data, now = new Date()) {
   const { facts } = analyze(answers, data, now);
-  const finals = fu.questions.filter((q) => q.final);
-  const askedNonFinal = fu.questions.filter((q) => !q.final && q.id in answers).length;
-  const budget = fu.max_total - finals.length;
-  if (askedNonFinal < budget) {
-    for (const q of fu.questions) {
-      if (q.final || q.id in answers) continue;
-      if (evalCond(q.trigger, facts)) return q;
-    }
-  }
-  return finals.find((q) => !(q.id in answers)) ?? null;
+  const qs = detailQuestions(data);
+  const list = qs.filter((q) => !q.final && evalCond(q.trigger, facts));
+  return [...list, ...qs.filter((q) => q.final)];
+}
+
+/** 다음에 물을 정밀 문항. 없으면 null. */
+export function nextDetail(answers, data, now = new Date()) {
+  return detailQueue(answers, data, now).find((q) => !(q.id in answers)) ?? null;
+}
+
+/** 이전 버전 호환 */
+export const nextFollowup = nextDetail;
+
+/** 영역(챕터)별로 지금 보여줄 문항 */
+export function chapterQuestions(moduleId, answers, data, now = new Date()) {
+  return detailQueue(answers, data, now).filter((q) => q.module === moduleId);
 }
 
 /* ---------- 결과 모델 ---------- */
@@ -465,45 +700,74 @@ export function buildResult(answers, data, now = new Date()) {
   const type = data.types.types[a.code];
   const safety = safetyFlags(f, data);
   const hidden = [...new Set(safety.flatMap((s) => s.hide))];
-  const insights = matchInsights(f, data);
+  const insights = matchInsights(f, data).filter((i) => !(hidden.includes("food") && i.domain === "nutrition"));
   const top = insights.filter((i) => !i.praise).slice(0, 2);
   const praise = insights.filter((i) => i.praise);
   const strengths = [
-    ...praise.map((p) => ({ id: p.id, text: p.text })),
+    ...praise.map((p) => ({ id: p.id, domain: p.domain, text: p.text })),
     ...pickRules(data.summary.strengths, f, 3)
   ].slice(0, 3);
-  // 칭찬은 최소 2개 (마지막 보편 문구까지 포함)
   if (strengths.length < 2) {
-    const all = pickRules(data.summary.strengths, f, 99);
-    for (const s of all) if (strengths.length < 2 && !strengths.some((x) => x.id === s.id)) strengths.push(s);
+    for (const s of pickRules(data.summary.strengths, f, 99)) if (strengths.length < 2 && !strengths.some((x) => x.id === s.id)) strengths.push(s);
   }
   const improvements = pickRules(data.summary.improvements, f, 3, hidden);
   const patterns = data.summary.patterns.filter((p) => evalCond(p.condition, f)).slice(0, 4).map((p) => fill(p.template, f));
-  const plan = buildPlan(f, a.code, insights, improvements, hidden, data);
+  const domains = domainScores(f, data);
+  const overall = f.deep ? overallScore(domains) : null;
+  const priorities = f.deep ? priorityActions(f, domains, insights, hidden, data) : null;
+  const plan = buildPlan(f, a.code, insights, improvements, hidden, data, priorities);
+  const missions = buildMissions(plan, insights, improvements, domains, data);
+  const timeline = buildTimeline(f, [...missions, ...(plan.food ? [plan.food.add, plan.food.reduce] : [])]);
   const supp = supplements(f, hidden, data);
-  const sections = ["type", "top", "pattern", "strengths", "improvements"];
-  if (safety.length) sections.push("safety"); // 상담 권유가 플랜보다 먼저
-  sections.push("plan");
-  if (f.deep) sections.push("supplements"); else sections.push("deep");
+
+  // 영역별 상세 (정밀 리포트)
+  const domainDetails = data.modules.modules.map((m) => ({
+    ...domains[m.id],
+    intro: m.intro,
+    findings: insights.filter((i) => i.domain === m.id && !i.praise),
+    good: [...praise.filter((p) => p.domain === m.id), ...pickRules(data.summary.strengths.filter((s) => s.domain === m.id), f, 3)].slice(0, 3),
+    actions: (priorities || []).filter((p) => p.domain === m.id).slice(0, 3),
+    labs: m.id === "body" ? (f.labs || []) : []
+  }));
+
+  const sections = ["type"];
+  if (f.deep) sections.push("dashboard");
+  sections.push("top");
+  if (safety.length) sections.push("safety"); // 상담 권유가 미션보다 먼저
+  sections.push("missions");
+  if (timeline.length > 2) sections.push("timeline");
+  if (f.deep) sections.push("domains");
+  sections.push("pattern", "strengths");
+  if (!f.deep) sections.push("improvements", "dashboard_lite", "deep");
+  else sections.push("supplements");
   sections.push("share", "retest", "feedback");
+
   return {
     version: data.core.version,
     code: a.code, axes: a.axes, letters: a.letters, border: a.border, recovery: a.recovery,
     type, mate: { code: type.mate, reason: type.mate_reason, nickname: data.types.types[type.mate].nickname },
     shift: !!f.shift, shiftNote: f.shift ? data.types.shift_note : null,
-    insights, top, strengths, improvements, patterns, safety, hidden, plan, supplements: supp,
+    insights, top, strengths, improvements, patterns, safety, hidden, plan, missions, timeline, supplements: supp,
+    domains, domainDetails, overall, priorities,
     deep: !!f.deep, facts: f, sections,
-    metrics: { SJL: f.SJL, exMin: f.exMin, SD_avg: f.SD_avg, recovery: a.recovery }
+    metrics: {
+      SJL: f.SJL, exMin: f.exMin, SD_avg: f.SD_avg, recovery: a.recovery, overall,
+      ...Object.fromEntries(Object.values(domains).map((d) => ["d_" + d.id, d.score]))
+    }
   };
 }
 
 /* ---------- 재검사 비교 ---------- */
 
 const METRICS = [
+  { key: "overall", label: "종합 건강 점수", unit: "점", better: "up", scale: 25 },
   { key: "SJL", label: "사회적 시차", unit: "시간", better: "down", scale: 2 },
   { key: "exMin", label: "주간 운동 시간", unit: "분", better: "up", scale: 150 },
   { key: "recovery", label: "회복 게이지", unit: "점", better: "up", scale: 50 },
-  { key: "SD_avg", label: "주 평균 수면", unit: "시간", better: "toward", target: 7.5, scale: 1.5 }
+  { key: "SD_avg", label: "주 평균 수면", unit: "시간", better: "toward", target: 7.5, scale: 1.5 },
+  { key: "d_nutrition", label: "영양 점수", unit: "점", better: "up", scale: 40 },
+  { key: "d_mind", label: "마음·스트레스 점수", unit: "점", better: "up", scale: 40 },
+  { key: "d_substances", label: "음주·흡연·카페인 점수", unit: "점", better: "up", scale: 40 }
 ];
 
 /** prev/cur: { code, axes, metrics, version, date, season } */
@@ -527,6 +791,13 @@ export function compareResults(prev, cur) {
     axes, seasonChanged: prev.season && cur.season && prev.season !== cur.season,
     fromSeason: prev.season, toSeason: cur.season
   };
+}
+
+/** 미션 체크 기록 { "YYYY-MM-DD": [미션 id...] } → 달성률 0~1 */
+export function missionRate(checks = {}, missionCount, days) {
+  if (!missionCount) return 0;
+  const done = Object.values(checks).reduce((s, ids) => s + ids.length, 0);
+  return Math.min(1, done / (missionCount * Math.max(1, Math.round(days))));
 }
 
 export function checkinRate(checkins = [], days) {
