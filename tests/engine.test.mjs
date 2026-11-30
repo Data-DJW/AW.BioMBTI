@@ -74,7 +74,7 @@ test("카페인 마감: 자정을 넘는 취침에서도 6시간 계산", () => 
   assert.equal(E.caffeineGapHours(T("23:00"), T("00:00")), -1);
   const a = E.analyze(base({ bed_w: T("01:00"), f_caffeine: T("20:00") }), data, NOV);
   assert.equal(a.facts.caffeine_late, true);
-  assert.equal(a.facts.caffeine_cutoff, "19:00");
+  assert.equal(a.facts.caffeine_cutoff, "저녁 7:00");
 });
 
 /* ---- 유형 ---- */
@@ -120,7 +120,7 @@ test("교대근무자: 리듬은 W, 핵심 행동은 교대근무 앵커, 기상
   assert.ok(r.axes.rhythm <= 40);
   assert.equal(r.shift, true);
   assert.equal(r.plan.core.id, "shift_anchor");
-  assert.match(r.plan.core.action, /야간 근무/);
+  assert.match(r.plan.core.action, /퇴근길/);
   assert.ok(r.plan.supports.every((s) => s.group !== "wake"));
   assert.ok(r.insights.some((i) => i.id === "shift_mode"));
   assert.ok(!r.insights.some((i) => i.id === "sleep_regularity"));
@@ -313,4 +313,42 @@ test("코드와 UI에 'MBTI'라는 단어가 없다 (Firebase 프로젝트 ID �
 test("질병 예측 표현을 쓰지 않는다", () => {
   const text = JSON.stringify([data.insights, data.recs, data.summary, data.types]);
   assert.doesNotMatch(text, /당뇨 위험|위험 증가|\d+% 증가|살 빼|체중 감량|칼로리/);
+});
+
+/* ---- 문구 ---- */
+
+test("화면용 시각 표기", () => {
+  assert.equal(E.fmtKo(T("00:00")), "자정");
+  assert.equal(E.fmtKo(T("00:30")), "밤 12:30");
+  assert.equal(E.fmtKo(T("01:30")), "새벽 1:30");
+  assert.equal(E.fmtKo(T("07:00")), "오전 7:00");
+  assert.equal(E.fmtKo(T("12:40")), "낮 12:40");
+  assert.equal(E.fmtKo(T("15:00")), "오후 3:00");
+  assert.equal(E.fmtKo(T("19:30")), "저녁 7:30");
+  assert.equal(E.fmtKo(T("23:30")), "밤 11:30");
+});
+
+test("무작위 답변 300세트: 결과 문구에 빈칸·어색한 조사가 없다", () => {
+  let seed = 7;
+  const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  const pickOpt = (q) => q.type === "time"
+    ? (q.none_option && rnd(4) === 0 ? -1 : E.timeOptions(q.range[0], q.range[1])[rnd(E.timeOptions(q.range[0], q.range[1]).length)])
+    : q.options[rnd(q.options.length)].value;
+  const bad = /\{\w+\}|undefined|NaN|null|이\(가\)|\(으\)로|요이에요|요예요|요이|\.\.|  |, \.|^\s|\s$/;
+  for (let i = 0; i < 300; i++) {
+    const ans = { body: "given", height: 150 + rnd(40), weight: 45 + rnd(50) };
+    for (const q of data.bio.questions) if (q.type !== "body" && E.evalCond(q.show_if, ans)) ans[q.id] = pickOpt(q);
+    if (ans.age14 === "no") ans.age14 = "yes";
+    for (const q of data.core.questions) ans[q.id] = pickOpt(q);
+    let q;
+    while ((q = E.nextFollowup(ans, data, i % 2 ? NOV : JUL))) ans[q.id] = pickOpt(q);
+    const r = E.buildResult(ans, data, i % 2 ? NOV : JUL);
+    const texts = [
+      r.type.nickname, r.type.desc, ...r.insights.map((x) => x.text), ...r.patterns,
+      ...r.strengths.map((x) => x.text), ...r.improvements.map((x) => x.text),
+      r.plan.core.title, r.plan.core.action, ...r.plan.supports.flatMap((x) => [x.title, x.action]),
+      ...(r.plan.food ? [r.plan.food.add.action, r.plan.food.reduce.action] : [])
+    ];
+    for (const t of texts) assert.doesNotMatch(t, bad, `${JSON.stringify(t)}`);
+  }
 });

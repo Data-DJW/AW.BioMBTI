@@ -19,6 +19,20 @@ export function fmtTime(min) {
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
 
+/** 화면용 시각: "오전 7:30", "밤 11:30", "새벽 1:00", "자정" */
+export function fmtKo(min) {
+  const m = norm(Math.round(min));
+  const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0");
+  if (m === 0) return "자정";
+  if (h === 0) return `밤 12:${mm}`;
+  if (h < 5) return `새벽 ${h}:${mm}`;
+  if (h < 12) return `오전 ${h}:${mm}`;
+  if (h === 12) return `낮 12:${mm}`;
+  if (h < 18) return `오후 ${h - 12}:${mm}`;
+  if (h < 21) return `저녁 ${h - 12}:${mm}`;
+  return `밤 ${h - 12}:${mm}`;
+}
+
 /** from → to 구간(자정 넘김 허용)의 step분 간격 시각 목록 (분 단위) */
 export function timeOptions(from, to, step = 30) {
   const a = parseTime(from);
@@ -151,9 +165,9 @@ export function pruneAnswers(answers, data) {
 /* ---------- 분석 ---------- */
 
 const JETLAG = [
-  [1.5, "서울↔베이징(1시간)"],
-  [2.5, "서울↔방콕(2시간)"],
-  [Infinity, "서울↔뉴델리(3시간 이상)"]
+  [1.5, "서울↔베이징"],
+  [2.5, "서울↔방콕"],
+  [Infinity, "서울↔뉴델리"]
 ];
 
 function sjlBioScore(sjl, cut) {
@@ -191,10 +205,14 @@ export function analyze(answers, data, now = new Date()) {
     if (!q) continue;
     if (q.options) {
       const i = q.options.findIndex((o) => o.value === v);
-      if (i >= 0) { f[id + "_idx"] = i; f[id + "_label"] = q.options[i].label; }
+      if (i >= 0) {
+        f[id + "_idx"] = i;
+        f[id + "_label"] = q.options[i].label;
+        f[id + "_say"] = q.options[i].say ?? q.options[i].label; // 문장에 끼워 넣는 용도
+      }
     } else if (q.type === "time" && typeof v === "number") {
-      f[id + "_str"] = v < 0 ? "" : fmtTime(v);
-      f[id + "_label"] = v < 0 ? q.none_option : fmtTime(v);
+      f[id + "_str"] = v < 0 ? "" : fmtKo(v);
+      f[id + "_label"] = v < 0 ? q.none_option : fmtKo(v);
     }
   }
 
@@ -221,20 +239,21 @@ export function analyze(answers, data, now = new Date()) {
       SD_w: round1(s.SD_w), SD_f: round1(s.SD_f), SD_avg: round1(s.SD_avg),
       SJL: round1(s.SJL), SJL_signed: round1(s.SJL_signed),
       MSW: s.MSW, MSF: s.MSF, MSFsc: s.MSFsc,
-      MSW_str: fmtTime(s.MSW), MSF_str: fmtTime(s.MSF), MSFsc_str: fmtTime(s.MSFsc)
+      MSW_str: fmtKo(s.MSW), MSF_str: fmtKo(s.MSF), MSFsc_str: fmtKo(s.MSFsc)
     });
     f.SJL_dir_word = s.SJL_signed >= 0 ? "늦게" : "일찍";
+    f.SJL_dir_verb = s.SJL_signed >= 0 ? "늦어져요" : "빨라져요";
     f.jetlag_city = JETLAG.find(([lim]) => s.SJL < lim)[1];
-    f.chrono_word = s.MSFsc < parseTime(core.axes.clock.msfsc_center) ? "종달새(아침형)" : "올빼미(저녁형)";
-    f.bed_w_str = fmtTime(answers.bed_w);
-    f.wake_w_str = fmtTime(answers.wake_w);
-    f.bed_f_str = fmtTime(answers.bed_f);
-    f.wake_f_str = fmtTime(answers.wake_f);
-    f.weekend_wake_target = fmtTime(answers.wake_w + 60);
-    f.light_time = fmtTime(answers.wake_w + 30);
-    f.caffeine_cutoff = fmtTime(answers.bed_w - 360);
-    f.last_meal_cutoff = fmtTime(answers.bed_w - 180);
-    f.phone_down = fmtTime(answers.bed_w - 60);
+    f.chrono_word = s.MSFsc < parseTime(core.axes.clock.msfsc_center) ? "아침형(종달새)" : "저녁형(올빼미)";
+    f.bed_w_str = fmtKo(answers.bed_w);
+    f.wake_w_str = fmtKo(answers.wake_w);
+    f.bed_f_str = fmtKo(answers.bed_f);
+    f.wake_f_str = fmtKo(answers.wake_f);
+    f.weekend_wake_target = fmtKo(answers.wake_w + 60);
+    f.light_time = fmtKo(answers.wake_w + 30);
+    f.caffeine_cutoff = fmtKo(answers.bed_w - 360);
+    f.last_meal_cutoff = fmtKo(answers.bed_w - 180);
+    f.phone_down = fmtKo(answers.bed_w - 60);
   }
 
   // 카페인
@@ -389,13 +408,15 @@ export function buildPlan(facts, code, insights, improvements, hidden, data) {
     if (used.has(id)) continue;
     const r = resolveRec(id, facts, data);
     if (!r || hidden.includes(r.category) || usedGroups.has(r.group)) continue;
-    // 교대근무자에게는 기상 시각 고정류를 권하지 않는다
-    if (facts.shift && r.group === "wake") continue;
+    if (!evalCond(data.recs.items[id].condition, facts)) continue; // 해당하는 사람에게만
+    // 교대근무자에게는 기상 시각 고정·아침 햇빛을 권하지 않는다
+    if (facts.shift && (r.group === "wake" || r.group === "light")) continue;
     supports.push(r); used.add(id); usedGroups.add(r.group);
   }
   let food = null;
   if (!hidden.includes("food")) {
-    const pick = (list) => list.find((x) => evalCond(x.condition, facts))?.id;
+    // 보조 행동과 겹치지 않는 첫 번째 항목
+    const pick = (list) => list.find((x) => !used.has(x.id) && evalCond(x.condition, facts))?.id;
     food = {
       add: resolveRec(pick(data.recs.food_pair.add), facts, data),
       reduce: resolveRec(pick(data.recs.food_pair.reduce), facts, data)

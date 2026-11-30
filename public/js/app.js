@@ -62,7 +62,7 @@ function sectionLabel(q) {
   if (q.section === "bio") return "기본 정보";
   if (q.section === "recovery") return "회복";
   if (q.axis) return `${D.core.axes[q.axis].name}`;
-  return "더 정확하게";
+  return "더 자세히";
 }
 
 function setAnswer(id, value, extra = {}) {
@@ -96,32 +96,32 @@ function drawIntro() {
   const vsHtml = S.vs ? `
     <div class="card invite">
       <div class="eyebrow">친구의 초대</div>
-      <p>친구는 <b>${h(S.vs.code)}</b> · ${h(D.types.types[S.vs.code].nickname)}이(가) 나왔어요.<br>나는 어떤 유형일까요? 끝나면 둘을 비교해 드려요.</p>
+      <p>친구는 <b>${h(S.vs.code)} · ${h(D.types.types[S.vs.code].nickname)}</b> 유형이에요.<br>나는 뭐가 나올까요? 끝나면 둘을 비교해 드려요.</p>
     </div>` : "";
   const checkinHtml = showCheckin ? `
     <div class="card checkin">
-      <div class="eyebrow">${Math.floor(ageDays)}일 차 체크인</div>
-      <h3>이번 주 핵심 행동, 몇 번 했어요?</h3>
+      <div class="eyebrow">${Math.floor(ageDays)}일째 체크인</div>
+      <h3>이번 주에 핵심 행동, 몇 번 했어요?</h3>
       <p class="muted">${h(last.leverTitle || "")}</p>
       <div class="chips">${[0, 1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip" data-checkin="${n}">${n}</button>`).join("")}</div>
     </div>` : "";
-  const retestHtml = last && ageDays >= 7 ? `<p class="muted center">지난 결과 <b>${h(last.code)}</b> · ${Math.floor(ageDays)}일 전. 다시 검사하면 변화를 비교해 드려요.</p>` : "";
+  const retestHtml = last && ageDays >= 7 ? `<p class="muted center">지난 결과는 <b>${h(last.code)}</b>, ${Math.floor(ageDays)}일 전이에요. 다시 하면 달라진 점을 보여 드려요.</p>` : "";
   render(`
     <section class="hero">
       <div class="logo" aria-hidden="true">H</div>
       <h1>HBTI</h1>
       <p class="sub">건강 행동 유형 검사</p>
-      <p class="lead">쉬운 질문으로, 나도 몰랐던 내 생활 패턴을 찾아드려요.</p>
+      <p class="lead">쉬운 질문 몇 개로<br>나도 몰랐던 생활 패턴을 찾아 드려요.</p>
       <ul class="facts">
-        <li><b>8분</b><span>핵심 검사</span></li>
-        <li><b>+5분</b><span>선택 심화</span></li>
-        <li><b>30일</b><span>나만의 플랜</span></li>
+        <li><b>8분</b><span>핵심 질문</span></li>
+        <li><b>+5분</b><span>더 자세히(선택)</span></li>
+        <li><b>30일</b><span>맞춤 플랜</span></li>
       </ul>
     </section>
     ${vsHtml}${checkinHtml}
-    <button class="btn primary big" id="start">${last ? "다시 검사하기" : "시작하기"}</button>
+    <button class="btn primary big" id="start">${last ? "다시 하기" : "시작하기"}</button>
     ${retestHtml}
-    <p class="note center">유형은 성격이 아니라 지금 상태예요. 30일 뒤에 바뀔 수 있고, 바뀌는 게 목표예요.</p>
+    <p class="note center">${h(D.safety.state_note)} 바뀌는 게 목표예요.</p>
     <p class="fine center">${h(D.safety.disclaimer)}</p>
   `, () => {
     on("#start", "click", () => {
@@ -136,7 +136,7 @@ function drawIntro() {
       cur.checkins = [...(cur.checkins || []), { date: new Date().toISOString(), count: n }];
       store.set(HISTORY_KEY, hs);
       track("hbti_checkin", { count: n, day: Math.floor(ageDays) });
-      e.currentTarget.closest(".checkin").innerHTML = `<div class="eyebrow">체크인 완료</div><h3>${n === 0 ? "괜찮아요, 이번 주는 쉬어간 주예요." : `${n}번! 잘하고 있어요.`}</h3><p class="muted">7·14·21일 차에 한 번씩 물어볼게요.</p>`;
+      e.currentTarget.closest(".checkin").innerHTML = `<div class="eyebrow">체크인 완료</div><h3>${n === 0 ? "괜찮아요. 이번 주는 쉬어 간 걸로 해요." : `${n}번! 잘하고 있어요.`}</h3><p class="muted">7일, 14일, 21일째에 한 번씩 물어볼게요.</p>`;
     });
   });
 }
@@ -156,7 +156,7 @@ function questionHtml(q, value) {
     const cur = typeof value === "number" && value >= 0 ? value : E.parseTime(q.default);
     return `<h2 class="q">${h(q.prompt)}</h2>${hint}
       <label class="timepick"><span class="sr">시각 선택</span>
-        <select id="time">${opts.map((t) => `<option value="${t}"${t === cur ? " selected" : ""}>${E.fmtTime(t) === "00:00" && q.range[1] === "00:00" ? "자정(24:00)" : E.fmtTime(t)}</option>`).join("")}</select>
+        <select id="time">${opts.map((t) => `<option value="${t}"${t === cur ? " selected" : ""}>${E.fmtKo(t)}</option>`).join("")}</select>
       </label>
       <button class="btn primary" id="next">다음</button>
       ${q.none_option ? `<button class="btn ghost" id="none">${h(q.none_option)}</button>` : ""}`;
@@ -167,7 +167,7 @@ function questionHtml(q, value) {
         <label>키<span><input id="height" type="number" inputmode="decimal" min="100" max="230" placeholder="170" value="${h(S.answers.height ?? "")}">cm</span></label>
         <label>몸무게<span><input id="weight" type="number" inputmode="decimal" min="25" max="250" placeholder="65" value="${h(S.answers.weight ?? "")}">kg</span></label>
       </div>
-      <p class="err" id="err" hidden>키는 100~230cm, 몸무게는 25~250kg 사이로 입력해 주세요.</p>
+      <p class="err" id="err" hidden>키는 100~230cm, 몸무게는 25~250kg 사이로 적어 주세요.</p>
       <button class="btn primary" id="next">다음</button>
       <button class="btn ghost" id="skip">건너뛰기</button>`;
   }
@@ -222,20 +222,20 @@ function drawMain() {
         <div class="eyebrow">벌써 하나 찾았어요</div>
         ${p ? `<h2 class="q">${h(p.title)}</h2><p class="insight-text">${h(p.text)}</p>
           <details class="why"><summary>근거 보기 ${gradeBadge(p.grade)}</summary><p>${h(p.source)}</p></details>` : ""}
-        <p class="muted">이런 발견이 결과에서 더 나와요. 이제 생활 습관 질문 20개만 남았어요.</p>
-        <button class="btn primary" id="next">계속하기</button>`
+        <p class="muted">결과에선 이런 발견이 더 나와요. 이제 생활 습관 질문 20개만 남았어요.</p>
+        <button class="btn primary" id="next">계속</button>`
     }), () => { on("#back", "click", backMain); on("#next", "click", advanceMain); });
   }
 
   if (st.kind === "consent") {
     return render(frame({
-      pct: 99, label: "거의 다 왔어요",
+      pct: 99, label: "마지막 단계",
       body: `
-        <h2 class="q">결과를 볼 준비가 됐어요</h2>
+        <h2 class="q">결과가 나왔어요</h2>
         <label class="consent">
           <input type="checkbox" id="consent" ${S.consent ? "checked" : ""}>
-          <span><b>(선택) 건강 관련 응답 저장에 동의해요</b><br>
-          수면·운동·식사·스트레스 응답은 개인정보보호법상 <b>민감정보</b>예요. 동의하면 서비스 개선과 통계를 위해 이름·연락처 없이 무작위 번호로만 저장해요. 동의하지 않아도 결과는 똑같이 볼 수 있어요.</span>
+          <span><b>(선택) 응답 저장에 동의해요</b><br>
+          잠·운동·식사·스트레스 응답은 법으로 보호하는 <b>민감정보</b>예요. 동의하면 이름이나 연락처 없이 무작위 번호로만 저장하고, 서비스를 개선하는 데만 써요. 동의하지 않아도 결과는 똑같이 볼 수 있어요.</span>
         </label>
         <button class="btn primary big" id="finish">결과 보기</button>`
     }), () => {
@@ -271,7 +271,7 @@ function drawDeep() {
   const est = Math.max(S.deepOrder.length + 1, 9);
   const pct = Math.min(95, Math.round((S.deepOrder.length / est) * 100));
   track("hbti_step", { step: q.id, index: S.deepOrder.length, deep: 1 });
-  render(frame({ pct, label: "더 정확하게", body: questionHtml(q, S.answers[q.id]) }), () => {
+  render(frame({ pct, label: "더 자세히", body: questionHtml(q, S.answers[q.id]) }), () => {
     on("#back", "click", () => {
       const last = S.deepOrder.pop();
       if (!last) { S.mode = "result"; return draw(); }
@@ -332,7 +332,7 @@ function axisRow(key, score, border, friend) {
     <div class="axis">
       <div class="axis-head">
         <span class="axis-name">${h(ax.name)}</span>
-        <span class="axis-val"><b>${h(letter)}</b> ${h(label)} ${strength}%${border ? ` <em class="border-chip">${h(letter)}에 가까운 경계형</em>` : ""}</span>
+        <span class="axis-val"><b>${h(letter)}</b> ${h(label)} ${strength}%${border ? ` <em class="border-chip">${h(letter)} 쪽 경계</em>` : ""}</span>
       </div>
       <div class="track" aria-label="${h(ax.name)} ${h(ax.letters[0])} ${score}점">
         <span class="end">${h(ax.letters[0])}</span>
@@ -347,7 +347,7 @@ function axisRow(key, score, border, friend) {
 }
 
 function battery(v) {
-  const level = v >= 70 ? "충전 잘 되는 중" : v >= 40 ? "절반쯤 충전됨" : "충전이 필요해요";
+  const level = v >= 70 ? "잘 충전돼 있어요" : v >= 40 ? "절반쯤 충전됐어요" : "충전이 필요해요";
   const cls = v >= 70 ? "hi" : v >= 40 ? "mid" : "lo";
   return `
     <div class="battery-wrap">
@@ -391,11 +391,11 @@ function icsFile(d) {
   const ics = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HBTI//KO", "BEGIN:VEVENT",
     `UID:hbti-${Date.now()}@hbti`, `DTSTAMP:${s}`, `DTSTART:${s}`, `DTEND:${e}`,
-    "SUMMARY:HBTI 30일 재검사", `DESCRIPTION:내 유형이 바뀌었는지 확인해보세요 ${url}`, `URL:${url}`,
-    "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:HBTI 재검사", "END:VALARM",
+    "SUMMARY:HBTI 30일 뒤 다시 해 보기", `DESCRIPTION:내 유형이 바뀌었는지 확인해 보세요 ${url}`, `URL:${url}`,
+    "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:HBTI 다시 해 보기", "END:VALARM",
     "END:VEVENT", "END:VCALENDAR"
   ].join("\r\n");
-  return { ics, gcal: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("HBTI 30일 재검사")}&dates=${s}/${e}&details=${encodeURIComponent("내 유형이 바뀌었는지 확인해보세요 " + url)}` };
+  return { ics, gcal: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("HBTI 30일 뒤 다시 해 보기")}&dates=${s}/${e}&details=${encodeURIComponent("내 유형이 바뀌었는지 확인해 보세요 " + url)}` };
 }
 
 const SEASON = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
@@ -409,16 +409,16 @@ function retestSection(r) {
   const fmt = (v, u) => `${Number.isInteger(v) ? v : v.toFixed(1)}${u}`;
   return `
     <section class="card retest-hero">
-      <div class="eyebrow">${days}일 만의 재검사</div>
+      <div class="eyebrow">${days}일 만에 다시 했어요</div>
       ${hl ? `<h2>${h(hl.label)}</h2><div class="delta"><span>${fmt(hl.from, hl.unit)}</span><span class="arrow">→</span><b>${fmt(hl.to, hl.unit)}</b></div>`
-    : `<h2>큰 변화보다 꾸준함이 중요해요</h2><p class="muted">이번 달은 숫자가 크게 움직이지 않았어요. 한 달 더 같은 행동을 이어가 봐요.</p>`}
-      <p>${c.codeChanged ? `유형이 <b>${h(c.fromCode)}</b> → <b>${h(c.toCode)}</b>로 바뀌었어요!` : `유형은 <b>${h(c.toCode)}</b> 그대로예요.`}</p>
+    : `<h2>숫자는 크게 안 바뀌었어요</h2><p class="muted">괜찮아요. 한 달만 더 같은 행동을 이어 가 봐요.</p>`}
+      <p>${c.codeChanged ? `유형이 바뀌었어요! <b>${h(c.fromCode)} → ${h(c.toCode)}</b>` : `유형은 <b>${h(c.toCode)}</b> 그대로예요.`}</p>
       <div class="mini-axes">${Object.entries(c.axes).map(([k, v]) => {
     const d = v.to - v.from;
-    return `<div><span>${h(D.core.axes[k].name)}</span><b>${v.from} → ${v.to}</b>${d < 0 ? `<em class="muted"> 이번 달은 여기가 흔들렸네요</em>` : ""}</div>`;
+    return `<div><span>${h(D.core.axes[k].name)}</span><b>${v.from} → ${v.to}</b>${d < 0 ? `<em class="muted">이번 달엔 여기가 흔들렸어요</em>` : ""}</div>`;
   }).join("")}</div>
       ${S.prev.checkins?.length ? `<p class="muted">체크인 달성률 ${rate}%</p>` : ""}
-      ${c.seasonChanged ? `<p class="muted">${h(SEASON[c.fromSeason])}에서 ${h(SEASON[c.toSeason])}으로 계절이 바뀌었어요. 햇빛·활동량 해석도 계절에 맞게 바뀌었어요.</p>` : ""}
+      ${c.seasonChanged ? `<p class="muted">계절이 바뀌었어요(${h(SEASON[c.fromSeason])} → ${h(SEASON[c.toSeason])}). 햇빛과 활동량도 계절에 맞춰 다시 봤어요.</p>` : ""}
     </section>`;
 }
 
@@ -429,12 +429,12 @@ function drawResult() {
   const parts = {
     type: `
       <section class="card type-card">
-        <div class="eyebrow">나의 건강 행동 유형${r.deep ? " · 심화 반영" : ""}</div>
+        <div class="eyebrow">나의 건강 행동 유형${r.deep ? " · 추가 답변 반영" : ""}</div>
         <div class="code">${h(r.code)}</div>
         <h2>${h(t.nickname)}</h2>
         <p>${h(t.desc)}</p>
         <div class="axes">${["clock", "rhythm", "move", "fuel"].map((k) => axisRow(k, r.axes[k], r.border[k], vs?.axes[k])).join("")}</div>
-        ${vs ? `<p class="legend"><span class="dot-s me"></span>나 <span class="dot-s friend"></span>친구 ${h(vs.code)}</p>` : ""}
+        ${vs ? `<p class="legend"><span class="dot-s me"></span>나 <span class="dot-s friend"></span>친구(${h(vs.code)})</p>` : ""}
         ${battery(r.recovery)}
         ${r.shiftNote ? `<p class="shift-note">${h(r.shiftNote)}</p>` : ""}
         <p class="note">${h(D.safety.state_note)}</p>
@@ -446,7 +446,7 @@ function drawResult() {
       </section>` : "",
     pattern: `
       <section class="block">
-        <h2 class="sec">당신의 패턴</h2>
+        <h2 class="sec">나의 패턴</h2>
         <ul class="lines">${r.patterns.map((p) => `<li>${h(p)}</li>`).join("")}</ul>
       </section>`,
     strengths: `
@@ -471,59 +471,59 @@ function drawResult() {
     plan: `
       <section class="block">
         <h2 class="sec">30일 플랜</h2>
-        <p class="muted">핵심 하나는 30일 동안 꼭 지키고, 보조 두 개는 할 수 있는 만큼만.</p>
-        ${recCard(r.plan.core, "핵심 행동 · 30일 동안 이것만은")}
+        <p class="muted">핵심 하나는 30일 동안 꼭 지키고, 나머지 둘은 되는 만큼만 해요.</p>
+        ${recCard(r.plan.core, "핵심 · 이것만은 꼭")}
         ${r.plan.supports.map((s, i) => recCard(s, `보조 ${i + 1}`)).join("")}
         ${r.plan.food ? `<div class="pair"><div class="eyebrow">음식: 하나 더하고, 하나 줄이기</div>
           <div class="pair-row">${recCard(r.plan.food.add, "더하기")}${recCard(r.plan.food.reduce, "줄이기")}</div></div>` : ""}
-        <p class="muted small">7일·14일·21일 차에 다시 들어오면 "이번 주 몇 번 했어요?" 한 번만 물어볼게요.</p>
+        <p class="muted small">7일, 14일, 21일째에 들어오면 "이번 주에 몇 번 했어요?" 하나만 물어볼게요.</p>
       </section>`,
     supplements: suppSection(r.supplements),
     deep: `
       <section class="card cta">
-        <h3>더 정확하게 보기 <span class="muted">· 약 5분</span></h3>
-        <p class="muted">카페인, 코골이, 햇빛, 스트레스 해소법 같은 질문 몇 개로 인사이트와 플랜이 더 구체적으로 바뀌어요.</p>
-        <button class="btn primary" id="deep">심화 질문 시작</button>
+        <h3>더 자세히 보기 <span class="muted">· 5분쯤</span></h3>
+        <p class="muted">카페인, 코골이, 햇빛, 스트레스 질문 몇 개만 더 답하면 결과와 플랜이 더 정확해져요.</p>
+        <button class="btn primary" id="deep">추가 질문 시작</button>
       </section>`,
     share: `
       <section class="block">
-        <h2 class="sec">공유하고 함께하기</h2>
+        <h2 class="sec">친구와 함께</h2>
         <article class="rec mate">
-          <div class="eyebrow">잘 맞는 운동 메이트</div>
+          <div class="eyebrow">같이 운동하면 좋은 유형</div>
           <h3>${h(r.mate.code)} · ${h(r.mate.nickname)}</h3>
           <p>${h(r.mate.reason)}</p>
         </article>
         ${vs ? `<article class="rec"><div class="eyebrow">친구와 비교</div><h3>나 ${h(r.code)} · 친구 ${h(vs.code)}</h3>
-          <p>우리 둘의 사회적 시차 차이는 <b>${Math.abs((r.metrics.SJL ?? 0) - vs.SJL).toFixed(1)}시간</b>이에요. 위 막대에서 친구 점(회색)과 비교해 보세요.</p></article>` : ""}
+          <p>둘의 주말 시차 차이는 <b>${Math.abs((r.metrics.SJL ?? 0) - vs.SJL).toFixed(1)}시간</b>이에요. 위 막대에서 회색 점이 친구예요.</p></article>` : ""}
         <div class="row">
           <button class="btn primary" id="card">유형 카드 저장</button>
-          <button class="btn ghost" id="invite">친구와 비교하기</button>
+          <button class="btn ghost" id="invite">친구랑 비교하기</button>
         </div>
-        <p class="muted small">카드에는 키·몸무게·회복 게이지 같은 민감한 정보가 들어가지 않아요.</p>
+        <p class="muted small">카드에는 키, 몸무게, 회복 게이지가 들어가지 않아요.</p>
       </section>`,
     retest: (() => {
       const d = retestDate();
       return `
       <section class="card cta">
-        <h3>30일 뒤 ${fmtDate(d)}, 내 유형이 바뀌었는지 확인하기</h3>
-        <p class="muted">캘린더에 알림을 넣어 드려요. 같은 기기로 다시 검사하면 변화를 비교해 보여드려요.</p>
+        <h3>30일 뒤 ${fmtDate(d)}에 다시 해 보기</h3>
+        <p class="muted">캘린더에 알림을 넣어 드려요. 같은 기기에서 다시 하면 달라진 점을 비교해 드려요.</p>
         <div class="row">
           <button class="btn primary" id="ics">캘린더에 추가</button>
-          <a class="btn ghost" id="gcal" target="_blank" rel="noopener" href="${h(icsFile(d).gcal)}">Google 캘린더</a>
+          <a class="btn ghost" id="gcal" target="_blank" rel="noopener" href="${h(icsFile(d).gcal)}">구글 캘린더</a>
         </div>
       </section>`;
     })(),
     feedback: `
       <section class="block center">
-        <h2 class="sec">이 결과가 나를 잘 설명하나요?</h2>
+        <h2 class="sec">이 결과, 나랑 잘 맞나요?</h2>
         <div class="chips" id="empathy">${[1, 2, 3, 4, 5].map((n) => `<button class="chip" data-emp="${n}">${n}</button>`).join("")}</div>
         <p class="muted small">1 전혀 아니다 · 5 딱 나다</p>
       </section>`
   };
 
-  const legend = `<p class="fine">근거 등급 — A: ${h(D.recs.grades.A)} · B: ${h(D.recs.grades.B)} · C: ${h(D.recs.grades.C)}</p>`;
+  const legend = `<p class="fine">근거 등급 · A ${h(D.recs.grades.A)} · B ${h(D.recs.grades.B)} · C ${h(D.recs.grades.C)}</p>`;
   render(`
-    ${S.justDeep ? `<p class="toast">심화 답변을 반영해 결과를 업데이트했어요.</p>` : ""}
+    ${S.justDeep ? `<p class="toast">추가 답변을 반영했어요.</p>` : ""}
     ${retestSection(r)}
     ${r.sections.map((s) => parts[s] || "").join("")}
     <footer class="foot">
@@ -541,7 +541,7 @@ function suppSection(s) {
   else if (s.status === "ok") {
     body = s.items.length
       ? s.items.map((x) => `<article class="rec"><h3>${h(x.name)}</h3><p>${h(x.text)}</p><details class="why"><summary>근거 보기 ${gradeBadge(x.grade)}</summary><p>${h(x.source)}</p></details></article>`).join("")
-      : `<p class="muted">지금 답변 기준으로는 꼭 필요한 영양제가 없어요. 음식이 먼저예요.</p>`;
+      : `<p class="muted">지금 답변으로는 꼭 필요한 영양제가 없어요. 음식이 먼저예요.</p>`;
     body += s.notes.map((n) => `<p class="note-box">${h(n.text)}</p>`).join("");
     body += `<p class="muted small">${h(s.dose_note)}</p>`;
   }
@@ -552,7 +552,7 @@ function bindResult() {
   const r = S.result;
   on("[data-new]", "click", (e) => {
     track("hbti_insight_new", { insight: e.currentTarget.dataset.new });
-    e.currentTarget.textContent = "👍 반영했어요";
+    e.currentTarget.textContent = "👍 고마워요";
     e.currentTarget.disabled = true;
   });
   on(".why", "toggle", (e) => { if (e.currentTarget.open) track("hbti_evidence_open"); });
@@ -561,7 +561,7 @@ function bindResult() {
   on("#card", "click", () => shareCard(r));
   on("#invite", "click", async () => {
     const url = `${location.origin}${location.pathname}?vs=${encodeURIComponent(E.encodeVs(r))}`;
-    const text = `내 건강 행동 유형은 ${r.code} · ${r.type.nickname}! 너는 뭐 나와? 우리 둘 비교해 보자`;
+    const text = `내 건강 유형은 ${r.code} · ${r.type.nickname}! 너는 뭐 나와? 같이 비교해 보자`;
     track("hbti_share", { kind: "invite", code: r.code });
     try {
       if (navigator.share) await navigator.share({ title: "HBTI", text, url });
@@ -577,7 +577,7 @@ function bindResult() {
   on("[data-emp]", "click", (e) => {
     const n = Number(e.currentTarget.dataset.emp);
     track("hbti_empathy", { score: n, code: r.code });
-    $app.querySelector("#empathy").innerHTML = `<p>고마워요! (${n}점)</p>`;
+    $app.querySelector("#empathy").innerHTML = `<p>고마워요!</p>`;
   });
 }
 
@@ -643,9 +643,9 @@ async function shareCard(r) {
     y += 190;
   }
   x.textAlign = "center"; x.fillStyle = "#bbf7d0"; x.font = `400 40px ${font}`;
-  x.fillText("유형은 지금 상태예요. 30일 뒤 바뀔 수 있어요.", W / 2, H - 260);
+  x.fillText("유형은 지금 상태예요. 30일 뒤엔 바뀔 수 있어요.", W / 2, H - 260);
   x.fillStyle = "#ffffff"; x.font = `700 48px ${font}`;
-  x.fillText("나도 해보기 →", W / 2, H - 160);
+  x.fillText("나도 해 보기 →", W / 2, H - 160);
   x.fillStyle = "#d1fae5"; x.font = `400 36px ${font}`;
   x.fillText(location.host + location.pathname, W / 2, H - 100);
   const blob = await new Promise((res) => c.toBlob(res, "image/png"));
@@ -677,7 +677,7 @@ async function boot() {
     }));
     D = Object.fromEntries(entries);
   } catch (e) {
-    render(`<section class="card center"><h2>불러오지 못했어요</h2><p class="muted">잠시 후 새로고침해 주세요.</p></section>`);
+    render(`<section class="card center"><h2>불러오지 못했어요</h2><p class="muted">잠시 뒤 새로고침해 주세요.</p></section>`);
     return;
   }
   const vs = new URLSearchParams(location.search).get("vs");
