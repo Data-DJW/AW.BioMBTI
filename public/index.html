@@ -87,13 +87,31 @@
     return AXES.map(([x, y], k) => (score[k] >= 0 ? x : y)).join("");
   }
 
+  const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  let appPromise = null;
+  function getApp() {
+    if (!appPromise) {
+      appPromise = import(SDK + "firebase-app.js").then(({ initializeApp }) => initializeApp(firebaseConfig));
+    }
+    return appPromise;
+  }
+
+  // 방문 통계 (Google Analytics for Firebase)
+  if (firebaseConfig.apiKey && firebaseConfig.measurementId) {
+    getApp()
+      .then(async (app) => {
+        const { getAnalytics, isSupported } = await import(SDK + "firebase-analytics.js");
+        if (await isSupported()) getAnalytics(app);
+      })
+      .catch((e) => console.warn("analytics init failed", e));
+  }
+
   async function save(type) {
     if (!firebaseConfig.apiKey) return "";
     try {
-      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
       const { getFirestore, collection, addDoc, serverTimestamp } =
-        await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-      const db = getFirestore(initializeApp(firebaseConfig));
+        await import(SDK + "firebase-firestore.js");
+      const db = getFirestore(await getApp());
       await addDoc(collection(db, "responses"), { type, answers, createdAt: serverTimestamp() });
       return "응답이 저장되었어요. 참여해 주셔서 감사합니다!";
     } catch (e) {

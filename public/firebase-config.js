@@ -1,12 +1,10 @@
-// Firebase 웹 앱 설정값.
-// Firebase 콘솔 → 프로젝트 설정 → 내 앱 → 웹 앱(</>) 등록 후 나오는 firebaseConfig 값을 붙여넣으세요.
-// 이 값들은 공개되어도 괜찮은 값입니다 (보안은 firestore.rules가 담당).
-// apiKey가 비어 있으면 응답 저장 없이 테스트만 동작합니다.
+// Firebase 웹 앱 설정값 (공개되어도 괜찮은 값입니다 — 보안은 firestore.rules가 담당).
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCQRafJJxz_CKJVkyqkRp-2PxxXAd-Fr28",
+  authDomain: "aw-personal-bio-mbti.firebaseapp.com",
+  projectId: "aw-personal-bio-mbti",
+  storageBucket: "aw-personal-bio-mbti.firebasestorage.app",
+  messagingSenderId: "852579782411",
+  appId: "1:852579782411:web:cdd14e7e10cdfb27361c0e",
+  measurementId: "G-E0NP1LVL7Q"
 };
