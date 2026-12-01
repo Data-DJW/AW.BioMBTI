@@ -607,11 +607,12 @@ function axisRow(key, score, border, friend) {
 
 function battery(v) {
   const level = v >= 70 ? "잘 충전돼 있어요" : v >= 40 ? "절반쯤 충전됐어요" : "충전이 필요해요";
-  const cls = v >= 70 ? "hi" : v >= 40 ? "mid" : "lo";
+  const cls = v >= 70 ? "good" : v >= 40 ? "fair" : "care";
   return `
-    <div class="battery-wrap">
-      <div class="battery ${cls}" role="img" aria-label="회복 게이지 ${v}점"><div style="width:${v}%"></div></div>
-      <div><div class="axis-name">회복 게이지</div><b>${v}</b> <span class="muted">${level}</span></div>
+    <div class="recovery">
+      <div class="rc-top"><span class="axis-name">🔋 회복 게이지</span><span class="status ${cls}">${level}</span></div>
+      <div class="m-val"><b class="num">${v}</b><small>/100</small></div>
+      ${gauge(v, "회복 게이지")}
     </div>`;
 }
 
@@ -625,18 +626,28 @@ function statusChip(st) {
   return `<span class="status ${h(st.key)}"><i aria-hidden="true">${STATUS_ICON[st.key]}</i>${h(st.label)}</span>`;
 }
 
+function gauge(v, label) {
+  return `<div class="gauge" role="img" aria-label="${h(label)} ${v}점"><span class="g-mark" style="left:${Math.max(2, Math.min(98, v))}%"></span></div>
+    <div class="g-scale mono"><span>0</span><span>50</span><span>75</span><span>100</span></div>`;
+}
+
+/** 영역 지표 카드: 파스텔 아이콘, 큰 숫자, 상태 칩, 범위 막대 */
 function domainBars(domains, lite) {
-  return `<div class="dbars">${Object.values(domains).map((d) => d.display === "status" && d.score !== null ? `
-    <div class="dbar status-only">
-      <span class="dname">${icon(d.id)}${h(d.name)}</span>
-      <span class="dstate">${statusChip(d.status)}</span>
-    </div>` : `
-    <div class="dbar${d.score === null ? " locked" : ""}">
-      <span class="dname">${icon(d.id)}${h(d.name)}</span>
-      <div class="dtrack">${d.score === null ? "" : `<div class="dfill" style="width:${d.score}%"></div>`}</div>
-      <span class="dval">${d.score === null ? (lite ? "전체 리포트에서" : "–") : `<b>${d.score}</b>`}</span>
+  return `<div class="mgrid">${Object.values(domains).map((d) => {
+    const m = D.modules.modules.find((x) => x.id === d.id);
+    const head = `<div class="m-top"><span class="m-icon" aria-hidden="true">${m?.icon || ""}</span><span class="m-name">${h(d.name)}</span></div>`;
+    if (d.score === null) {
+      return `<div class="metric tone-${h(d.id)} locked">${head}<p class="m-lock">${lite ? "전체 리포트에서 볼 수 있어요" : "답변이 부족해요"}</p></div>`;
+    }
+    if (d.display === "status") {
+      return `<div class="metric tone-${h(d.id)}">${head}<div class="m-val m-state">${h(d.status.label)}</div><p class="m-note">마음은 점수 대신 상태로 보여 드려요</p></div>`;
+    }
+    return `<div class="metric tone-${h(d.id)}">${head}
+      <div class="m-val"><b class="num">${d.score}</b><small>/100</small></div>
       ${statusChip(d.status)}
-    </div>`).join("")}</div>`;
+      ${gauge(d.score, d.name)}
+    </div>`;
+  }).join("")}</div>`;
 }
 
 function insightCard(i, big) {
@@ -726,16 +737,14 @@ function reportHead(r) {
   const n = Object.keys(S.answers).filter((k) => !/^(height|weight|lab_when)$/.test(k)).length;
   return `
     <section class="report-head">
-      <div class="rh-top">
-        <div><div class="eyebrow">Test Report · 검사 결과지</div><h1>건강 행동 검사 결과</h1></div>
-        ${LOGO_SMALL}
+      <div>
+        <h1>나의 건강 리포트</h1>
+        <p class="rh-date">${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 · ${r.deep ? "전체 리포트" : "핵심 질문"}</p>
       </div>
-      <dl class="rh-meta">
-        <div><dt>검사 번호</dt><dd class="mono">${h(no)}</dd></div>
-        <div><dt>검사일</dt><dd class="mono">${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}</dd></div>
-        <div><dt>범위</dt><dd>${r.deep ? "전체 리포트" : "핵심 질문"}</dd></div>
-        <div><dt>응답 문항</dt><dd class="mono">${n}개</dd></div>
-      </dl>
+      <div class="rh-chips">
+        <span class="chip-s mono">${h(no)}</span>
+        <span class="chip-s">응답 ${n}개</span>
+      </div>
     </section>`;
 }
 
@@ -937,7 +946,10 @@ function drawResult() {
     ${reportHead(r)}
     ${retestSection(r)}
     <nav class="rnav" aria-label="결과 바로가기">${r.sections.filter((s) => NAV[s] && parts[s]).map((s) => `<a href="#sec-${s}" data-nav="${s}">${NAV[s]}</a>`).join("")}</nav>
-    ${r.sections.map((s) => parts[s] ? `<div id="sec-${s}" class="anchor">${parts[s]}</div>` : "").join("")}
+    <div class="rlayout">
+      <aside class="rside"><div id="sec-type" class="anchor">${parts.type}</div></aside>
+      <div class="rmain">${r.sections.filter((s) => s !== "type").map((s) => parts[s] ? `<div id="sec-${s}" class="anchor">${parts[s]}</div>` : "").join("")}</div>
+    </div>
     <footer class="foot">
       <p><b>${h(D.safety.disclaimer)}</b></p>
       <p class="fine">근거 등급 · A ${h(D.recs.grades.A)} · B ${h(D.recs.grades.B)} · C ${h(D.recs.grades.C)}<br>'근거'는 그 사실이 맞다는 근거, '효과 근거'는 그 행동이 효과가 있다는 근거예요.</p>
@@ -1017,16 +1029,16 @@ async function shareCard(r) {
   c.width = W; c.height = H;
   const x = c.getContext("2d");
   const g = x.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#0b1f3a"); g.addColorStop(1, "#0f4c5c");
+  g.addColorStop(0, "#2e2e30"); g.addColorStop(1, "#3d3a36");
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   const font = '"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
-  x.fillStyle = "#99f6e4"; x.font = `600 44px ${font}`; x.textAlign = "center";
+  x.fillStyle = "#f6d6a8"; x.font = `600 44px ${font}`; x.textAlign = "center";
   x.fillText("HBTI · 나의 건강 행동 유형", W / 2, 220);
   x.fillStyle = "#ffffff"; x.font = `800 230px ${font}`;
   x.fillText(r.code, W / 2, 520);
   x.font = `700 76px ${font}`;
   x.fillText(r.type.nickname, W / 2, 660);
-  x.fillStyle = "#ccfbf1"; x.font = `400 44px ${font}`;
+  x.fillStyle = "#e9e2d8"; x.font = `400 44px ${font}`;
   let y = wrapText(x, r.type.desc, W / 2, 760, 860, 64);
   y = Math.max(y + 40, 920);
   for (const k of ["clock", "rhythm", "move", "fuel"]) {
@@ -1038,16 +1050,16 @@ async function shareCard(r) {
     x.fillText(`${ax.labels[1]} ${ax.letters[1]}`, W - 120, y);
     x.fillStyle = "rgba(255,255,255,.22)";
     x.beginPath(); x.roundRect(120, y + 30, W - 240, 24, 12); x.fill();
-    x.fillStyle = "#2dd4bf";
+    x.fillStyle = "#e3a23b";
     const px = 120 + (W - 240) * (100 - s) / 100;
     x.beginPath(); x.arc(px, y + 42, 26, 0, Math.PI * 2); x.fill();
     y += 190;
   }
-  x.textAlign = "center"; x.fillStyle = "#99f6e4"; x.font = `400 40px ${font}`;
+  x.textAlign = "center"; x.fillStyle = "#f6d6a8"; x.font = `400 40px ${font}`;
   x.fillText("유형은 지금 상태예요. 30일 뒤엔 바뀔 수 있어요.", W / 2, H - 260);
   x.fillStyle = "#ffffff"; x.font = `700 48px ${font}`;
   x.fillText("나도 해 보기 →", W / 2, H - 160);
-  x.fillStyle = "#ccfbf1"; x.font = `400 36px ${font}`;
+  x.fillStyle = "#e9e2d8"; x.font = `400 36px ${font}`;
   x.fillText(location.host + location.pathname, W / 2, H - 100);
   const blob = await new Promise((res) => c.toBlob(res, "image/png"));
   track("hbti_share", { kind: "card", code: r.code });
@@ -1061,6 +1073,7 @@ async function shareCard(r) {
 /* ---------- 시작 ---------- */
 
 function draw() {
+  document.body.classList.toggle("wide", S.mode === "result");
   if (S.mode === "intro") return drawIntro();
   if (S.mode === "chapter") return drawChapter();
   if (S.mode === "interlude") return drawInterlude();
