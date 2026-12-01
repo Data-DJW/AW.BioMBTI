@@ -82,12 +82,12 @@ function downloadBlob(blob, name) {
 
 function chapters() {
   const list = [{ id: "bio", kind: "bio", icon: "👤", title: "기본 정보", subtitle: "잠자는 시간과 생활 패턴을 간단히 알려 주세요." }];
-  for (const c of D.core.chapters) list.push({ id: c.id, kind: "core", icon: c.icon, title: c.title, subtitle: c.subtitle, items: c.items });
+  for (const c of D.core.chapters) list.push({ id: c.id, kind: "core", icon: c.icon, title: c.title, subtitle: c.subtitle, items: c.items, did: c.did_you_know });
   if (S.deepMode) {
     const facts = E.analyze(S.answers, D).facts;
     for (const m of D.modules.modules) {
       if (m.focus && !E.evalCond(m.trigger, facts)) continue;
-      list.push({ id: m.id, kind: "module", icon: m.icon, title: m.focus ? `관심사: ${m.name}` : m.name, subtitle: m.intro, minutes: m.minutes });
+      list.push({ id: m.id, kind: "module", icon: m.icon, title: m.focus ? `관심사: ${m.name}` : m.name, subtitle: m.intro, minutes: m.minutes, did: m.did_you_know });
     }
   }
   return list;
@@ -207,7 +207,7 @@ function drawIntro() {
     </div>` : "";
   render(`
     <section class="hero">
-      <div class="logo" aria-hidden="true">H</div>
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40"><path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="5" fill="currentColor"/><circle cx="24" cy="11" r="2.5" fill="currentColor"/><circle cx="35" cy="31" r="2.5" fill="currentColor"/><circle cx="13" cy="31" r="2.5" fill="currentColor"/><path d="M24 13.5V19M33 29.5l-4.5-3M15 29.5l4.5-3" stroke="currentColor" stroke-width="2"/></svg></div>
       <h1>HBTI</h1>
       <p class="sub">건강 행동 유형 검사<br><small>Health Behavior Type Indicator</small></p>
       <p class="lead"><b>나를 아는 15분, 달라지는 30일</b><br>내 습관을 들여다보고, 이번 달 바꿀 것 3~5가지를 받아 가세요.</p>
@@ -244,10 +244,13 @@ function qCard(q, idx, activeId) {
   const isDone = q.id in S.answers;
   const cls = `qitem${isDone ? " done" : ""}${q.id === activeId ? " active" : ""}`;
   const hint = q.hint ? `<p class="hint">${h(q.hint)}</p>` : "";
+  const em = (o) => (o.emoji ? `<span class="em" aria-hidden="true">${o.emoji}</span>` : "");
+  const react = q.type === "choice" && isDone ? q.options.find((o) => o.value === v)?.react : null;
   let body = "";
   if (q.type === "choice") {
     body = `<div class="pills">${q.options.map((o) => `
-      <button class="pill${v === o.value ? " on" : ""}" data-q="${h(q.id)}" data-v="${h(o.value)}">${h(o.label)}</button>`).join("")}</div>`;
+      <button class="pill${v === o.value ? " on" : ""}" data-q="${h(q.id)}" data-v="${h(o.value)}">${em(o)}${h(o.label)}</button>`).join("")}</div>
+      ${react ? `<p class="react">${h(react)}</p>` : ""}`;
   } else if (q.type === "multi") {
     const sel = Array.isArray(v) ? v : (S.draftMulti?.[q.id] || []);
     const facts = q.options.some((o) => o.recommend_if) ? E.analyze(S.answers, D).facts : null;
@@ -255,8 +258,8 @@ function qCard(q, idx, activeId) {
     body = `<div class="${rich ? "cards" : "pills"}">${q.options.map((o) => {
       const rec = facts && o.recommend_if && E.evalCond(o.recommend_if, facts);
       return `<button class="${rich ? "pick" : "pill"}${sel.includes(o.value) ? " on" : ""}" data-multi="${h(q.id)}" data-mv="${h(o.value)}" data-excl="${o.exclusive ? 1 : 0}" aria-pressed="${sel.includes(o.value)}">
-        ${rich ? `<span class="pick-box" aria-hidden="true">${sel.includes(o.value) ? "✓" : ""}</span><span class="pick-text"><b>${h(o.label)}${rec ? ` <em class="rec-tag">추천</em>` : ""}</b>${o.desc ? `<small>${h(o.desc)}</small>` : ""}</span>`
-        : `${sel.includes(o.value) ? "✓ " : ""}${h(o.label)}`}</button>`;
+        ${rich ? `<span class="pick-box" aria-hidden="true">${sel.includes(o.value) ? "✓" : ""}</span>${em(o)}<span class="pick-text"><b>${h(o.label)}${rec ? ` <em class="rec-tag">추천</em>` : ""}</b>${o.desc ? `<small>${h(o.desc)}</small>` : ""}</span>`
+        : `${sel.includes(o.value) ? "✓ " : em(o)}${h(o.label)}`}</button>`;
     }).join("")}</div>
       <div class="inline" style="margin-top:8px"><button class="pill ok${isDone ? " on" : ""}" data-multiok="${h(q.id)}">${isDone ? "✓ 확인됨" : "선택 완료"}</button></div>`;
   } else if (q.type === "time") {
@@ -294,7 +297,7 @@ function qCard(q, idx, activeId) {
   }
   return `<article class="${cls}" id="q-${h(q.id)}" data-qid="${h(q.id)}">
     <div class="qnum">${idx + 1}</div>
-    <div class="qbody"><h3 class="qtext">${h(q.prompt)}</h3>${hint}${body}</div>
+    <div class="qbody"><h3 class="qtext">${h(q.prompt)}${q.type === "multi" ? ` <span class="multi-tag">여러 개 OK</span>` : ""}</h3>${hint}${body}</div>
   </article>`;
 }
 
@@ -358,7 +361,8 @@ function bindChapter() {
     let cur = S.draftMulti[id] || (Array.isArray(S.answers[id]) ? [...S.answers[id]] : []);
     if (b.dataset.excl === "1") cur = cur.includes(v) ? [] : [v];
     else {
-      cur = cur.filter((x) => !D.bio.questions.find((q) => q.id === id).options.find((o) => o.value === x)?.exclusive);
+      const qq = E.allQuestions(D).find((q) => q.id === id);
+      cur = cur.filter((x) => !qq.options.find((o) => o.value === x)?.exclusive);
       cur = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v];
     }
     S.draftMulti[id] = cur;
@@ -445,7 +449,8 @@ function drawInterlude() {
         <div class="eyebrow">다음 · 챕터 ${S.chapter + 1} / ${chs.length}</div>
         <h2><span class="ch-icon" aria-hidden="true">${ch.icon || ""}</span>${h(ch.title)}</h2>
         <p class="muted">${h(ch.subtitle)}</p>
-        <p class="small muted">질문 ${qs.length}개 · ${ch.minutes ? `${ch.minutes}분쯤` : "1~2분"}</p>
+        <p class="small muted mono">질문 ${qs.length}개 · ${ch.minutes ? `${ch.minutes}분쯤` : "1~2분"}</p>
+        ${ch.did ? `<div class="dyk"><span class="eyebrow">알고 있었나요?</span><p>${h(ch.did.text)}</p><small>${h(ch.did.source)}</small></div>` : ""}
         <button class="btn primary big" id="go">시작</button>
       </div>
     </section>`, () => {
@@ -518,7 +523,7 @@ function finishJourney() {
 function drawBlocked() {
   render(`
     <section class="card center">
-      <div class="logo" aria-hidden="true">H</div>
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40"><path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="5" fill="currentColor"/><circle cx="24" cy="11" r="2.5" fill="currentColor"/><circle cx="35" cy="31" r="2.5" fill="currentColor"/><circle cx="13" cy="31" r="2.5" fill="currentColor"/><path d="M24 13.5V19M33 29.5l-4.5-3M15 29.5l4.5-3" stroke="currentColor" stroke-width="2"/></svg></div>
       <h2>조금만 기다려 주세요</h2>
       <p>${h(D.safety.min_age_message)}</p>
       <button class="btn ghost" id="home">처음으로</button>
@@ -611,6 +616,7 @@ function battery(v) {
 }
 
 const STATUS_ICON = { good: "✓", fair: "–", care: "!" };
+const LOGO_SMALL = `<svg class="rh-logo" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="5" fill="currentColor"/></svg>`;
 const icon = (id) => { const m = D.modules.modules.find((x) => x.id === id); return m?.icon ? `<i class="dicon" aria-hidden="true">${m.icon}</i>` : ""; };
 const pillarOf = (domain) => D.modules.modules.find((x) => x.id === domain)?.pillar;
 
@@ -714,6 +720,25 @@ function retestSection(r) {
     </section>`;
 }
 
+function reportHead(r) {
+  const d = new Date();
+  const no = `HBTI-${ymd(d).replace(/-/g, "").slice(2)}-${(store.get(PID_KEY, "000000") || "000000").slice(-4).toUpperCase()}`;
+  const n = Object.keys(S.answers).filter((k) => !/^(height|weight|lab_when)$/.test(k)).length;
+  return `
+    <section class="report-head">
+      <div class="rh-top">
+        <div><div class="eyebrow">Test Report · 검사 결과지</div><h1>건강 행동 검사 결과</h1></div>
+        ${LOGO_SMALL}
+      </div>
+      <dl class="rh-meta">
+        <div><dt>검사 번호</dt><dd class="mono">${h(no)}</dd></div>
+        <div><dt>검사일</dt><dd class="mono">${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}</dd></div>
+        <div><dt>범위</dt><dd>${r.deep ? "전체 리포트" : "핵심 질문"}</dd></div>
+        <div><dt>응답 문항</dt><dd class="mono">${n}개</dd></div>
+      </dl>
+    </section>`;
+}
+
 function domainSection(d, open) {
   return `
     <details class="domain"${open ? " open" : ""}>
@@ -781,6 +806,7 @@ function drawResult() {
           <p class="muted small">마음 영역을 뺀 5개 영역의 평균이에요. 자기 보고로 계산한 참고 점수이고, 건강 상태를 진단하지 않아요.</p>
         </div>
         ${domainBars(r.domains)}
+        <p class="ref-note mono">기준선 50 · 75 &nbsp;|&nbsp; 75 이상 좋음 · 50~74 보통 · 50 미만 관리 필요</p>
       </section>`,
     dashboard_lite: `
       <section class="card dashboard">
@@ -908,6 +934,7 @@ function drawResult() {
 
   render(`
     ${S.justDeep ? `<p class="toast">전체 리포트를 반영했어요. 미션도 다시 골랐어요.</p>` : ""}
+    ${reportHead(r)}
     ${retestSection(r)}
     <nav class="rnav" aria-label="결과 바로가기">${r.sections.filter((s) => NAV[s] && parts[s]).map((s) => `<a href="#sec-${s}" data-nav="${s}">${NAV[s]}</a>`).join("")}</nav>
     ${r.sections.map((s) => parts[s] ? `<div id="sec-${s}" class="anchor">${parts[s]}</div>` : "").join("")}
@@ -990,16 +1017,16 @@ async function shareCard(r) {
   c.width = W; c.height = H;
   const x = c.getContext("2d");
   const g = x.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#0f3d2e"); g.addColorStop(1, "#14532d");
+  g.addColorStop(0, "#0b1f3a"); g.addColorStop(1, "#0f4c5c");
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   const font = '"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
-  x.fillStyle = "#bbf7d0"; x.font = `600 44px ${font}`; x.textAlign = "center";
+  x.fillStyle = "#99f6e4"; x.font = `600 44px ${font}`; x.textAlign = "center";
   x.fillText("HBTI · 나의 건강 행동 유형", W / 2, 220);
   x.fillStyle = "#ffffff"; x.font = `800 230px ${font}`;
   x.fillText(r.code, W / 2, 520);
   x.font = `700 76px ${font}`;
   x.fillText(r.type.nickname, W / 2, 660);
-  x.fillStyle = "#d1fae5"; x.font = `400 44px ${font}`;
+  x.fillStyle = "#ccfbf1"; x.font = `400 44px ${font}`;
   let y = wrapText(x, r.type.desc, W / 2, 760, 860, 64);
   y = Math.max(y + 40, 920);
   for (const k of ["clock", "rhythm", "move", "fuel"]) {
@@ -1011,16 +1038,16 @@ async function shareCard(r) {
     x.fillText(`${ax.labels[1]} ${ax.letters[1]}`, W - 120, y);
     x.fillStyle = "rgba(255,255,255,.22)";
     x.beginPath(); x.roundRect(120, y + 30, W - 240, 24, 12); x.fill();
-    x.fillStyle = "#4ade80";
+    x.fillStyle = "#2dd4bf";
     const px = 120 + (W - 240) * (100 - s) / 100;
     x.beginPath(); x.arc(px, y + 42, 26, 0, Math.PI * 2); x.fill();
     y += 190;
   }
-  x.textAlign = "center"; x.fillStyle = "#bbf7d0"; x.font = `400 40px ${font}`;
+  x.textAlign = "center"; x.fillStyle = "#99f6e4"; x.font = `400 40px ${font}`;
   x.fillText("유형은 지금 상태예요. 30일 뒤엔 바뀔 수 있어요.", W / 2, H - 260);
   x.fillStyle = "#ffffff"; x.font = `700 48px ${font}`;
   x.fillText("나도 해 보기 →", W / 2, H - 160);
-  x.fillStyle = "#d1fae5"; x.font = `400 36px ${font}`;
+  x.fillStyle = "#ccfbf1"; x.font = `400 36px ${font}`;
   x.fillText(location.host + location.pathname, W / 2, H - 100);
   const blob = await new Promise((res) => c.toBlob(res, "image/png"));
   track("hbti_share", { kind: "card", code: r.code });

@@ -333,13 +333,22 @@
       "surprise_score": 45,
       "plan": "room_setup",
       "condition": {
-        "gte": [
-          "$d_room_idx",
-          1
+        "all": [
+          {
+            "has": "$a_d_room"
+          },
+          {
+            "not": {
+              "includes": [
+                "$a_d_room",
+                "good"
+              ]
+            }
+          }
         ]
       },
       "title": "침실 환경",
-      "template": "{d_room_say} 잠이 얕아질 수 있어요. 잠은 어둡고, 조용하고, 조금 서늘한(18~20℃쯤) 방에서 잘 와요.",
+      "template": "잠자는 방의 {d_room_short} 때문에 잠이 얕아질 수 있어요. 잠은 어둡고, 조용하고, 조금 서늘한(18~20℃쯤) 방에서 깊어져요.",
       "evidence_grade": "B",
       "source": "수면 위생 권고 · 빛·소음·온도는 잠의 깊이에 영향을 줘요."
     },
@@ -847,7 +856,7 @@
       "surprise_score": 50,
       "plan": "acne_care",
       "condition": {
-        "eq": [
+        "includes": [
           "$a_a_skin",
           "acne"
         ]

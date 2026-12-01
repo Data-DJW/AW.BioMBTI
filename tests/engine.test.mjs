@@ -254,7 +254,7 @@ function answerDetail(ans, pick, now = NOV) {
   }
   return asked;
 }
-const firstOpt = (q) => q.type === "time" ? T("15:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.options[0].value;
+const firstOpt = (q) => q.type === "time" ? T("15:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.type === "multi" ? [q.options[0].value] : q.options[0].value;
 
 test("정밀 문항: 6개 영역 순서대로, 복용약 문항은 마지막", () => {
   const ans = base({ sex: "f", c9: "0", c10: "none", c13: "0-1" });
@@ -350,7 +350,13 @@ test("무작위 답변 300세트: 결과 문구에 빈칸·어색한 조사가 �
   const pickOpt = (q, ans) => {
     if (q.type === "time") return q.none_option && rnd(4) === 0 ? -1 : E.timeOptions(q.range[0], q.range[1])[rnd(E.timeOptions(q.range[0], q.range[1]).length)];
     if (q.type === "number") return rnd(2) ? 60 + rnd(60) : -1;
-    if (q.type === "multi") return rnd(2) ? ["none"] : [q.options[1 + rnd(q.options.length - 1)].value];
+    if (q.type === "multi") {
+      const excl = q.options.find((o) => o.exclusive);
+      const rest = q.options.filter((o) => !o.exclusive);
+      if (excl && rnd(3) === 0) return [excl.value];
+      const a = rest[rnd(rest.length)].value, b = rest[rnd(rest.length)].value;
+      return [...new Set([a, b])];
+    }
     if (q.type === "labs") {
       for (const f of data.labs.fields) if (rnd(3)) ans[f.id] = f.min + rnd(Math.min(f.max - f.min, 200));
       return "given";
@@ -406,7 +412,7 @@ test("30일 미션: 핵심만이면 3개, 정밀이면 3~5개이고 모두 성�
   const r1 = E.buildResult(base(), data, NOV);
   assert.equal(r1.missions.length, 3);
   assert.equal(r1.missions[0].main, true);
-  const bad = fullAnswers({}, (q) => q.type === "time" ? T("21:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.options[q.options.length - 1].value);
+  const bad = fullAnswers({}, (q) => q.type === "time" ? T("21:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.type === "multi" ? [q.options.filter((o) => !o.exclusive).at(-1).value] : q.options[q.options.length - 1].value);
   const r2 = E.buildResult(bad, data, NOV);
   assert.ok(r2.missions.length >= 3 && r2.missions.length <= 5);
   for (const m of r2.missions) { assert.ok(m.goal.length > 1, m.id); assert.ok(m.why.length > 5, m.id); }
@@ -552,7 +558,7 @@ test("1년 넘은 검진 수치는 다시 확인하라고 안내", () => {
 });
 
 test("미션은 1주차 핵심 하나부터 한 주에 하나씩 열리고, 언제·플랜 B가 있다", () => {
-  const r = E.buildResult(fullAnswers({}, (q) => q.type === "time" ? T("21:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.options[q.options.length - 1].value), data, NOV);
+  const r = E.buildResult(fullAnswers({}, (q) => q.type === "time" ? T("21:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.type === "multi" ? [q.options.filter((o) => !o.exclusive).at(-1).value] : q.options[q.options.length - 1].value), data, NOV);
   assert.equal(r.missions[0].startWeek, 1);
   assert.equal(r.missions[1].startWeek, 2);
   for (let i = 1; i < r.missions.length; i++) assert.ok(r.missions[i].startDay >= r.missions[i - 1].startDay);
@@ -600,14 +606,14 @@ test("간 수치가 높다고 들었으면 '간 쉬게 하기'가 미션에 들�
 
 test("관심사를 고르면 미션 중 최소 하나는 그 관심사에서 나온다", () => {
   for (const it of ["appearance", "health", "fitness"]) {
-    const { ans } = askedFor({ interests: [it] }, (q) => q.type === "time" ? T("21:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.options[q.options.length - 1].value);
+    const { ans } = askedFor({ interests: [it] }, (q) => q.type === "time" ? T("21:00") : q.type === "number" ? -1 : q.type === "labs" ? "skip" : q.type === "multi" ? [q.options.filter((o) => !o.exclusive).at(-1).value] : q.options[q.options.length - 1].value);
     const r = E.buildResult(ans, data, NOV);
     assert.ok(r.missions.some((m) => m.interest.includes(it)), `${it}: ${r.missions.map((m) => m.id).join(",")}`);
   }
 });
 
 test("외모: 먹고 나서 토하거나 굶는다고 하면 상담을 먼저 안내하고 다이어트 조언을 뺀다", () => {
-  const pick = (q) => q.id === "a_goal" ? "shape" : q.id === "a_diet" ? "skip" : q.id === "a_control" ? "often" : q.id === "a_purge" ? "yes" : firstOpt(q);
+  const pick = (q) => q.id === "a_goal" ? ["shape"] : q.id === "a_diet" ? "skip" : q.id === "a_control" ? "often" : q.id === "a_purge" ? "yes" : firstOpt(q);
   const { ans, asked } = askedFor({ sex: "f", age: "20", interests: ["appearance"] }, pick);
   assert.ok(asked.includes("a_purge"));
   const r = E.buildResult(ans, data, NOV);
@@ -641,7 +647,7 @@ test("관심사 문항·검진 수치도 정밀 답변으로 분류된다", () =
 });
 
 test("관심사를 해제하면 그 챕터의 답(섭식 선별 포함)이 결과에서 사라진다", () => {
-  const pick = (q) => q.id === "a_goal" ? "shape" : q.id === "a_diet" ? "skip" : q.id === "a_control" ? "often" : q.id === "a_purge" ? "yes" : firstOpt(q);
+  const pick = (q) => q.id === "a_goal" ? ["shape"] : q.id === "a_diet" ? "skip" : q.id === "a_control" ? "often" : q.id === "a_purge" ? "yes" : firstOpt(q);
   const { ans } = askedFor({ sex: "f", age: "20", interests: ["appearance"] }, pick);
   assert.ok(E.buildResult(ans, data, NOV).safety.some((s) => s.id === "eating"));
   const changed = E.pruneDetail({ ...ans, interests: ["fitness"] }, data, NOV);
@@ -653,4 +659,32 @@ test("검진 수치를 건너뛰면 입력했던 수치도 지워진다", () => 
   const ans = { ...base({ d_labs_have: "no" }), lab_alt: 80, lab_when: "<1y" };
   const out = E.pruneDetail(ans, data, NOV);
   assert.ok(!("lab_alt" in out));
+});
+
+/* ---- 복수 선택 ---- */
+
+test("복수 선택 문항: 침실 문제는 감점식, 자기 전 활동은 평균으로 점수화", () => {
+  const one = E.buildResult(fullAnswers({}, (q) => q.id === "d_room" ? ["light"] : firstOpt(q)), data, NOV);
+  const three = E.buildResult(fullAnswers({}, (q) => q.id === "d_room" ? ["light", "noise", "temp"] : firstOpt(q)), data, NOV);
+  const good = E.buildResult(fullAnswers({}, (q) => q.id === "d_room" ? ["good"] : firstOpt(q)), data, NOV);
+  assert.ok(good.domains.sleep.score > one.domains.sleep.score && one.domains.sleep.score > three.domains.sleep.score);
+  const env = three.insights.find((i) => i.id === "room_env");
+  assert.match(env.text, /빛·소음·온도/);
+  assert.ok(!good.insights.some((i) => i.id === "room_env"));
+});
+
+test("복수 선택: 스트레스를 술로도 푼다고 고르면 음주 질문이 이어진다", () => {
+  const { asked } = askedFor({ r3: "often" }, (q) => q.id === "f_coping" ? ["eat", "alcohol"] : firstOpt(q));
+  assert.ok(asked.includes("f_alcohol"));
+});
+
+test("복수 선택: 운동 못 하는 이유에 통증이 있으면 통증 맞춤 행동이 우선", () => {
+  const ans = fullAnswers({ c9: "0", c10: "none" }, (q) => q.id === "f_noex" ? ["time", "pain"] : firstOpt(q));
+  const r = E.resolveRec("move_step", E.analyze(ans, data, NOV).facts, data);
+  assert.match(r.title, /아프다면/);
+});
+
+test("모든 선택지 문항에 이모지가 있다", () => {
+  const qs = E.allQuestions(data).filter((q) => q.options);
+  for (const q of qs) for (const o of q.options) assert.ok(o.emoji, `${q.id}:${o.value}`);
 });

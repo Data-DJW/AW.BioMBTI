@@ -376,9 +376,9 @@
       "domain": "sleep",
       "priority": 54,
       "condition": {
-        "eq": [
-          "$d_room_idx",
-          0
+        "includes": [
+          "$a_d_room",
+          "good"
         ]
       },
       "text": "침실이 어둡고 조용해요. 잠자기 좋은 환경이에요."

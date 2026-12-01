@@ -283,12 +283,19 @@
             ]
           },
           {
-            "in": [
-              "$a_f_prebed",
-              [
-                "phone",
-                "video"
-              ]
+            "any": [
+              {
+                "includes": [
+                  "$a_f_prebed",
+                  "phone"
+                ]
+              },
+              {
+                "includes": [
+                  "$a_f_prebed",
+                  "video"
+                ]
+              }
             ]
           }
         ]
@@ -312,7 +319,7 @@
       "variants": [
         {
           "condition": {
-            "eq": [
+            "includes": [
               "$a_f_noex",
               "pain"
             ]
@@ -330,7 +337,7 @@
                 ]
               },
               {
-                "eq": [
+                "includes": [
                   "$a_f_noex",
                   "time"
                 ]
@@ -349,7 +356,7 @@
                 ]
               },
               {
-                "eq": [
+                "includes": [
                   "$a_f_noex",
                   "knowhow"
                 ]
@@ -368,7 +375,7 @@
                 ]
               },
               {
-                "eq": [
+                "includes": [
                   "$a_f_noex",
                   "stamina"
                 ]
@@ -530,16 +537,7 @@
       "variants": [
         {
           "condition": {
-            "eq": [
-              "$a_f_coping",
-              "eat"
-            ]
-          },
-          "action": "뭔가 먹고 싶을 때 5분만 걷고 와요. 그래도 먹고 싶으면 먹어도 괜찮아요."
-        },
-        {
-          "condition": {
-            "eq": [
+            "includes": [
               "$a_f_coping",
               "alcohol"
             ]
@@ -548,7 +546,16 @@
         },
         {
           "condition": {
-            "eq": [
+            "includes": [
+              "$a_f_coping",
+              "eat"
+            ]
+          },
+          "action": "뭔가 먹고 싶을 때 5분만 걷고 와요. 그래도 먹고 싶으면 먹어도 괜찮아요."
+        },
+        {
+          "condition": {
+            "includes": [
               "$a_f_coping",
               "endure"
             ]

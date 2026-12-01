@@ -120,25 +120,31 @@
           "value": "am",
           "label": "오전",
           "score": 100,
-          "say": "오전에"
+          "say": "오전에",
+          "emoji": "🌅",
+          "react": "아침형 두뇌 감지 🌅"
         },
         {
           "value": "early_pm",
           "label": "이른 오후",
           "score": 67,
-          "say": "이른 오후에"
+          "say": "이른 오후에",
+          "emoji": "☀️"
         },
         {
           "value": "late_pm",
           "label": "늦은 오후",
           "score": 33,
-          "say": "늦은 오후에"
+          "say": "늦은 오후에",
+          "emoji": "🌇"
         },
         {
           "value": "night",
           "label": "밤",
           "score": 0,
-          "say": "밤에"
+          "say": "밤에",
+          "emoji": "🌙",
+          "react": "밤의 집중력, 인정해요 🌙"
         }
       ]
     },
@@ -152,22 +158,28 @@
         {
           "value": "easy",
           "label": "거뜬해요",
-          "score": 100
+          "score": 100,
+          "emoji": "😎",
+          "react": "아침 8시도 거뜬! 😎"
         },
         {
           "value": "bit",
           "label": "조금 힘들어요",
-          "score": 67
+          "score": 67,
+          "emoji": "😐"
         },
         {
           "value": "hard",
           "label": "많이 힘들어요",
-          "score": 33
+          "score": 33,
+          "emoji": "😩"
         },
         {
           "value": "worst",
           "label": "최악이에요",
-          "score": 0
+          "score": 0,
+          "emoji": "💀",
+          "react": "솔직해서 좋아요 😅"
         }
       ]
     },
@@ -182,25 +194,31 @@
           "value": "asleep",
           "label": "벌써 졸려요",
           "score": 100,
-          "say": "벌써 졸리고"
+          "say": "벌써 졸리고",
+          "emoji": "😴",
+          "react": "종달새 기운이 느껴져요 🐦"
         },
         {
           "value": "sleepy",
           "label": "슬슬 졸려요",
           "score": 67,
-          "say": "슬슬 졸리고"
+          "say": "슬슬 졸리고",
+          "emoji": "🥱"
         },
         {
           "value": "awake",
           "label": "아직 쌩쌩해요",
           "score": 33,
-          "say": "아직 쌩쌩하고"
+          "say": "아직 쌩쌩하고",
+          "emoji": "👀"
         },
         {
           "value": "start",
           "label": "이제 시작이에요",
           "score": 0,
-          "say": "오히려 힘이 나고"
+          "say": "오히려 힘이 나고",
+          "emoji": "🦉",
+          "react": "올빼미 감지 🦉"
         }
       ]
     },
@@ -214,22 +232,26 @@
         {
           "value": "same",
           "label": "거의 같아요",
-          "score": 100
+          "score": 100,
+          "emoji": "⏰"
         },
         {
           "value": "30m",
           "label": "30분 안쪽으로 달라요",
-          "score": 67
+          "score": 67,
+          "emoji": "🕐"
         },
         {
           "value": "1h",
           "label": "1시간쯤 달라요",
-          "score": 33
+          "score": 33,
+          "emoji": "🕑"
         },
         {
           "value": "random",
           "label": "들쭉날쭉해요",
-          "score": 0
+          "score": 0,
+          "emoji": "🎲"
         }
       ]
     },
@@ -243,22 +265,27 @@
         {
           "value": "no",
           "label": "아니요",
-          "score": 100
+          "score": 100,
+          "emoji": "🙅"
         },
         {
           "value": "sometimes",
           "label": "가끔요",
-          "score": 67
+          "score": 67,
+          "emoji": "😪"
         },
         {
           "value": "often",
           "label": "자주요",
-          "score": 33
+          "score": 33,
+          "emoji": "🛌"
         },
         {
           "value": "weekly",
           "label": "거의 매주요",
-          "score": 0
+          "score": 0,
+          "emoji": "🛌💤",
+          "react": "주말은 충전의 시간이죠. 결과에서 자세히 볼게요"
         }
       ]
     },
@@ -272,22 +299,26 @@
         {
           "value": "rare",
           "label": "거의 안 자요",
-          "score": 100
+          "score": 100,
+          "emoji": "🚫"
         },
         {
           "value": "short",
           "label": "가끔 20분 이하로 자요",
-          "score": 75
+          "score": 75,
+          "emoji": "⚡"
         },
         {
           "value": "long_often",
           "label": "30분 넘게 자주 자요",
-          "score": 33
+          "score": 33,
+          "emoji": "😴"
         },
         {
           "value": "daily_long",
           "label": "매일 길게 자요",
-          "score": 0
+          "score": 0,
+          "emoji": "🛌"
         }
       ]
     },
@@ -301,27 +332,32 @@
         {
           "value": "none",
           "label": "들쭉날쭉하지 않아요",
-          "score": 100
+          "score": 100,
+          "emoji": "✅"
         },
         {
           "value": "work",
           "label": "일·공부",
-          "score": 30
+          "score": 30,
+          "emoji": "💼"
         },
         {
           "value": "phone",
           "label": "폰·영상",
-          "score": 30
+          "score": 30,
+          "emoji": "📱"
         },
         {
           "value": "social",
           "label": "약속·술",
-          "score": 30
+          "score": 30,
+          "emoji": "🍻"
         },
         {
           "value": "shift",
           "label": "교대근무",
-          "score": 30
+          "score": 30,
+          "emoji": "🌗"
         }
       ]
     },
@@ -336,25 +372,31 @@
           "value": "0",
           "label": "0일",
           "num": 0,
-          "say": "운동은 거의 안 하고"
+          "say": "운동은 거의 안 하고",
+          "emoji": "🪑",
+          "react": "괜찮아요, 여기서부터 시작해요"
         },
         {
           "value": "1-2",
           "label": "1~2일",
           "num": 1.5,
-          "say": "운동은 주 1~2일 하고"
+          "say": "운동은 주 1~2일 하고",
+          "emoji": "🚶"
         },
         {
           "value": "3-4",
           "label": "3~4일",
           "num": 3.5,
-          "say": "운동은 주 3~4일 하고"
+          "say": "운동은 주 3~4일 하고",
+          "emoji": "🏃"
         },
         {
           "value": "5+",
           "label": "5일 이상",
           "num": 5.5,
-          "say": "운동은 주 5일 넘게 하고"
+          "say": "운동은 주 5일 넘게 하고",
+          "emoji": "🏅",
+          "react": "운동 고수시군요 🏅"
         }
       ]
     },
@@ -368,22 +410,26 @@
         {
           "value": "none",
           "label": "안 해요",
-          "num": 0
+          "num": 0,
+          "emoji": "🙅"
         },
         {
           "value": "<20",
           "label": "20분이 안 돼요",
-          "num": 10
+          "num": 10,
+          "emoji": "⏱️"
         },
         {
           "value": "20-40",
           "label": "20~40분",
-          "num": 30
+          "num": 30,
+          "emoji": "⏲️"
         },
         {
           "value": "40+",
           "label": "40분 넘게",
-          "num": 50
+          "num": 50,
+          "emoji": "🔥"
         }
       ]
     },
@@ -397,27 +443,33 @@
         {
           "value": "<4",
           "label": "4시간 미만",
-          "adj": 10
+          "adj": 10,
+          "emoji": "🏃"
         },
         {
           "value": "4-6",
           "label": "4~6시간",
-          "adj": 5
+          "adj": 5,
+          "emoji": "🚶"
         },
         {
           "value": "6-8",
           "label": "6~8시간",
-          "adj": 0
+          "adj": 0,
+          "emoji": "🪑"
         },
         {
           "value": "8-10",
           "label": "8~10시간",
-          "adj": -10
+          "adj": -10,
+          "emoji": "💺"
         },
         {
           "value": "10+",
           "label": "10시간 이상",
-          "adj": -15
+          "adj": -15,
+          "emoji": "🗿",
+          "react": "의자와 거의 한 몸… 결과에서 꿀팁 드릴게요 💺"
         }
       ]
     },
@@ -431,17 +483,20 @@
         {
           "value": "0",
           "label": "안 해요",
-          "adj": 0
+          "adj": 0,
+          "emoji": "🙅"
         },
         {
           "value": "1",
           "label": "1일",
-          "adj": 5
+          "adj": 5,
+          "emoji": "💪"
         },
         {
           "value": "2+",
           "label": "2일 이상",
-          "adj": 10
+          "adj": 10,
+          "emoji": "🏋️"
         }
       ]
     },
@@ -456,19 +511,22 @@
           "value": "0-1",
           "label": "0~1일",
           "score": 0,
-          "say": "아침은 거의 거르고"
+          "say": "아침은 거의 거르고",
+          "emoji": "🚫"
         },
         {
           "value": "2-4",
           "label": "2~4일",
           "score": 50,
-          "say": "아침은 주 2~4일 먹고"
+          "say": "아침은 주 2~4일 먹고",
+          "emoji": "🥪"
         },
         {
           "value": "5+",
           "label": "5일 이상",
           "score": 100,
-          "say": "아침은 거의 매일 먹고"
+          "say": "아침은 거의 매일 먹고",
+          "emoji": "🍳"
         }
       ]
     },
@@ -483,19 +541,22 @@
           "value": "rare",
           "label": "거의 안 들어가요",
           "score": 0,
-          "say": "단백질 반찬은 거의 없어요."
+          "say": "단백질 반찬은 거의 없어요.",
+          "emoji": "🥖"
         },
         {
           "value": "1",
           "label": "하루 한 끼쯤",
           "score": 50,
-          "say": "단백질 반찬은 하루 한 끼쯤이에요."
+          "say": "단백질 반찬은 하루 한 끼쯤이에요.",
+          "emoji": "🍗"
         },
         {
           "value": "2+",
           "label": "하루 두 끼 이상",
           "score": 100,
-          "say": "단백질 반찬도 하루 두 끼 넘게 챙겨요."
+          "say": "단백질 반찬도 하루 두 끼 넘게 챙겨요.",
+          "emoji": "🥚🐟"
         }
       ]
     },
@@ -509,17 +570,21 @@
         {
           "value": "0-1",
           "label": "0~1일",
-          "score": 100
+          "score": 100,
+          "emoji": "🌙"
         },
         {
           "value": "2-3",
           "label": "2~3일",
-          "score": 50
+          "score": 50,
+          "emoji": "🍜"
         },
         {
           "value": "4+",
           "label": "4일 이상",
-          "score": 0
+          "score": 0,
+          "emoji": "🍕",
+          "react": "야식 메이트시군요 🍕 체크해 둘게요"
         }
       ]
     },
@@ -533,17 +598,21 @@
         {
           "value": "rare",
           "label": "거의 없어요",
-          "score": 0
+          "score": 0,
+          "emoji": "🍟"
         },
         {
           "value": "1",
           "label": "1끼",
-          "score": 50
+          "score": 50,
+          "emoji": "🥗"
         },
         {
           "value": "2+",
           "label": "2끼 이상",
-          "score": 100
+          "score": 100,
+          "emoji": "🥦🍎",
+          "react": "채소 러버 🥦 멋져요"
         }
       ]
     },
@@ -556,22 +625,28 @@
         {
           "value": "<15",
           "label": "15분 안",
-          "score": 100
+          "score": 100,
+          "emoji": "😴",
+          "react": "눕자마자 꿀잠, 부러워요 😴"
         },
         {
           "value": "15-30",
           "label": "15~30분",
-          "score": 70
+          "score": 70,
+          "emoji": "🙂"
         },
         {
           "value": "30-60",
           "label": "30분~1시간",
-          "score": 35
+          "score": 35,
+          "emoji": "🌀"
         },
         {
           "value": "60+",
           "label": "1시간 넘게",
-          "score": 0
+          "score": 0,
+          "emoji": "🐑",
+          "react": "양 세기는 이제 그만 🐑 방법을 찾아볼게요"
         }
       ]
     },
@@ -584,17 +659,20 @@
         {
           "value": "0-1",
           "label": "0~1일",
-          "score": 100
+          "score": 100,
+          "emoji": "😌"
         },
         {
           "value": "2-3",
           "label": "2~3일",
-          "score": 50
+          "score": 50,
+          "emoji": "😕"
         },
         {
           "value": "4+",
           "label": "4일 이상",
-          "score": 0
+          "score": 0,
+          "emoji": "😫"
         }
       ]
     },
@@ -607,22 +685,26 @@
         {
           "value": "rare",
           "label": "거의 없어요",
-          "score": 100
+          "score": 100,
+          "emoji": "😌"
         },
         {
           "value": "sometimes",
           "label": "가끔요",
-          "score": 67
+          "score": 67,
+          "emoji": "😐"
         },
         {
           "value": "often",
           "label": "자주요",
-          "score": 33
+          "score": 33,
+          "emoji": "😣"
         },
         {
           "value": "always",
           "label": "거의 늘 그래요",
-          "score": 0
+          "score": 0,
+          "emoji": "🤯"
         }
       ]
     },
@@ -635,22 +717,27 @@
         {
           "value": "most",
           "label": "대부분이에요",
-          "score": 100
+          "score": 100,
+          "emoji": "🌞",
+          "react": "개운한 아침, 최고예요 🌞"
         },
         {
           "value": "half",
           "label": "절반쯤이에요",
-          "score": 67
+          "score": 67,
+          "emoji": "⛅"
         },
         {
           "value": "some",
           "label": "가끔이에요",
-          "score": 33
+          "score": 33,
+          "emoji": "🌥️"
         },
         {
           "value": "rare",
           "label": "거의 없어요",
-          "score": 0
+          "score": 0,
+          "emoji": "🌧️"
         }
       ]
     }
@@ -670,7 +757,11 @@
         "c7",
         "c8"
       ],
-      "icon": "⏰"
+      "icon": "⏰",
+      "did_you_know": {
+        "text": "사람마다 타고난 몸 시계(크로노타입)가 달라요. 쉬는 날 잠의 한가운데 시각으로 가늠할 수 있어요.",
+        "source": "뮌헨 크로노타입 설문(MCTQ)"
+      }
     },
     {
       "id": "move_food",
@@ -686,7 +777,11 @@
         "c15",
         "c16"
       ],
-      "icon": "🍽️"
+      "icon": "🍽️",
+      "did_you_know": {
+        "text": "하루 걸음 수가 많을수록 사망률이 낮았고, 6,000~8,000보 근처부터 효과가 커졌어요.",
+        "source": "Paluch 외 2022, Lancet Public Health"
+      }
     },
     {
       "id": "recovery",
@@ -698,7 +793,11 @@
         "r3",
         "r4"
       ],
-      "icon": "🔋"
+      "icon": "🔋",
+      "did_you_know": {
+        "text": "잠들기 6시간 전에 마신 카페인도 잠을 1시간 넘게 줄였는데, 본인은 알아채지 못했어요.",
+        "source": "Drake 외 2013, J Clin Sleep Med"
+      }
     }
   ]
 }

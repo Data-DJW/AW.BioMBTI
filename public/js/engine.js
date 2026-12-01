@@ -216,7 +216,10 @@ export function analyze(answers, data, now = new Date()) {
     const q = qmap[id];
     if (!q) continue;
     if (q.type === "multi" && Array.isArray(v)) {
-      f[id + "_label"] = q.options.filter((o) => v.includes(o.value)).map((o) => o.label).join(", ");
+      const sel = q.options.filter((o) => v.includes(o.value));
+      f[id + "_label"] = sel.map((o) => o.label).join(", ");
+      f[id + "_short"] = sel.map((o) => o.short ?? o.label).join("·");
+      f[id + "_count"] = sel.filter((o) => !o.exclusive).length;
     } else if (q.options) {
       const i = q.options.findIndex((o) => o.value === v);
       if (i >= 0) {
@@ -513,8 +516,16 @@ export function domainScores(facts, data) {
       if (kind === "fact") v = facts[id];
       else {
         const q = qmap[id];
-        const o = q?.options?.find((x) => x.value === facts["a_" + id]);
-        v = o?.score;
+        const ans = facts["a_" + id];
+        const sel = q?.type === "multi" && Array.isArray(ans) ? q.options.filter((x) => ans.includes(x.value)) : [];
+        if (sel.length) {
+          // 감점식(예: 침실의 빛·소음·온도)은 100에서 빼고, 그 밖엔 고른 선택지 점수의 평균
+          v = q.multi_scoring === "penalty"
+            ? Math.max(0, 100 - sel.reduce((t, x) => t + (x.penalty || 0), 0))
+            : sel.reduce((t, x) => t + (x.score ?? 0), 0) / sel.length;
+        } else {
+          v = q?.options?.find((x) => x.value === ans)?.score;
+        }
       }
       if (typeof v === "number") { have += w; sum += v * w; }
     }

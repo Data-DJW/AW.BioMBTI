@@ -35,29 +35,35 @@
       "questions": [
         {
           "id": "a_goal",
-          "type": "choice",
+          "type": "multi",
           "trigger": true,
-          "prompt": "외모에서 가장 바꾸고 싶은 건?",
+          "prompt": "외모에서 바꾸고 싶은 건?",
           "options": [
             {
               "value": "shape",
-              "label": "뱃살·체형"
+              "label": "뱃살·체형",
+              "emoji": "👖"
             },
             {
               "value": "skin",
-              "label": "피부"
+              "label": "피부",
+              "emoji": "✨"
             },
             {
               "value": "tone",
-              "label": "탄탄한 몸"
+              "label": "탄탄한 몸",
+              "emoji": "💪"
             },
             {
               "value": "puffy",
-              "label": "붓기·피곤해 보이는 얼굴"
+              "label": "붓기·피곤해 보이는 얼굴",
+              "emoji": "🫧"
             },
             {
               "value": "none",
-              "label": "딱히 없어요"
+              "label": "딱히 없어요",
+              "exclusive": true,
+              "emoji": "😌"
             }
           ]
         },
@@ -78,7 +84,7 @@
                 ]
               },
               {
-                "eq": [
+                "includes": [
                   "$a_a_goal",
                   "shape"
                 ]
@@ -89,23 +95,28 @@
           "options": [
             {
               "value": "no",
-              "label": "안 해 봤어요"
+              "label": "안 해 봤어요",
+              "emoji": "🙅"
             },
             {
               "value": "meal",
-              "label": "식단 조절"
+              "label": "식단 조절",
+              "emoji": "🥗"
             },
             {
               "value": "skip",
-              "label": "굶거나 하루 한 끼만"
+              "label": "굶거나 하루 한 끼만",
+              "emoji": "🍽️❌"
             },
             {
               "value": "pill",
-              "label": "약·보조제"
+              "label": "약·보조제",
+              "emoji": "💊"
             },
             {
               "value": "mono",
-              "label": "한 가지 음식만 먹기"
+              "label": "한 가지 음식만 먹기",
+              "emoji": "🍌"
             }
           ]
         },
@@ -150,15 +161,18 @@
           "options": [
             {
               "value": "no",
-              "label": "거의 없어요"
+              "label": "거의 없어요",
+              "emoji": "🙆"
             },
             {
               "value": "sometimes",
-              "label": "가끔 있어요"
+              "label": "가끔 있어요",
+              "emoji": "🤏"
             },
             {
               "value": "often",
-              "label": "자주 있어요"
+              "label": "자주 있어요",
+              "emoji": "😣"
             }
           ]
         },
@@ -191,15 +205,18 @@
           "options": [
             {
               "value": "no",
-              "label": "없어요"
+              "label": "없어요",
+              "emoji": "🙅"
             },
             {
               "value": "yes",
-              "label": "있어요"
+              "label": "있어요",
+              "emoji": "💬"
             },
             {
               "value": "skip",
-              "label": "답하지 않을래요"
+              "label": "답하지 않을래요",
+              "emoji": "🤐"
             }
           ],
           "hint": "답하기 어려우면 넘어가도 괜찮아요. 저장에 동의하지 않으면 이 답은 이 기기 밖으로 나가지 않아요.",
@@ -207,11 +224,11 @@
         },
         {
           "id": "a_skin",
-          "type": "choice",
+          "type": "multi",
           "trigger": {
             "any": [
               {
-                "eq": [
+                "includes": [
                   "$a_a_goal",
                   "skin"
                 ]
@@ -231,19 +248,24 @@
           "options": [
             {
               "value": "acne",
-              "label": "여드름·트러블"
+              "label": "여드름·트러블",
+              "emoji": "🔴"
             },
             {
               "value": "dry",
-              "label": "건조·민감"
+              "label": "건조·민감",
+              "emoji": "🏜️"
             },
             {
               "value": "aging",
-              "label": "기미·주름"
+              "label": "기미·주름",
+              "emoji": "⏳"
             },
             {
               "value": "none",
-              "label": "딱히 없어요"
+              "label": "딱히 없어요",
+              "exclusive": true,
+              "emoji": "😌"
             }
           ]
         },
@@ -255,15 +277,19 @@
           "options": [
             {
               "value": "daily",
-              "label": "매일 발라요"
+              "label": "매일 발라요",
+              "emoji": "🧴",
+              "react": "피부가 고마워해요 🧴"
             },
             {
               "value": "out",
-              "label": "외출할 때만"
+              "label": "외출할 때만",
+              "emoji": "🚪"
             },
             {
               "value": "rare",
-              "label": "거의 안 발라요"
+              "label": "거의 안 발라요",
+              "emoji": "🙅"
             }
           ]
         },
@@ -271,7 +297,7 @@
           "id": "a_puffy",
           "type": "choice",
           "trigger": {
-            "eq": [
+            "includes": [
               "$a_a_goal",
               "puffy"
             ]
@@ -280,15 +306,18 @@
           "options": [
             {
               "value": "rare",
-              "label": "거의 안 부어요"
+              "label": "거의 안 부어요",
+              "emoji": "🙆"
             },
             {
               "value": "sometimes",
-              "label": "가끔 부어요"
+              "label": "가끔 부어요",
+              "emoji": "🫧"
             },
             {
               "value": "often",
-              "label": "자주 부어요"
+              "label": "자주 부어요",
+              "emoji": "🎈"
             }
           ]
         }
@@ -309,7 +338,7 @@
         {
           "id": "acne_care",
           "condition": {
-            "eq": [
+            "includes": [
               "$a_a_skin",
               "acne"
             ]
@@ -318,19 +347,26 @@
         {
           "id": "body_comp",
           "condition": {
-            "in": [
-              "$a_a_goal",
-              [
-                "shape",
-                "tone"
-              ]
+            "any": [
+              {
+                "includes": [
+                  "$a_a_goal",
+                  "shape"
+                ]
+              },
+              {
+                "includes": [
+                  "$a_a_goal",
+                  "tone"
+                ]
+              }
             ]
           }
         },
         {
           "id": "keep_strength",
           "condition": {
-            "eq": [
+            "includes": [
               "$a_a_goal",
               "tone"
             ]
@@ -360,7 +396,11 @@
         }
       ],
       "icon": "✨",
-      "pillar": "beauty"
+      "pillar": "beauty",
+      "did_you_know": {
+        "text": "자외선 차단제를 매일 바른 사람은 4년 반 뒤 피부 노화가 덜 진행됐어요.",
+        "source": "Hughes 외 2013, Ann Intern Med"
+      }
     },
     {
       "id": "health",
@@ -403,15 +443,18 @@
           "options": [
             {
               "value": "normal",
-              "label": "재 봤고 정상이었어요"
+              "label": "재 봤고 정상이었어요",
+              "emoji": "✅"
             },
             {
               "value": "high",
-              "label": "높다는 말을 들었어요"
+              "label": "높다는 말을 들었어요",
+              "emoji": "📈"
             },
             {
               "value": "never",
-              "label": "1년 넘게 안 쟀어요"
+              "label": "1년 넘게 안 쟀어요",
+              "emoji": "❓"
             }
           ]
         },
@@ -443,15 +486,18 @@
           "options": [
             {
               "value": "no",
-              "label": "없어요"
+              "label": "없어요",
+              "emoji": "🙆"
             },
             {
               "value": "yes",
-              "label": "있어요"
+              "label": "있어요",
+              "emoji": "🍬"
             },
             {
               "value": "unknown",
-              "label": "잘 모르겠어요"
+              "label": "잘 모르겠어요",
+              "emoji": "🤷"
             }
           ]
         },
@@ -486,15 +532,18 @@
           "options": [
             {
               "value": "no",
-              "label": "없어요"
+              "label": "없어요",
+              "emoji": "🙆"
             },
             {
               "value": "yes",
-              "label": "있어요"
+              "label": "있어요",
+              "emoji": "📈"
             },
             {
               "value": "unknown",
-              "label": "잘 모르겠어요"
+              "label": "잘 모르겠어요",
+              "emoji": "🤷"
             }
           ]
         },
@@ -524,11 +573,13 @@
           "options": [
             {
               "value": "no",
-              "label": "아니요"
+              "label": "아니요",
+              "emoji": "😴"
             },
             {
               "value": "yes",
-              "label": "네, 자주 그래요"
+              "label": "네, 자주 그래요",
+              "emoji": "🚻"
             }
           ]
         },
@@ -560,15 +611,18 @@
           "options": [
             {
               "value": "no",
-              "label": "아니요"
+              "label": "아니요",
+              "emoji": "🙆‍♀️"
             },
             {
               "value": "yes",
-              "label": "네"
+              "label": "네",
+              "emoji": "😖"
             },
             {
               "value": "skip",
-              "label": "답하지 않을래요"
+              "label": "답하지 않을래요",
+              "emoji": "🤐"
             }
           ]
         },
@@ -598,15 +652,18 @@
           "options": [
             {
               "value": "no",
-              "label": "아니요"
+              "label": "아니요",
+              "emoji": "🙆‍♀️"
             },
             {
               "value": "sometimes",
-              "label": "가끔 있어요"
+              "label": "가끔 있어요",
+              "emoji": "🔥"
             },
             {
               "value": "often",
-              "label": "자주 있어요"
+              "label": "자주 있어요",
+              "emoji": "🔥🔥"
             }
           ]
         },
@@ -636,11 +693,13 @@
           "options": [
             {
               "value": "yes",
-              "label": "있어요"
+              "label": "있어요",
+              "emoji": "🦴"
             },
             {
               "value": "no",
-              "label": "없어요"
+              "label": "없어요",
+              "emoji": "❓"
             }
           ]
         },
@@ -684,19 +743,23 @@
           "options": [
             {
               "value": "yes",
-              "label": "빠짐없이 받고 있어요"
+              "label": "빠짐없이 받고 있어요",
+              "emoji": "✅"
             },
             {
               "value": "some",
-              "label": "일부만 받았어요"
+              "label": "일부만 받았어요",
+              "emoji": "🌓"
             },
             {
               "value": "no",
-              "label": "안 받았어요"
+              "label": "안 받았어요",
+              "emoji": "⏳"
             },
             {
               "value": "unknown",
-              "label": "뭘 받아야 하는지 몰라요"
+              "label": "뭘 받아야 하는지 몰라요",
+              "emoji": "🤷"
             }
           ]
         }
@@ -766,7 +829,11 @@
         }
       ],
       "icon": "❤️",
-      "pillar": "strong"
+      "pillar": "strong",
+      "did_you_know": {
+        "text": "고혈압은 증상이 거의 없어서, 재 보기 전엔 모르는 경우가 많아요.",
+        "source": "대한고혈압학회 진료지침 2022"
+      }
     },
     {
       "id": "fitness",
@@ -784,29 +851,34 @@
       "questions": [
         {
           "id": "p_goal",
-          "type": "choice",
+          "type": "multi",
           "trigger": true,
-          "prompt": "체력에서 가장 아쉬운 건?",
+          "prompt": "체력에서 아쉬운 건?",
           "options": [
             {
               "value": "breath",
-              "label": "금방 숨이 차요"
+              "label": "금방 숨이 차요",
+              "emoji": "😮‍💨"
             },
             {
               "value": "strength",
-              "label": "힘이 약해요"
+              "label": "힘이 약해요",
+              "emoji": "💪"
             },
             {
               "value": "tired",
-              "label": "쉽게 피곤해요"
+              "label": "쉽게 피곤해요",
+              "emoji": "🪫"
             },
             {
               "value": "stiff",
-              "label": "몸이 뻣뻣해요"
+              "label": "몸이 뻣뻣해요",
+              "emoji": "🪵"
             },
             {
               "value": "balance",
-              "label": "균형이 불안해요"
+              "label": "균형이 불안해요",
+              "emoji": "🤸"
             }
           ]
         },
@@ -827,19 +899,24 @@
           "options": [
             {
               "value": "0-4",
-              "label": "0~4개"
+              "label": "0~4개",
+              "emoji": "🐣"
             },
             {
               "value": "5-9",
-              "label": "5~9개"
+              "label": "5~9개",
+              "emoji": "🐥"
             },
             {
               "value": "10-19",
-              "label": "10~19개"
+              "label": "10~19개",
+              "emoji": "🦅"
             },
             {
               "value": "20+",
-              "label": "20개 이상"
+              "label": "20개 이상",
+              "emoji": "🦍",
+              "react": "상체 근력 탄탄 🦍"
             }
           ],
           "hint": "지금 바로 해 봐도 좋아요."
@@ -860,19 +937,23 @@
           "options": [
             {
               "value": "<8",
-              "label": "8번 미만"
+              "label": "8번 미만",
+              "emoji": "🐢"
             },
             {
               "value": "8-11",
-              "label": "8~11번"
+              "label": "8~11번",
+              "emoji": "🚶"
             },
             {
               "value": "12-15",
-              "label": "12~15번"
+              "label": "12~15번",
+              "emoji": "🏃"
             },
             {
               "value": "16+",
-              "label": "16번 이상"
+              "label": "16번 이상",
+              "emoji": "🚀"
             }
           ],
           "hint": "지금 30초만 해 보세요. 다리 근력을 보는 간단한 검사예요."
@@ -892,7 +973,7 @@
                 ]
               },
               {
-                "eq": [
+                "includes": [
                   "$a_p_goal",
                   "balance"
                 ]
@@ -903,11 +984,14 @@
           "options": [
             {
               "value": "yes",
-              "label": "할 수 있어요"
+              "label": "할 수 있어요",
+              "emoji": "🦩",
+              "react": "균형 감각 좋아요 🦩"
             },
             {
               "value": "no",
-              "label": "어려워요"
+              "label": "어려워요",
+              "emoji": "🫨"
             }
           ],
           "hint": "벽 옆에서 안전하게 해 보세요."
@@ -920,15 +1004,18 @@
           "options": [
             {
               "value": "rare",
-              "label": "거의 없어요"
+              "label": "거의 없어요",
+              "emoji": "⚡"
             },
             {
               "value": "sometimes",
-              "label": "가끔요"
+              "label": "가끔요",
+              "emoji": "🔋"
             },
             {
               "value": "often",
-              "label": "자주요"
+              "label": "자주요",
+              "emoji": "🪫"
             }
           ]
         }
@@ -970,7 +1057,7 @@
         {
           "id": "interval_walk",
           "condition": {
-            "eq": [
+            "includes": [
               "$a_p_goal",
               "breath"
             ]
@@ -979,7 +1066,7 @@
         {
           "id": "cardio_build",
           "condition": {
-            "eq": [
+            "includes": [
               "$a_p_goal",
               "breath"
             ]
@@ -988,7 +1075,7 @@
         {
           "id": "stretch_routine",
           "condition": {
-            "eq": [
+            "includes": [
               "$a_p_goal",
               "stiff"
             ]
@@ -1005,7 +1092,11 @@
         }
       ],
       "icon": "💪",
-      "pillar": "strong"
+      "pillar": "strong",
+      "did_you_know": {
+        "text": "한 발로 10초 서기가 어려운 중장년층은 건강 지표가 더 나빴어요.",
+        "source": "Araujo 외 2022, BJSM"
+      }
     },
     {
       "id": "sleep",
@@ -1080,17 +1171,21 @@
             {
               "value": "yes",
               "label": "네",
-              "score": 40
+              "score": 40,
+              "emoji": "🐻",
+              "react": "코골이도 중요한 신호예요. 잘 알려줬어요"
             },
             {
               "value": "no",
               "label": "아니요",
-              "score": 100
+              "score": 100,
+              "emoji": "🤫"
             },
             {
               "value": "unknown",
               "label": "잘 모르겠어요",
-              "score": 80
+              "score": 80,
+              "emoji": "🤷"
             }
           ]
         },
@@ -1103,12 +1198,14 @@
             {
               "value": "yes",
               "label": "자주 그래요",
-              "score": 30
+              "score": 30,
+              "emoji": "😪"
             },
             {
               "value": "no",
               "label": "거의 없어요",
-              "score": 100
+              "score": 100,
+              "emoji": "👀"
             }
           ]
         },
@@ -1121,45 +1218,52 @@
             {
               "value": "once",
               "label": "한 번에 일어나요",
-              "score": 100
+              "score": 100,
+              "emoji": "⏰"
             },
             {
               "value": "few",
               "label": "한두 번 미뤄요",
-              "score": 65
+              "score": 65,
+              "emoji": "😅"
             },
             {
               "value": "many",
               "label": "여러 번 미뤄요",
-              "score": 25
+              "score": 25,
+              "emoji": "🔁"
             }
           ]
         },
         {
           "id": "f_prebed",
-          "type": "choice",
+          "type": "multi",
           "trigger": true,
           "prompt": "자기 전 1시간, 주로 뭘 하나요?",
           "options": [
             {
               "value": "phone",
               "label": "폰 보기",
-              "score": 40
+              "score": 40,
+              "emoji": "📱"
             },
             {
               "value": "video",
               "label": "영상 보기",
-              "score": 50
+              "score": 50,
+              "emoji": "📺"
             },
             {
               "value": "work",
               "label": "일·공부",
-              "score": 40
+              "score": 40,
+              "emoji": "💻"
             },
             {
               "value": "rest",
               "label": "책 읽기·쉬기",
-              "score": 100
+              "score": 100,
+              "emoji": "📖"
             }
           ]
         },
@@ -1173,58 +1277,68 @@
               "value": "none",
               "label": "거의 안 봐요",
               "score": 100,
-              "say": "거의 안"
+              "say": "거의 안",
+              "emoji": "🙅"
             },
             {
               "value": "15",
               "label": "15분 이내",
               "score": 75,
-              "say": "15분쯤"
+              "say": "15분쯤",
+              "emoji": "📱"
             },
             {
               "value": "30",
               "label": "30분쯤",
               "score": 45,
-              "say": "30분쯤"
+              "say": "30분쯤",
+              "emoji": "📱📱"
             },
             {
               "value": "60",
               "label": "1시간 넘게",
               "score": 15,
-              "say": "1시간 넘게"
+              "say": "1시간 넘게",
+              "emoji": "📱📱📱"
             }
           ]
         },
         {
           "id": "d_room",
-          "type": "choice",
+          "type": "multi",
           "trigger": true,
-          "prompt": "잘 때 방은 어떤가요?",
+          "prompt": "잠자는 방에서 신경 쓰이는 게 있나요?",
           "options": [
             {
               "value": "good",
-              "label": "어둡고 조용해요",
-              "score": 100
+              "label": "없어요, 어둡고 조용해요",
+              "exclusive": true,
+              "penalty": 0,
+              "emoji": "🌑"
             },
             {
               "value": "light",
-              "label": "빛이 좀 들어와요",
-              "score": 55,
-              "say": "방에 빛이 들어온다면,"
+              "label": "빛이 들어와요",
+              "short": "빛",
+              "penalty": 25,
+              "emoji": "💡"
             },
             {
               "value": "noise",
               "label": "소음이 있어요",
-              "score": 55,
-              "say": "방이 시끄럽다면,"
+              "short": "소음",
+              "penalty": 25,
+              "emoji": "🔊"
             },
             {
               "value": "temp",
               "label": "덥거나 추워요",
-              "score": 55,
-              "say": "방이 덥거나 춥다면,"
+              "short": "온도",
+              "penalty": 25,
+              "emoji": "🌡️"
             }
-          ]
+          ],
+          "multi_scoring": "penalty"
         }
       ],
       "actions": [
@@ -1250,9 +1364,18 @@
         {
           "id": "room_setup",
           "condition": {
-            "gte": [
-              "$d_room_idx",
-              1
+            "all": [
+              {
+                "has": "$a_d_room"
+              },
+              {
+                "not": {
+                  "includes": [
+                    "$a_d_room",
+                    "good"
+                  ]
+                }
+              }
             ]
           }
         },
@@ -1277,12 +1400,19 @@
         {
           "id": "phone_down",
           "condition": {
-            "in": [
-              "$a_f_prebed",
-              [
-                "phone",
-                "video"
-              ]
+            "any": [
+              {
+                "includes": [
+                  "$a_f_prebed",
+                  "phone"
+                ]
+              },
+              {
+                "includes": [
+                  "$a_f_prebed",
+                  "video"
+                ]
+              }
             ]
           }
         },
@@ -1307,7 +1437,11 @@
         }
       ],
       "icon": "🌙",
-      "pillar": "mind"
+      "pillar": "mind",
+      "did_you_know": {
+        "text": "잠을 몇 시간 자느냐보다 얼마나 규칙적으로 자느냐가 건강과 더 관련이 컸어요.",
+        "source": "Windred 외 2024, SLEEP"
+      }
     },
     {
       "id": "activity",
@@ -1347,39 +1481,44 @@
       "questions": [
         {
           "id": "f_noex",
-          "type": "choice",
+          "type": "multi",
           "trigger": {
             "eq": [
               "$c9_idx",
               0
             ]
           },
-          "prompt": "운동을 못 하는 가장 큰 이유는?",
+          "prompt": "운동을 못 하는 이유는?",
           "options": [
             {
               "value": "time",
               "label": "시간이 없어요",
-              "score": 50
+              "score": 50,
+              "emoji": "⏳"
             },
             {
               "value": "lazy",
               "label": "귀찮아요",
-              "score": 50
+              "score": 50,
+              "emoji": "🛋️"
             },
             {
               "value": "knowhow",
               "label": "뭘 해야 할지 몰라요",
-              "score": 50
+              "score": 50,
+              "emoji": "🤔"
             },
             {
               "value": "stamina",
               "label": "체력이 부족해요",
-              "score": 50
+              "score": 50,
+              "emoji": "🔋"
             },
             {
               "value": "pain",
               "label": "아픈 데가 있어요",
-              "score": 50
+              "score": 50,
+              "emoji": "🩹"
             }
           ],
           "unscored": true
@@ -1393,22 +1532,26 @@
             {
               "value": "<15",
               "label": "15분이 안 돼요",
-              "score": 15
+              "score": 15,
+              "emoji": "🐌"
             },
             {
               "value": "15-30",
               "label": "15~30분",
-              "score": 50
+              "score": 50,
+              "emoji": "🚶"
             },
             {
               "value": "30-60",
               "label": "30분~1시간",
-              "score": 85
+              "score": 85,
+              "emoji": "🚶‍♀️"
             },
             {
               "value": "60+",
               "label": "1시간 넘게",
-              "score": 100
+              "score": 100,
+              "emoji": "🥾"
             }
           ]
         },
@@ -1421,22 +1564,28 @@
             {
               "value": "easy",
               "label": "거뜬해요",
-              "score": 100
+              "score": 100,
+              "emoji": "😎",
+              "react": "심폐 체력 좋아요 😎"
             },
             {
               "value": "bit",
               "label": "숨이 조금 차요",
-              "score": 70
+              "score": 70,
+              "emoji": "😮‍💨"
             },
             {
               "value": "hard",
               "label": "숨이 많이 차서 쉬어요",
-              "score": 30
+              "score": 30,
+              "emoji": "🥵"
             },
             {
               "value": "avoid",
               "label": "아예 피해요",
-              "score": 15
+              "score": 15,
+              "emoji": "🛗",
+              "react": "엘리베이터 사랑, 이해해요 🛗"
             }
           ]
         },
@@ -1449,17 +1598,20 @@
             {
               "value": "0",
               "label": "거의 안 해요",
-              "score": 30
+              "score": 30,
+              "emoji": "🪵"
             },
             {
               "value": "1-2",
               "label": "1~2번",
-              "score": 70
+              "score": 70,
+              "emoji": "🧘"
             },
             {
               "value": "3+",
               "label": "3번 이상",
-              "score": 100
+              "score": 100,
+              "emoji": "🤸"
             }
           ]
         },
@@ -1472,22 +1624,26 @@
             {
               "value": "rare",
               "label": "거의 없어요",
-              "score": 100
+              "score": 100,
+              "emoji": "🙆"
             },
             {
               "value": "sometimes",
               "label": "가끔 있어요",
-              "score": 70
+              "score": 70,
+              "emoji": "😣"
             },
             {
               "value": "often",
               "label": "자주 아파요",
-              "score": 35
+              "score": 35,
+              "emoji": "😖"
             },
             {
               "value": "daily",
               "label": "일상에 지장이 있을 정도예요",
-              "score": 10
+              "score": 10,
+              "emoji": "🆘"
             }
           ]
         }
@@ -1558,7 +1714,11 @@
         }
       ],
       "icon": "🏃",
-      "pillar": "strong"
+      "pillar": "strong",
+      "did_you_know": {
+        "text": "주말에 몰아서 운동해도 일주일에 150분을 채우면 효과는 비슷했어요.",
+        "source": "dos Santos 외 2022, JAMA Intern Med"
+      }
     },
     {
       "id": "nutrition",
@@ -1638,22 +1798,26 @@
             {
               "value": "appetite",
               "label": "입맛이 없어요",
-              "score": 50
+              "score": 50,
+              "emoji": "😶"
             },
             {
               "value": "time",
               "label": "시간이 없어요",
-              "score": 50
+              "score": 50,
+              "emoji": "⏳"
             },
             {
               "value": "diet",
               "label": "다이어트 중이에요",
-              "score": 50
+              "score": 50,
+              "emoji": "🥗"
             },
             {
               "value": "never",
               "label": "원래 안 먹어요",
-              "score": 50
+              "score": 50,
+              "emoji": "🙅"
             }
           ],
           "unscored": true
@@ -1667,17 +1831,20 @@
             {
               "value": "<=3",
               "label": "3잔 이하",
-              "score": 30
+              "score": 30,
+              "emoji": "🥤"
             },
             {
               "value": "4-6",
               "label": "4~6잔",
-              "score": 75
+              "score": 75,
+              "emoji": "💧"
             },
             {
               "value": "7+",
               "label": "7잔 이상",
-              "score": 100
+              "score": 100,
+              "emoji": "💧💧"
             }
           ]
         },
@@ -1691,25 +1858,30 @@
               "value": "rare",
               "label": "거의 안 마셔요",
               "score": 100,
-              "say": "거의 안"
+              "say": "거의 안",
+              "emoji": "🙅",
+              "react": "단 음료를 참는 것, 생각보다 어려운 일이에요 👏"
             },
             {
               "value": "1-3",
               "label": "1~3번",
               "score": 70,
-              "say": "일주일에 1~3번"
+              "say": "일주일에 1~3번",
+              "emoji": "🥤"
             },
             {
               "value": "4-6",
               "label": "4~6번",
               "score": 35,
-              "say": "일주일에 4~6번"
+              "say": "일주일에 4~6번",
+              "emoji": "🥤🥤"
             },
             {
               "value": "daily",
               "label": "매일",
               "score": 10,
-              "say": "매일"
+              "say": "매일",
+              "emoji": "🧋"
             }
           ]
         },
@@ -1723,25 +1895,29 @@
               "value": "0-1",
               "label": "0~1번",
               "score": 100,
-              "say": "거의 안"
+              "say": "거의 안",
+              "emoji": "🙅"
             },
             {
               "value": "2-3",
               "label": "2~3번",
               "score": 70,
-              "say": "일주일에 2~3번"
+              "say": "일주일에 2~3번",
+              "emoji": "🍜"
             },
             {
               "value": "4-6",
               "label": "4~6번",
               "score": 35,
-              "say": "일주일에 4~6번"
+              "say": "일주일에 4~6번",
+              "emoji": "🍔"
             },
             {
               "value": "daily",
               "label": "거의 매일",
               "score": 10,
-              "say": "거의 매일"
+              "say": "거의 매일",
+              "emoji": "🌭"
             }
           ]
         },
@@ -1754,22 +1930,26 @@
             {
               "value": "0-2",
               "label": "0~2끼",
-              "score": 100
+              "score": 100,
+              "emoji": "🏠"
             },
             {
               "value": "3-5",
               "label": "3~5끼",
-              "score": 75
+              "score": 75,
+              "emoji": "🛵"
             },
             {
               "value": "6-9",
               "label": "6~9끼",
-              "score": 45
+              "score": 45,
+              "emoji": "🛵🛵"
             },
             {
               "value": "10+",
               "label": "10끼 이상",
-              "score": 25
+              "score": 25,
+              "emoji": "📦"
             }
           ]
         },
@@ -1782,17 +1962,21 @@
             {
               "value": "little",
               "label": "거의 안 먹어요",
-              "score": 100
+              "score": 100,
+              "emoji": "🥄"
             },
             {
               "value": "half",
               "label": "반쯤 먹어요",
-              "score": 65
+              "score": 65,
+              "emoji": "🍲"
             },
             {
               "value": "all",
               "label": "거의 다 먹어요",
-              "score": 25
+              "score": 25,
+              "emoji": "🍲🔥",
+              "react": "국물 러버 🍲 체크해 둘게요"
             }
           ]
         },
@@ -1805,17 +1989,20 @@
             {
               "value": "rare",
               "label": "거의 안 먹어요",
-              "score": 35
+              "score": 35,
+              "emoji": "🍚"
             },
             {
               "value": "sometimes",
               "label": "가끔 먹어요",
-              "score": 70
+              "score": 70,
+              "emoji": "🌾"
             },
             {
               "value": "mostly",
               "label": "주로 먹어요",
-              "score": 100
+              "score": 100,
+              "emoji": "🌾🌾"
             }
           ]
         },
@@ -1828,17 +2015,20 @@
             {
               "value": "same",
               "label": "비슷해요",
-              "score": 100
+              "score": 100,
+              "emoji": "📅"
             },
             {
               "value": "bit",
               "label": "조금 달라요",
-              "score": 65
+              "score": 65,
+              "emoji": "🕐"
             },
             {
               "value": "varies",
               "label": "매일 달라요",
-              "score": 30
+              "score": 30,
+              "emoji": "🎲"
             }
           ]
         },
@@ -1851,17 +2041,21 @@
             {
               "value": "<10",
               "label": "10분이 안 돼요",
-              "score": 35
+              "score": 35,
+              "emoji": "⚡",
+              "react": "번개 식사 ⚡ 결과에서 이유를 알려드릴게요"
             },
             {
               "value": "10-20",
               "label": "10~20분",
-              "score": 75
+              "score": 75,
+              "emoji": "🍽️"
             },
             {
               "value": "20+",
               "label": "20분 넘게",
-              "score": 100
+              "score": 100,
+              "emoji": "🐢"
             }
           ]
         },
@@ -1874,17 +2068,20 @@
             {
               "value": "rare",
               "label": "거의 안 먹어요",
-              "score": 100
+              "score": 100,
+              "emoji": "🙅"
             },
             {
               "value": "1",
               "label": "1번",
-              "score": 65
+              "score": 65,
+              "emoji": "🍪"
             },
             {
               "value": "2+",
               "label": "2번 이상",
-              "score": 30
+              "score": 30,
+              "emoji": "🍰"
             }
           ]
         },
@@ -1897,17 +2094,20 @@
             {
               "value": "rare",
               "label": "거의 안 먹어요",
-              "score": 35
+              "score": 35,
+              "emoji": "🙅"
             },
             {
               "value": "1",
               "label": "주 1번쯤",
-              "score": 70
+              "score": 70,
+              "emoji": "🐟"
             },
             {
               "value": "2+",
               "label": "주 2번 이상",
-              "score": 100
+              "score": 100,
+              "emoji": "🐟🐟"
             }
           ]
         }
@@ -2023,7 +2223,11 @@
         }
       ],
       "icon": "🥗",
-      "pillar": "beauty"
+      "pillar": "beauty",
+      "did_you_know": {
+        "text": "콜라 한 캔(250ml)에는 각설탕 7개 정도의 당이 들어 있어요.",
+        "source": "WHO 당류 섭취 지침 2015 참고"
+      }
     },
     {
       "id": "mind",
@@ -2078,12 +2282,15 @@
             {
               "value": "yes",
               "label": "네, 많았어요",
-              "score": 10
+              "score": 10,
+              "emoji": "🌧️",
+              "react": "말해 줘서 고마워요. 결과에서 도움 받을 곳도 알려드릴게요"
             },
             {
               "value": "no",
               "label": "아니요",
-              "score": 100
+              "score": 100,
+              "emoji": "🌤️"
             }
           ]
         },
@@ -2096,22 +2303,26 @@
             {
               "value": "rare",
               "label": "거의 없어요",
-              "score": 100
+              "score": 100,
+              "emoji": "😌"
             },
             {
               "value": "some",
               "label": "며칠 있었어요",
-              "score": 70
+              "score": 70,
+              "emoji": "😕"
             },
             {
               "value": "half",
               "label": "절반 넘게요",
-              "score": 30
+              "score": 30,
+              "emoji": "😟"
             },
             {
               "value": "daily",
               "label": "거의 매일요",
-              "score": 10
+              "score": 10,
+              "emoji": "😰"
             }
           ]
         },
@@ -2124,22 +2335,26 @@
             {
               "value": "rare",
               "label": "거의 없어요",
-              "score": 100
+              "score": 100,
+              "emoji": "⚡"
             },
             {
               "value": "some",
               "label": "며칠 있었어요",
-              "score": 70
+              "score": 70,
+              "emoji": "🔋"
             },
             {
               "value": "half",
               "label": "절반 넘게요",
-              "score": 35
+              "score": 35,
+              "emoji": "🪫"
             },
             {
               "value": "daily",
               "label": "거의 매일요",
-              "score": 15
+              "score": 15,
+              "emoji": "🪫🪫"
             }
           ]
         },
@@ -2152,22 +2367,26 @@
             {
               "value": "rare",
               "label": "거의 없어요",
-              "score": 100
+              "score": 100,
+              "emoji": "🏖️"
             },
             {
               "value": "sometimes",
               "label": "가끔요",
-              "score": 75
+              "score": 75,
+              "emoji": "💭"
             },
             {
               "value": "often",
               "label": "자주요",
-              "score": 40
+              "score": 40,
+              "emoji": "💼"
             },
             {
               "value": "always",
               "label": "거의 늘 그래요",
-              "score": 15
+              "score": 15,
+              "emoji": "🔁"
             }
           ]
         },
@@ -2180,17 +2399,21 @@
             {
               "value": "yes",
               "label": "있어요",
-              "score": 100
+              "score": 100,
+              "emoji": "🤝",
+              "react": "든든한 사람이 있다는 건 큰 힘이에요 🤝"
             },
             {
               "value": "unsure",
               "label": "잘 모르겠어요",
-              "score": 55
+              "score": 55,
+              "emoji": "🤔"
             },
             {
               "value": "no",
               "label": "없어요",
-              "score": 20
+              "score": 20,
+              "emoji": "🫥"
             }
           ]
         },
@@ -2203,22 +2426,26 @@
             {
               "value": "<1",
               "label": "거의 없어요",
-              "score": 20
+              "score": 20,
+              "emoji": "⏳"
             },
             {
               "value": "1-2",
               "label": "1~2시간",
-              "score": 55
+              "score": 55,
+              "emoji": "🎧"
             },
             {
               "value": "3-5",
               "label": "3~5시간",
-              "score": 85
+              "score": 85,
+              "emoji": "🎨"
             },
             {
               "value": "6+",
               "label": "6시간 이상",
-              "score": 100
+              "score": 100,
+              "emoji": "🎉"
             }
           ]
         },
@@ -2231,60 +2458,71 @@
             {
               "value": "none",
               "label": "거의 없어요",
-              "score": 20
+              "score": 20,
+              "emoji": "🏙️"
             },
             {
               "value": "<1",
               "label": "1시간이 안 돼요",
-              "score": 45
+              "score": 45,
+              "emoji": "🌱"
             },
             {
               "value": "1-2",
               "label": "1~2시간",
-              "score": 75
+              "score": 75,
+              "emoji": "🌳"
             },
             {
               "value": "2+",
               "label": "2시간 넘게",
-              "score": 100
+              "score": 100,
+              "emoji": "⛰️",
+              "react": "자연 충전 만렙 ⛰️"
             }
           ]
         },
         {
           "id": "f_coping",
-          "type": "choice",
+          "type": "multi",
           "trigger": true,
           "prompt": "스트레스는 주로 어떻게 푸나요?",
           "options": [
             {
               "value": "eat",
               "label": "먹기",
-              "score": 40
+              "score": 40,
+              "emoji": "🍫"
             },
             {
               "value": "alcohol",
               "label": "술",
-              "score": 25
+              "score": 25,
+              "emoji": "🍺"
             },
             {
               "value": "sleep",
               "label": "잠",
-              "score": 60
+              "score": 60,
+              "emoji": "😴"
             },
             {
               "value": "exercise",
               "label": "운동",
-              "score": 100
+              "score": 100,
+              "emoji": "🏃"
             },
             {
               "value": "people",
               "label": "사람 만나기",
-              "score": 90
+              "score": 90,
+              "emoji": "🗣️"
             },
             {
               "value": "endure",
               "label": "그냥 참기",
-              "score": 30
+              "score": 30,
+              "emoji": "😶"
             }
           ]
         }
@@ -2348,13 +2586,25 @@
         {
           "id": "stress_relief",
           "condition": {
-            "in": [
-              "$a_f_coping",
-              [
-                "eat",
-                "alcohol",
-                "endure"
-              ]
+            "any": [
+              {
+                "includes": [
+                  "$a_f_coping",
+                  "eat"
+                ]
+              },
+              {
+                "includes": [
+                  "$a_f_coping",
+                  "alcohol"
+                ]
+              },
+              {
+                "includes": [
+                  "$a_f_coping",
+                  "endure"
+                ]
+              }
             ]
           }
         },
@@ -2376,7 +2626,11 @@
         "care": "많이 지쳐 있어요"
       },
       "icon": "🧘",
-      "pillar": "mind"
+      "pillar": "mind",
+      "did_you_know": {
+        "text": "자연에서 일주일에 2시간을 보낸 사람이 건강과 행복감을 더 높게 답했어요.",
+        "source": "White 외 2019, Sci Rep"
+      }
     },
     {
       "id": "substances",
@@ -2415,22 +2669,27 @@
             {
               "value": "none",
               "label": "안 피워요",
-              "score": 100
+              "score": 100,
+              "emoji": "🚭"
             },
             {
               "value": "quit",
               "label": "끊었어요",
-              "score": 90
+              "score": 90,
+              "emoji": "🏆",
+              "react": "금연 성공, 진짜 대단해요 🏆"
             },
             {
               "value": "sometimes",
               "label": "가끔 피워요",
-              "score": 25
+              "score": 25,
+              "emoji": "🚬"
             },
             {
               "value": "daily",
               "label": "매일 피워요",
-              "score": 0
+              "score": 0,
+              "emoji": "🚬🚬"
             }
           ]
         },
@@ -2444,25 +2703,30 @@
               "value": "none",
               "label": "거의 안 마셔요",
               "score": 100,
-              "say": "거의 안 마시면"
+              "say": "거의 안 마시면",
+              "emoji": "🧃",
+              "react": "간이 고마워하고 있어요 🧃"
             },
             {
               "value": "<=1",
               "label": "주 1번 이하",
               "score": 85,
-              "say": "주 1번 이하로 마시면"
+              "say": "주 1번 이하로 마시면",
+              "emoji": "🍷"
             },
             {
               "value": "2-3",
               "label": "주 2~3번",
               "score": 50,
-              "say": "주 2~3번 마시면"
+              "say": "주 2~3번 마시면",
+              "emoji": "🍻"
             },
             {
               "value": "4+",
               "label": "주 4번 이상",
               "score": 15,
-              "say": "주 4번 넘게 마시면"
+              "say": "주 4번 넘게 마시면",
+              "emoji": "🍾"
             }
           ]
         },
@@ -2484,22 +2748,26 @@
             {
               "value": "1-2",
               "label": "1~2잔",
-              "score": 100
+              "score": 100,
+              "emoji": "🍶"
             },
             {
               "value": "half",
               "label": "소주 반 병쯤",
-              "score": 65
+              "score": 65,
+              "emoji": "🍶🍶"
             },
             {
               "value": "bottle",
               "label": "소주 한 병쯤",
-              "score": 30
+              "score": 30,
+              "emoji": "🍾"
             },
             {
               "value": "more",
               "label": "그 이상",
-              "score": 10
+              "score": 10,
+              "emoji": "🍾🍾"
             }
           ],
           "depth": 2
@@ -2522,22 +2790,26 @@
             {
               "value": "never",
               "label": "없어요",
-              "score": 100
+              "score": 100,
+              "emoji": "🙅"
             },
             {
               "value": "<monthly",
               "label": "한 달에 1번이 안 돼요",
-              "score": 70
+              "score": 70,
+              "emoji": "🗓️"
             },
             {
               "value": "monthly",
               "label": "한 달에 1~3번",
-              "score": 40
+              "score": 40,
+              "emoji": "🍻"
             },
             {
               "value": "weekly",
               "label": "일주일에 1번 이상",
-              "score": 10
+              "score": 10,
+              "emoji": "🍻🍻"
             }
           ],
           "hint": "맥주 한 캔(355ml)은 소주 2잔쯤이에요. 남성 7잔 ≈ 맥주 3~4캔, 여성 5잔 ≈ 맥주 2~3캔.",
@@ -2552,27 +2824,32 @@
             {
               "value": "0",
               "label": "안 마셔요",
-              "score": 100
+              "score": 100,
+              "emoji": "🙅"
             },
             {
               "value": "1",
               "label": "1잔",
-              "score": 100
+              "score": 100,
+              "emoji": "☕"
             },
             {
               "value": "2",
               "label": "2잔",
-              "score": 85
+              "score": 85,
+              "emoji": "☕☕"
             },
             {
               "value": "3",
               "label": "3잔",
-              "score": 60
+              "score": 60,
+              "emoji": "☕☕☕"
             },
             {
               "value": "4+",
               "label": "4잔 이상",
-              "score": 25
+              "score": 25,
+              "emoji": "☕🔥"
             }
           ]
         }
@@ -2622,7 +2899,11 @@
         }
       ],
       "icon": "🚭",
-      "pillar": "strong"
+      "pillar": "strong",
+      "did_you_know": {
+        "text": "커피 전문점 아메리카노 한 잔의 카페인은 보통 100~200mg이고, 성인 하루 권고량은 400mg이에요.",
+        "source": "식품의약품안전처"
+      }
     },
     {
       "id": "body",
@@ -2677,19 +2958,22 @@
               "value": "none",
               "label": "거의 없어요",
               "score": 30,
-              "say": "햇빛을 거의 못 보는데"
+              "say": "햇빛을 거의 못 보는데",
+              "emoji": "🌑"
             },
             {
               "value": "lt30",
               "label": "30분이 안 돼요",
               "score": 60,
-              "say": "햇빛을 하루 30분도 못 보는데"
+              "say": "햇빛을 하루 30분도 못 보는데",
+              "emoji": "⛅"
             },
             {
               "value": "30+",
               "label": "30분 넘어요",
               "score": 100,
-              "say": "햇빛은 충분히 보지만"
+              "say": "햇빛은 충분히 보지만",
+              "emoji": "☀️"
             }
           ]
         },
@@ -2702,22 +2986,27 @@
             {
               "value": "<1y",
               "label": "1년 안",
-              "score": 100
+              "score": 100,
+              "emoji": "✅",
+              "react": "검진 챙기는 사람, 멋져요 ✅"
             },
             {
               "value": "1-2y",
               "label": "1~2년 전",
-              "score": 85
+              "score": 85,
+              "emoji": "🗓️"
             },
             {
               "value": "2y+",
               "label": "2년 넘었어요",
-              "score": 35
+              "score": 35,
+              "emoji": "⏳"
             },
             {
               "value": "never",
               "label": "받은 적 없어요",
-              "score": 15
+              "score": 15,
+              "emoji": "❓"
             }
           ]
         },
@@ -2730,17 +3019,20 @@
             {
               "value": "<1y",
               "label": "1년 안",
-              "score": 100
+              "score": 100,
+              "emoji": "😁"
             },
             {
               "value": "1-2y",
               "label": "1~2년 전",
-              "score": 65
+              "score": 65,
+              "emoji": "🦷"
             },
             {
               "value": "2y+",
               "label": "2년 넘었어요",
-              "score": 30
+              "score": 30,
+              "emoji": "⏳"
             }
           ]
         },
@@ -2753,17 +3045,20 @@
             {
               "value": "yes",
               "label": "있어요",
-              "score": 50
+              "score": 50,
+              "emoji": "👪"
             },
             {
               "value": "no",
               "label": "없어요",
-              "score": 100
+              "score": 100,
+              "emoji": "🙆"
             },
             {
               "value": "unknown",
               "label": "잘 모르겠어요",
-              "score": 75
+              "score": 75,
+              "emoji": "🤷"
             }
           ],
           "unscored": true
@@ -2777,12 +3072,14 @@
             {
               "value": "yes",
               "label": "있어요, 수치를 넣을게요",
-              "score": 50
+              "score": 50,
+              "emoji": "📄"
             },
             {
               "value": "no",
               "label": "지금은 건너뛸게요",
-              "score": 50
+              "score": 50,
+              "emoji": "⏭️"
             }
           ],
           "hint": "혈압·혈당·콜레스테롤 수치를 넣으면 기준에 맞춰 해석해 드려요.",
@@ -2815,17 +3112,20 @@
             {
               "value": "yes",
               "label": "네",
-              "score": 50
+              "score": 50,
+              "emoji": "🩸"
             },
             {
               "value": "no",
               "label": "아니요",
-              "score": 50
+              "score": 50,
+              "emoji": "🙆‍♀️"
             },
             {
               "value": "skip",
               "label": "답하지 않을래요",
-              "score": 50
+              "score": 50,
+              "emoji": "🤐"
             }
           ],
           "optional": true,
@@ -2840,12 +3140,14 @@
             {
               "value": "none",
               "label": "없어요",
-              "score": 50
+              "score": 50,
+              "emoji": "🙆"
             },
             {
               "value": "meds",
               "label": "있어요",
-              "score": 50
+              "score": 50,
+              "emoji": "💊"
             }
           ],
           "final": true,
@@ -2916,7 +3218,11 @@
         }
       ],
       "icon": "🩺",
-      "pillar": "strong"
+      "pillar": "strong",
+      "did_you_know": {
+        "text": "국가 암검진과 예방접종은 대부분 무료이거나 본인 부담이 적어요.",
+        "source": "국민건강보험공단"
+      }
     }
   ],
   "pillars": {

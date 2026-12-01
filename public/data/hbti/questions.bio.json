@@ -9,15 +9,18 @@
       "options": [
         {
           "value": "m",
-          "label": "남성"
+          "label": "남성",
+          "emoji": "🙋‍♂️"
         },
         {
           "value": "f",
-          "label": "여성"
+          "label": "여성",
+          "emoji": "🙋‍♀️"
         },
         {
           "value": "na",
-          "label": "밝히지 않을래요"
+          "label": "밝히지 않을래요",
+          "emoji": "🤐"
         }
       ]
     },
@@ -29,27 +32,33 @@
       "options": [
         {
           "value": "10",
-          "label": "10대"
+          "label": "10대",
+          "emoji": "🎒"
         },
         {
           "value": "20",
-          "label": "20대"
+          "label": "20대",
+          "emoji": "🎓"
         },
         {
           "value": "30",
-          "label": "30대"
+          "label": "30대",
+          "emoji": "💼"
         },
         {
           "value": "40",
-          "label": "40대"
+          "label": "40대",
+          "emoji": "🏡"
         },
         {
           "value": "50",
-          "label": "50대"
+          "label": "50대",
+          "emoji": "🌳"
         },
         {
           "value": "60",
-          "label": "60대 이상"
+          "label": "60대 이상",
+          "emoji": "🌅"
         }
       ]
     },
@@ -67,11 +76,13 @@
       "options": [
         {
           "value": "yes",
-          "label": "네"
+          "label": "네",
+          "emoji": "👍"
         },
         {
           "value": "no",
-          "label": "아니요"
+          "label": "아니요",
+          "emoji": "🙅"
         }
       ]
     },
@@ -92,31 +103,38 @@
         {
           "value": "none",
           "label": "해당 없어요",
-          "exclusive": true
+          "exclusive": true,
+          "emoji": "🙆"
         },
         {
           "value": "htn",
-          "label": "고혈압"
+          "label": "고혈압",
+          "emoji": "🩸"
         },
         {
           "value": "dm",
-          "label": "당뇨병"
+          "label": "당뇨병",
+          "emoji": "🍬"
         },
         {
           "value": "lipid",
-          "label": "고지혈증(이상지질혈증)"
+          "label": "고지혈증(이상지질혈증)",
+          "emoji": "🧈"
         },
         {
           "value": "heart",
-          "label": "심장질환·뇌졸중"
+          "label": "심장질환·뇌졸중",
+          "emoji": "🫀"
         },
         {
           "value": "liver",
-          "label": "지방간·간질환"
+          "label": "지방간·간질환",
+          "emoji": "🫁"
         },
         {
           "value": "other",
-          "label": "기타 만성질환"
+          "label": "기타 만성질환",
+          "emoji": "📋"
         }
       ]
     },
@@ -128,11 +146,13 @@
       "options": [
         {
           "value": "no",
-          "label": "없어요"
+          "label": "없어요",
+          "emoji": "🙆"
         },
         {
           "value": "yes",
-          "label": "있어요"
+          "label": "있어요",
+          "emoji": "⚠️"
         }
       ]
     },
@@ -164,15 +184,18 @@
       "options": [
         {
           "value": "no",
-          "label": "아니요"
+          "label": "아니요",
+          "emoji": "🙅‍♀️"
         },
         {
           "value": "pregnant",
-          "label": "임신 중이에요"
+          "label": "임신 중이에요",
+          "emoji": "🤰"
         },
         {
           "value": "nursing",
-          "label": "수유 중이에요"
+          "label": "수유 중이에요",
+          "emoji": "🍼"
         }
       ]
     },
@@ -230,23 +253,28 @@
       "options": [
         {
           "value": "employee",
-          "label": "직장인"
+          "label": "직장인",
+          "emoji": "💼"
         },
         {
           "value": "student",
-          "label": "학생"
+          "label": "학생",
+          "emoji": "🎒"
         },
         {
           "value": "freelance",
-          "label": "프리랜서"
+          "label": "프리랜서",
+          "emoji": "💻"
         },
         {
           "value": "none",
-          "label": "쉬는 중 (구직·휴식)"
+          "label": "쉬는 중 (구직·휴식)",
+          "emoji": "🌿"
         },
         {
           "value": "other",
-          "label": "기타"
+          "label": "기타",
+          "emoji": "🌀"
         }
       ]
     },
@@ -264,19 +292,23 @@
       "options": [
         {
           "value": "office",
-          "label": "사무직"
+          "label": "사무직",
+          "emoji": "🖥️"
         },
         {
           "value": "field",
-          "label": "현장직"
+          "label": "현장직",
+          "emoji": "🦺"
         },
         {
           "value": "shift",
-          "label": "교대근무"
+          "label": "교대근무",
+          "emoji": "🌗"
         },
         {
           "value": "other",
-          "label": "기타"
+          "label": "기타",
+          "emoji": "🌀"
         }
       ]
     },
@@ -294,11 +326,13 @@
       "options": [
         {
           "value": "rotating",
-          "label": "낮·밤을 번갈아 일해요"
+          "label": "낮·밤을 번갈아 일해요",
+          "emoji": "🔄"
         },
         {
           "value": "night",
-          "label": "밤에만 일해요"
+          "label": "밤에만 일해요",
+          "emoji": "🌃"
         }
       ]
     },
@@ -316,15 +350,18 @@
       "options": [
         {
           "value": "big",
-          "label": "완전히 달라져요"
+          "label": "완전히 달라져요",
+          "emoji": "📚🔥"
         },
         {
           "value": "some",
-          "label": "조금 달라져요"
+          "label": "조금 달라져요",
+          "emoji": "📚"
         },
         {
           "value": "same",
-          "label": "거의 그대로예요"
+          "label": "거의 그대로예요",
+          "emoji": "😌"
         }
       ]
     },
@@ -345,11 +382,13 @@
       "options": [
         {
           "value": "similar",
-          "label": "대체로 비슷해요"
+          "label": "대체로 비슷해요",
+          "emoji": "📅"
         },
         {
           "value": "varies",
-          "label": "날마다 달라요"
+          "label": "날마다 달라요",
+          "emoji": "🎲"
         }
       ]
     },
@@ -373,7 +412,8 @@
                 "30"
               ]
             ]
-          }
+          },
+          "emoji": "✨"
         },
         {
           "value": "health",
@@ -398,7 +438,8 @@
                 ]
               }
             ]
-          }
+          },
+          "emoji": "❤️"
         },
         {
           "value": "fitness",
@@ -413,12 +454,14 @@
                 "60"
               ]
             ]
-          }
+          },
+          "emoji": "💪"
         },
         {
           "value": "none",
           "label": "아직 잘 모르겠어요",
-          "exclusive": true
+          "exclusive": true,
+          "emoji": "🤔"
         }
       ]
     }
