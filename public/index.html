@@ -540,6 +540,74 @@
   .sample b { color: var(--text); letter-spacing: .08em; }
   .timeline li::before { background: var(--teal); }
 
+
+  /* ---------- 왼쪽 메뉴 / 모바일 아래 탭 ---------- */
+  .sidenav { position: fixed; z-index: 7; display: flex; view-transition-name: sidenav; }
+  .sidenav button { font: inherit; border: none; background: transparent; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s, color .2s; }
+  .sidenav button:hover { color: var(--text); }
+  .labbar { view-transition-name: labbar; }
+  body.focus .sidenav { display: none; }
+  @media (min-width: 960px) {
+    .sidenav { left: 18px; top: 72px; flex-direction: column; gap: 10px; padding: 14px 10px; background: var(--card); border-radius: 20px; box-shadow: var(--shadow); }
+    .sidenav button { width: 46px; height: 46px; border-radius: 14px; position: relative; }
+    .sidenav button span { position: absolute; left: 58px; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 8px; background: var(--panel); color: #fff; opacity: 0; pointer-events: none; transform: translateX(-4px); transition: .15s; }
+    .sidenav button:hover span, .sidenav button:focus-visible span { opacity: 1; transform: none; }
+    .sidenav button[aria-current="page"] { background: var(--panel); color: #fff; }
+    body:not(.focus) main { padding-left: 104px; }
+  }
+  @media (max-width: 959px) {
+    .sidenav { left: 0; right: 0; bottom: 0; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+    .sidenav button { flex: 1; flex-direction: column; gap: 2px; padding: 6px 0; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .sidenav button[aria-current="page"] { color: var(--accent); }
+    .sidenav button[aria-current="page"] svg { stroke-width: 2.4; }
+    body:not(.focus) main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  }
+
+  /* 메뉴 화면 */
+  .empty { text-align: center; padding: 36px 22px; }
+  .empty-icon { font-size: 44px; margin-bottom: 8px; }
+  .hist { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .hist-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; margin: 0; padding: 14px 16px; }
+  .hi-code { font-size: 22px; letter-spacing: .06em; grid-row: span 2; }
+  .hi-body { display: flex; flex-direction: column; }
+  .hi-scores { display: flex; gap: 6px; flex-wrap: wrap; }
+  .setting h3 { font-size: 16px; }
+  .locked-m { opacity: .6; }
+  .trend { width: 100%; height: auto; margin-top: 6px; }
+  .trend .tg { stroke: var(--line); stroke-width: 1; }
+  .trend .tl { fill: none; stroke: var(--teal); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .trend .tp circle { fill: var(--teal); stroke: var(--card); stroke-width: 2; }
+  .trend .tp .hit { fill: transparent; stroke: none; }
+  .trend .tp:hover circle:not(.hit) { r: 6; }
+  .trend .tx { font: 600 10px "Nunito", sans-serif; fill: var(--muted); text-anchor: middle; }
+  .metric[data-goto] { cursor: pointer; transition: transform .2s, box-shadow .2s; }
+  .metric[data-goto]:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(70, 50, 30, .12); }
+
+  /* ---------- 프레지식 줌 전환 ---------- */
+  ::view-transition-old(root), ::view-transition-new(root) { transform-origin: var(--ox, 50%) var(--oy, 40%); mix-blend-mode: normal; }
+  ::view-transition-old(root) { animation: zoom-fly-in .5s cubic-bezier(.6, 0, .25, 1) both; }
+  ::view-transition-new(root) { animation: zoom-land .6s cubic-bezier(.2, .9, .25, 1) both; }
+  html[data-zoom="out"]::view-transition-old(root) { animation: zoom-pull-back .45s cubic-bezier(.6, 0, .25, 1) both; }
+  html[data-zoom="out"]::view-transition-new(root) { animation: zoom-arrive-out .55s cubic-bezier(.2, .9, .25, 1) both; }
+  @keyframes zoom-fly-in { to { transform: scale(2.2); opacity: 0; filter: blur(8px); } }
+  @keyframes zoom-land { from { transform: scale(.82); opacity: 0; filter: blur(6px); } }
+  @keyframes zoom-pull-back { to { transform: scale(.6); opacity: 0; filter: blur(6px); } }
+  @keyframes zoom-arrive-out { from { transform: scale(1.35); opacity: 0; filter: blur(6px); } }
+
+  /* 결과 안에서 섹션으로 날아가 확대 강조 */
+  .zoom-focus { animation: zoom-focus 1s cubic-bezier(.2, .9, .25, 1); }
+  @keyframes zoom-focus { 0% { transform: scale(.92); box-shadow: 0 0 0 0 rgba(47, 143, 151, .5); } 45% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(47, 143, 151, .18); } 100% { transform: none; box-shadow: var(--shadow); } }
+  /* 스크롤하면 떠오르기 */
+  .reveal { opacity: 0; transform: translateY(18px) scale(.98); transition: opacity .55s ease, transform .55s cubic-bezier(.2, .9, .25, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .zoom-focus { animation: none; }
+  }
+  @media print { .sidenav { display: none; } .reveal { opacity: 1 !important; transform: none !important; } body main { padding-left: 16px !important; } }
+
   /* ---------- 인쇄 (PDF 저장) ---------- */
   @media print {
     :root { --bg: #fff; --card: #fff; }
@@ -553,6 +621,7 @@
 </head>
 <body>
 <header class="labbar"><b><svg class="brand-mark" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M16 4c-4 0-7 3-7 7 0 3 2 5 7 9 5-4 7-6 7-9 0-4-3-7-7-7Z" fill="none" stroke="#e3a23b" stroke-width="2.4"/><path d="M16 28c4 0 7-3 7-7 0-3-2-5-7-9-5 4-7 6-7 9 0 4 3 7 7 7Z" fill="none" stroke="#e07a6f" stroke-width="2.4"/></svg>HBTI<span>LAB</span></b><span class="lab-status"><span class="live-dot" aria-hidden="true"></span>건강 행동 검사</span></header>
+<nav class="sidenav" aria-label="메뉴"><button type="button" data-tab="intro" aria-label="홈"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1Z"/></svg><span>홈</span></button><button type="button" data-tab="result" aria-label="리포트"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>리포트</span></button><button type="button" data-tab="missions" aria-label="미션"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>미션</span></button><button type="button" data-tab="history" aria-label="기록"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-4M12 16V8M17 16v-6"/></svg><span>기록</span></button><button type="button" data-tab="settings" aria-label="설정"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>설정</span></button></nav>
 <main id="app"><p class="loading">불러오는 중…</p></main>
 <script type="module" src="js/app.js"></script>
 </body>

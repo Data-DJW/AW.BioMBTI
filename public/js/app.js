@@ -42,9 +42,16 @@ function pid() {
 }
 
 function render(html, after, { keepScroll = false } = {}) {
-  $app.innerHTML = html;
-  if (!keepScroll) window.scrollTo({ top: 0 });
-  after?.();
+  const apply = () => {
+    $app.innerHTML = html;
+    if (!keepScroll) window.scrollTo({ top: 0 });
+    after?.();
+  };
+  // 화면이 바뀔 때만 프레지식 줌: 누른 지점으로 들어가고(in), 뒤로 가면 빠져나온다(out)
+  const zoom = !keepScroll && S.zoom !== false && document.startViewTransition && !reduceMotion();
+  document.documentElement.dataset.zoom = S.zoomDir || "in";
+  S.zoom = true; S.zoomDir = "in";
+  if (zoom) document.startViewTransition(apply); else apply();
 }
 
 function on(sel, ev, fn, root = $app) {
@@ -180,7 +187,10 @@ function bindTracker() {
     t.checks[today] = [...set];
     store.set(MISSION_KEY, t);
     track("hbti_mission_check", { mission: id, on: set.has(id) ? 1 : 0 });
-    drawIntro();
+    S.zoom = false;
+    const y = window.scrollY;
+    draw();
+    window.scrollTo({ top: y });
   });
   on("#nextmonth", "click", () => { track("hbti_next_month"); startJourney(true); });
 }
@@ -344,6 +354,7 @@ function answerAndAdvance(id, value, extra) {
 
 function bindChapter() {
   on("#back", "click", () => {
+    S.zoomDir = "out";
     if (S.chapter === 0) { S.mode = "intro"; return draw(); }
     S.chapter -= 1;
     draw();
@@ -640,9 +651,9 @@ function domainBars(domains, lite) {
       return `<div class="metric tone-${h(d.id)} locked">${head}<p class="m-lock">${lite ? "전체 리포트에서 볼 수 있어요" : "답변이 부족해요"}</p></div>`;
     }
     if (d.display === "status") {
-      return `<div class="metric tone-${h(d.id)}">${head}<div class="m-val m-state">${h(d.status.label)}</div><p class="m-note">마음은 점수 대신 상태로 보여 드려요</p></div>`;
+      return `<div class="metric tone-${h(d.id)}" data-goto="${h(d.id)}" role="button" tabindex="0" aria-label="${h(d.name)} 상세 보기">${head}<div class="m-val m-state">${h(d.status.label)}</div><p class="m-note">마음은 점수 대신 상태로 보여 드려요</p></div>`;
     }
-    return `<div class="metric tone-${h(d.id)}">${head}
+    return `<div class="metric tone-${h(d.id)}" data-goto="${h(d.id)}" role="button" tabindex="0" aria-label="${h(d.name)} 상세 보기">${head}
       <div class="m-val"><b class="num">${d.score}</b><small>/100</small></div>
       ${statusChip(d.status)}
       ${gauge(d.score, d.name)}
@@ -750,7 +761,7 @@ function reportHead(r) {
 
 function domainSection(d, open) {
   return `
-    <details class="domain"${open ? " open" : ""}>
+    <details class="domain" id="dom-${h(d.id)}"${open ? " open" : ""}>
       <summary>
         <span class="dtitle">${icon(d.id)}${h(d.name)}</span>
         ${d.display === "status" ? "" : `<span class="dscore">${d.score === null ? "–" : d.score}</span>`}
@@ -974,9 +985,14 @@ function bindResult() {
   on("#deep", "click", startDeep);
   on("[data-nav]", "click", (e) => {
     e.preventDefault();
-    document.getElementById("sec-" + e.currentTarget.dataset.nav)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    zoomTo(document.getElementById("sec-" + e.currentTarget.dataset.nav));
   });
-  on("#home", "click", () => { S.mode = "intro"; draw(); });
+  // 영역 카드 → 그 영역 상세로. 핵심 질문만 한 경우엔 상세가 없으니 '전체 리포트 받기'로
+  const gotoDomain = (id) => zoomTo(document.getElementById("dom-" + id) || document.getElementById("sec-deep"));
+  on("[data-goto]", "click", (e) => gotoDomain(e.currentTarget.dataset.goto));
+  on("[data-goto]", "keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); gotoDomain(e.currentTarget.dataset.goto); } });
+  revealOnScroll();
+  on("#home", "click", () => { S.zoomDir = "out"; S.mode = "intro"; draw(); });
   on("#wipe", "click", wipeLocal);
   on("#print", "click", () => { track("hbti_print"); $app.querySelectorAll("details").forEach((d) => { d.open = true; }); window.print(); });
   on("#card", "click", () => shareCard(r));
@@ -1070,10 +1086,187 @@ async function shareCard(r) {
   downloadBlob(blob, file.name);
 }
 
+/* ---------- 왼쪽 메뉴(모바일은 아래 탭)와 메뉴 화면 ---------- */
+
+const TAB_OF = { intro: "intro", result: "result", missions: "missions", history: "history", settings: "settings" };
+const FOCUS_MODES = new Set(["chapter", "interlude", "checkpoint", "consent", "blocked"]);
+
+function goTab(tab) {
+  if (S.mode === tab) return;
+  const order = ["intro", "result", "missions", "history", "settings"];
+  S.zoomDir = order.indexOf(tab) < order.indexOf(TAB_OF[S.mode] || "intro") ? "out" : "in";
+  track("hbti_tab", { tab });
+  S.mode = tab;
+  draw();
+}
+
+function syncNav() {
+  document.body.classList.toggle("focus", FOCUS_MODES.has(S.mode));
+  document.querySelectorAll("[data-tab]").forEach((b) => {
+    if (b.dataset.tab === TAB_OF[S.mode]) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+}
+
+function pageHead(title, sub) {
+  return `<section class="report-head"><div><h1>${h(title)}</h1>${sub ? `<p class="rh-date">${h(sub)}</p>` : ""}</div></section>`;
+}
+
+function emptyState(icon, title, text, cta = "시작하기") {
+  return `<section class="card empty">
+    <div class="empty-icon" aria-hidden="true">${icon}</div>
+    <h2>${h(title)}</h2><p class="muted">${h(text)}</p>
+    <button class="btn primary" id="go-start">${h(cta)}</button>
+  </section>`;
+}
+
+function bindEmpty() {
+  on("#go-start", "click", () => startJourney(!!store.get(HISTORY_KEY, []).length));
+}
+
+function drawReportEmpty() {
+  const last = store.get(HISTORY_KEY, []).at(-1);
+  if (!last) {
+    return render(pageHead("나의 건강 리포트") + emptyState("📋", "아직 리포트가 없어요", "질문에 답하면 유형, 영역별 점수, 이달의 미션이 담긴 리포트를 만들어 드려요."), bindEmpty);
+  }
+  const t = D.types.types[last.code];
+  const d = new Date(last.date);
+  render(`
+    ${pageHead("나의 건강 리포트", `마지막 검사 ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`)}
+    <section class="card type-card">
+      <div class="eyebrow">지난 결과</div>
+      <div class="code">${h(last.code)}</div>
+      <h2>${h(t?.nickname || "")}</h2>
+      <p>${h(t?.desc || "")}</p>
+      ${typeof last.recovery === "number" ? battery(last.recovery) : ""}
+    </section>
+    <p class="muted small">리포트 원문(답변)은 이 기기에 남기지 않아요. 다시 하면 새 리포트를 받고, 지난 결과와 비교해 드려요.</p>
+    <button class="btn primary big" id="go-start">다시 하기</button>`, bindEmpty);
+}
+
+function drawMissions() {
+  const t = missionTracker();
+  if (!t) {
+    return render(pageHead("이달의 미션") + emptyState("🎯", "아직 미션이 없어요", "검사를 마치면 나에게 효과가 가장 큰 행동 3~5개를 이달의 미션으로 드려요."), bindEmpty);
+  }
+  const counts = {};
+  for (const ids of Object.values(t.checks)) for (const id of ids) counts[id] = (counts[id] || 0) + 1;
+  render(`
+    ${pageHead(`${t.month || MISSION_MONTH(t.start)}의 미션`, `${Math.min(t.day, 30)}일째 · 한 주에 하나씩 열려요`)}
+    ${trackerCard(t)}
+    <section class="block">
+      <h2 class="sec">미션별 기록</h2>
+      ${t.missions.map((m, i) => {
+        const locked = (m.startDay || 1) > t.day;
+        const days = Math.max(1, Math.min(t.day, 30) - (m.startDay || 1) + 1);
+        const n = counts[m.id] || 0;
+        const pct = locked ? 0 : Math.min(100, Math.round((n / days) * 100));
+        return `<article class="mission${i === 0 ? " main" : ""}${locked ? " locked-m" : ""}">
+          <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${i === 0 ? "핵심 미션" : `미션 ${i + 1}`} · ${locked ? `${(m.startDay || 1) - t.day}일 뒤 시작` : `${n}번 체크`}</div><h3>${h(m.title)}</h3></div></div>
+          ${m.cue ? `<p class="mcue"><b>언제</b> ${h(m.cue)}</p>` : ""}
+          <p class="mgoal"><b>목표</b> ${h(m.goal)}</p>
+          <div class="meter" role="img" aria-label="${h(m.title)} 달성률 ${pct}%"><div style="width:${pct}%"></div></div>
+        </article>`;
+      }).join("")}
+    </section>`, bindTracker);
+}
+
+function trendChart(points) {
+  // 단일 지표(회복 게이지) 추이. 점마다 날짜·값 툴팁
+  const W = 320, H = 120, P = 24;
+  const xs = points.map((_, i) => P + (points.length === 1 ? (W - 2 * P) / 2 : (i * (W - 2 * P)) / (points.length - 1)));
+  const ys = points.map((p) => H - P - (p.v / 100) * (H - 2 * P));
+  const line = xs.map((x, i) => `${x},${ys[i]}`).join(" ");
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="회복 게이지 추이">
+    ${[25, 50, 75].map((g) => `<line x1="${P}" x2="${W - P}" y1="${H - P - (g / 100) * (H - 2 * P)}" y2="${H - P - (g / 100) * (H - 2 * P)}" class="tg"/>`).join("")}
+    <polyline points="${line}" class="tl"/>
+    ${xs.map((x, i) => `<g class="tp"><circle cx="${x}" cy="${ys[i]}" r="9" class="hit"/><circle cx="${x}" cy="${ys[i]}" r="4.5"/><title>${h(points[i].label)} · ${points[i].v}점</title></g>`).join("")}
+    ${xs.map((x, i) => `<text x="${x}" y="${H - 6}" class="tx">${h(points[i].short)}</text>`).join("")}
+  </svg>`;
+}
+
+function drawHistory() {
+  const hs = store.get(HISTORY_KEY, []);
+  if (!hs.length) {
+    return render(pageHead("나의 기록") + emptyState("📈", "아직 기록이 없어요", "매달 다시 하면 유형과 점수가 어떻게 바뀌는지 여기에 쌓여요."), bindEmpty);
+  }
+  const pts = hs.filter((x) => typeof x.recovery === "number").map((x) => {
+    const d = new Date(x.date);
+    return { v: x.recovery, label: `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`, short: `${d.getMonth() + 1}/${d.getDate()}` };
+  });
+  render(`
+    ${pageHead("나의 기록", `검사 ${hs.length}회`)}
+    ${pts.length >= 2 ? `<section class="card"><div class="eyebrow">회복 게이지 추이</div>${trendChart(pts.slice(-8))}<p class="muted small">점에 마우스를 올리거나 길게 누르면 날짜와 점수가 보여요.</p></section>`
+      : `<section class="card"><div class="eyebrow">회복 게이지 추이</div><p class="muted">다음 달에 한 번 더 하면 추이 그래프가 그려져요.</p></section>`}
+    <section class="block">
+      <h2 class="sec">지난 결과</h2>
+      <ul class="hist">${[...hs].reverse().map((x) => {
+        const d = new Date(x.date);
+        const t = D.types.types[x.code];
+        return `<li class="card hist-item">
+          <div class="hi-code num">${h(x.code)}</div>
+          <div class="hi-body"><b>${h(t?.nickname || "")}</b><span class="muted small">${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}</span></div>
+          <div class="hi-scores">${typeof x.metrics?.overall === "number" ? `<span class="chip-s">생활 ${x.metrics.overall}</span>` : ""}<span class="chip-s">회복 ${x.recovery}</span></div>
+        </li>`;
+      }).join("")}</ul>
+    </section>`);
+}
+
+function drawSettings() {
+  render(`
+    ${pageHead("설정")}
+    <section class="card setting">
+      <h3>🔒 내 기록</h3>
+      <p class="muted">결과 요약과 미션 기록은 이 기기의 브라우저에만 저장돼요. 저장에 동의한 경우에만 이름·연락처 없이 무작위 번호로 서버에 저장해요.</p>
+      <button class="btn ghost" id="wipe">이 기기에서 기록 지우기</button>
+    </section>
+    <section class="card setting">
+      <h3>📚 근거 등급</h3>
+      <p class="muted">A ${h(D.recs.grades.A)} · B ${h(D.recs.grades.B)} · C ${h(D.recs.grades.C)}</p>
+      <p class="muted small">'근거'는 그 사실이 맞다는 근거, '효과 근거'는 그 행동이 효과가 있다는 근거예요.</p>
+    </section>
+    <section class="card setting">
+      <h3>ℹ️ HBTI에 대해</h3>
+      <p class="muted">${h(D.safety.disclaimer)} ${h(D.safety.state_note)}</p>
+      <p class="muted small mono">데이터 버전 ${h(D.core.version)} · ${h(D.modules.version)}</p>
+    </section>`, () => on("#wipe", "click", wipeLocal));
+}
+
+/* ---------- 프레지식 줌 ---------- */
+
+const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** 결과 안에서 특정 요소로 날아가 확대 강조 */
+function zoomTo(el) {
+  if (!el) return;
+  if (el.tagName === "DETAILS") el.open = true;
+  el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+  if (reduceMotion()) return;
+  el.classList.remove("zoom-focus");
+  void el.offsetWidth;
+  el.classList.add("zoom-focus");
+  setTimeout(() => el.classList.remove("zoom-focus"), 1100);
+}
+
+/** 스크롤하면 섹션이 하나씩 떠오르게 */
+function revealOnScroll() {
+  const els = $app.querySelectorAll(".anchor, .metric");
+  if (reduceMotion() || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  els.forEach((e) => { e.classList.add("reveal"); io.observe(e); });
+}
+
 /* ---------- 시작 ---------- */
 
 function draw() {
   document.body.classList.toggle("wide", S.mode === "result");
+  syncNav();
+  if (S.mode === "result" && !S.result) return drawReportEmpty();
+  if (S.mode === "missions") return drawMissions();
+  if (S.mode === "history") return drawHistory();
+  if (S.mode === "settings") return drawSettings();
   if (S.mode === "intro") return drawIntro();
   if (S.mode === "chapter") return drawChapter();
   if (S.mode === "interlude") return drawInterlude();
@@ -1097,6 +1290,12 @@ async function boot() {
     return;
   }
   S.vs = E.parseVs(new URLSearchParams(location.search).get("vs"));
+  document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => goTab(b.dataset.tab)));
+  document.addEventListener("pointerdown", (e) => {
+    const r = document.documentElement;
+    r.style.setProperty("--ox", `${e.clientX}px`);
+    r.style.setProperty("--oy", `${e.clientY}px`);
+  }, { passive: true });
   draw();
 }
 
