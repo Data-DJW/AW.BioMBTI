@@ -773,6 +773,20 @@ export function buildScreenings(facts, data) {
     .map(({ id, kind, name, when, text }) => ({ id, kind, name, when, text }));
 }
 
+/** 또래 비교: 공식 통계와 내 답을 나란히 */
+export function buildPeers(facts, data) {
+  if (!data.cohort) return [];
+  return data.cohort.items.filter((x) => evalCond(x.condition, facts))
+    .sort((a, b) => b.priority - a.priority).slice(0, data.cohort.max)
+    .map((x) => ({ id: x.id, stat: x.stat, label: x.label, text: fill(x.text, facts), source: x.source }));
+}
+
+/** 나이대별 건강 포인트 */
+export function lifeStage(facts, data) {
+  const st = data.lifestage?.stages?.[facts.age];
+  return st ? { title: st.title, points: st.points.map(([icon, title, text]) => ({ icon, title, text })) } : null;
+}
+
 /* ---------- 정밀 리포트 질문 흐름 ---------- */
 
 /** 지금 답변 기준으로 물어야 할 정밀 문항 목록 (조건이 맞는 것만, 영역 순서대로, final은 맨 끝) */
@@ -834,9 +848,11 @@ export function buildResult(answers, data, now = new Date()) {
     actions: (priorities || []).filter((p) => p.domain === m.id || (data.recs.items[p.id].interest || []).includes(m.id)).slice(0, 3)
   })) : [];
   const screenings = buildScreenings(f, data);
+  const peers = buildPeers(f, data);
+  const stage = lifeStage(f, data);
   const domainDetails = data.modules.modules.filter((m) => !m.focus).map((m) => ({
     ...domains[m.id],
-    intro: m.intro,
+    intro: m.intro, explain: m.explain || null,
     findings: insights.filter((i) => i.domain === m.id && !i.praise),
     good: [...praise.filter((p) => p.domain === m.id), ...pickRules(data.summary.strengths.filter((s) => s.domain === m.id), f, 3)].slice(0, 3),
     actions: (priorities || []).filter((p) => p.domain === m.id).slice(0, 3),
@@ -848,11 +864,13 @@ export function buildResult(answers, data, now = new Date()) {
   const sections = ["type"];
   if (f.deep) sections.push("dashboard");
   sections.push("top");
+  if (peers.length) sections.push("peers");
   if (safety.length) sections.push("safety"); // 상담 권유가 미션보다 먼저
   sections.push("missions");
   if (timeline.length > 2) sections.push("timeline");
   if (focusDetails.length) sections.push("focus");
   if (f.deep) sections.push("domains");
+  if (stage) sections.push("lifestage");
   if (screenings.length) sections.push("screenings");
   sections.push("pattern", "strengths");
   if (!f.deep) sections.push("improvements", "dashboard_lite", "deep");
@@ -865,7 +883,7 @@ export function buildResult(answers, data, now = new Date()) {
     type, mate: { code: type.mate, reason: type.mate_reason, nickname: data.types.types[type.mate].nickname },
     shift: !!f.shift, shiftNote: f.shift ? data.types.shift_note : null,
     insights, top, strengths, improvements, patterns, safety, hidden, plan, missions, timeline, supplements: supp,
-    domains, domainDetails, focusDetails, screenings, interests: chosenInterests(f), overall, priorities,
+    domains, domainDetails, focusDetails, screenings, peers, stage, interests: chosenInterests(f), overall, priorities,
     deep: !!f.deep, facts: f, sections,
     metrics: {
       SJL: f.SJL, exMin: f.exMin, SD_avg: f.SD_avg, recovery: a.recovery, overall,

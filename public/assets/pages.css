@@ -1,0 +1,39 @@
+/* 유형 페이지(정적) 스타일: 앱과 같은 따뜻한 대시보드 톤 */
+:root {
+  --bg: #f7f3ee; --card: #fff; --text: #2b2a29; --muted: #8b857e; --line: #ece5dc;
+  --teal: #2f8f97; --amber: #e3a23b; --panel: #2e2e30; --shadow: 0 6px 24px rgba(70, 50, 30, .07);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1a19; --card: #252423; --text: #f1ede8; --muted: #a59e96; --line: #36332f; --teal: #5cc2c9; --panel: #121212; --shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; line-height: 1.65; word-break: keep-all; }
+a { color: var(--teal); }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: .04em; }
+.brand span { color: var(--amber); }
+.toplink { font-size: 14px; font-weight: 700; text-decoration: none; }
+main { max-width: 680px; margin: 0 auto; padding: 24px 16px 40px; }
+.hero { text-align: center; padding: 18px 0 8px; }
+.eyebrow { color: var(--teal); font-weight: 700; font-size: 13px; margin: 0 0 6px; }
+h1 { font-size: 30px; line-height: 1.3; margin: 0 0 10px; }
+.code { font-size: 56px; font-weight: 800; letter-spacing: .1em; }
+.lead { font-size: 17px; color: var(--muted); }
+.cta { display: inline-block; margin: 14px 0 6px; padding: 15px 26px; border-radius: 14px; background: var(--panel); color: #fff; text-decoration: none; font-weight: 700; }
+.cta.ghost { background: transparent; color: var(--text); border: 1.5px solid var(--line); }
+.note { font-size: 14px; color: var(--muted); }
+.card { background: var(--card); border-radius: 18px; padding: 20px; margin: 16px 0; box-shadow: var(--shadow); }
+.card h2 { font-size: 19px; margin: 0 0 12px; }
+.card h3 { font-size: 17px; margin: 0 0 6px; }
+.muted { color: var(--muted); font-size: 14px; }
+.letters { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.letters li { display: flex; gap: 14px; align-items: flex-start; }
+.letters .lt { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--panel); color: #fff; display: grid; place-items: center; font-size: 22px; }
+.letters p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.tlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+@media (min-width: 560px) { .tlist { grid-template-columns: 1fr 1fr; } }
+.tlist a { display: block; padding: 14px; border-radius: 14px; border: 1px solid var(--line); text-decoration: none; color: var(--text); }
+.tlist b { font-size: 20px; letter-spacing: .06em; margin-right: 8px; }
+.tlist small { display: block; color: var(--muted); margin-top: 4px; }
+.foot { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 16px 40px; }

@@ -22,7 +22,31 @@ public/
     recommendations.json     행동(영역·효과·난이도·성공 기준·타임라인), 음식 더하기/줄이기, 영양제
     safety.json              상담 권유, 영양제 안전 게이트, 고정 문구
     summary.json             결과 화면 문구 (패턴, 잘하는 것, 바꾸면 좋은 것)
+    cohort.json              또래 비교용 공식 통계(국민건강영양조사 등, 출처 포함)
+    lifestage.json           나이대별 건강 포인트
+    screenings.json          나이·성별별 국가 암검진·예방접종
+  types/                     유형 페이지 16개 + 목록 (검색·공유용, 자동 생성)
+  og/                        공유 미리보기 이미지 1200×630 (자동 생성)
+  icons/, manifest.json      앱 아이콘, 홈 화면 추가
+  sitemap.xml, robots.txt    검색엔진용 (자동 생성)
+scripts/
+  build-pages.mjs            유형 페이지·sitemap·robots 생성
+  render-og.mjs              미리보기 이미지·아이콘 생성 (Playwright 필요)
+docs/
+  research.md                참여 심리·나이대별 건강 데이터 조사
+  growth-seo.md              검색·입소문 유입 전략, 사람이 해야 할 등록
+  business-model.md          수익 모델(성격검사 서비스 벤치마크)
 tests/engine.test.mjs        스펙 15장 필수 케이스 포함
+```
+
+유형 데이터(`types.json`)를 바꾸면 아래 두 개를 다시 실행하고 결과를 커밋한다. 테스트가 오래된 페이지를 잡아낸다.
+
+```bash
+node scripts/build-pages.mjs
+```
+
+```bash
+node scripts/render-og.mjs
 ```
 
 조건식은 JSON으로 쓴다: `{"gte": ["$SJL", 1]}`, `{"all": [...]}`, `{"in": ["$a_f_sun", ["none", "lt30"]]}`.

@@ -10,7 +10,7 @@ const load = (n) => JSON.parse(readFileSync(join(root, "public/data/hbti", n + "
 const data = {
   bio: load("questions.bio"), core: load("questions.core"), modules: load("modules"),
   types: load("types"), insights: load("insights"), recs: load("recommendations"),
-  safety: load("safety"), summary: load("summary"), labs: load("labs"), screenings: load("screenings")
+  safety: load("safety"), summary: load("summary"), labs: load("labs"), screenings: load("screenings"), cohort: load("cohort"), lifestage: load("lifestage")
 };
 const T = E.parseTime;
 const NOV = new Date(2026, 10, 30);
@@ -322,7 +322,9 @@ test("코드와 UI에 'MBTI'라는 단어가 없다 (Firebase 프로젝트 ID �
   });
   for (const p of walk(join(root, "public"))) {
     if (p.endsWith("firebase-config.js")) continue;
-    assert.doesNotMatch(readFileSync(p, "utf8"), /mbti/i, p);
+    if (/\.(png|jpg|ico)$/.test(p)) continue;
+    // Firebase 프로젝트 ID가 들어간 대표 주소(aw-personal-bio-mbti.web.app)는 바꿀 수 없어서 제외
+    assert.doesNotMatch(readFileSync(p, "utf8").replace(/aw-personal-bio-mbti/g, ""), /mbti/i, p);
   }
 });
 
@@ -379,6 +381,7 @@ test("무작위 답변 300세트: 결과 문구에 빈칸·어색한 조사가 �
       ...(r.plan.food ? [r.plan.food.add.action, r.plan.food.reduce.action] : []),
       ...r.missions.flatMap((m) => [m.title, m.action, m.why, m.goal]),
       ...r.timeline.map((t) => t.label + " " + t.time),
+      ...r.peers.map((x) => x.text),
       ...r.domainDetails.flatMap((d) => [...d.findings.map((x) => x.text), ...d.good.map((x) => x.text), ...d.labs.map((x) => x.text)])
     ];
     assert.ok(r.missions.length >= 3 && r.missions.length <= 5, String(r.missions.length));
@@ -687,4 +690,49 @@ test("복수 선택: 운동 못 하는 이유에 통증이 있으면 통증 맞�
 test("모든 선택지 문항에 이모지가 있다", () => {
   const qs = E.allQuestions(data).filter((q) => q.options);
   for (const q of qs) for (const o of q.options) assert.ok(o.emoji, `${q.id}:${o.value}`);
+});
+
+/* ---- 또래 비교·나이대 포인트 ---- */
+
+test("또래 비교: 40대 남성 폭음, 20대 아침 결식처럼 나이·성별에 맞는 통계가 최대 3개", () => {
+  const r = E.buildResult(fullAnswers({ sex: "m", age: "40" }, (q) => q.id === "d_binge" ? "weekly" : q.id === "f_alcohol" ? "2-3" : firstOpt(q)), data, NOV);
+  assert.ok(r.peers.some((p) => p.id === "binge_m40"), r.peers.map((p) => p.id).join(","));
+  assert.match(r.peers.find((p) => p.id === "binge_m40").text, /일주일에 1번 넘게 폭음해요/);
+  assert.ok(r.peers.length <= 3);
+  const r2 = E.buildResult(base({ age: "20", c13: "0-1" }), data, NOV);
+  assert.ok(r2.peers.some((p) => p.id === "breakfast_20_skip"));
+  for (const p of [...r.peers, ...r2.peers]) assert.ok(p.source.length > 5);
+});
+
+test("나이대별 건강 포인트는 모든 나이대에 3개씩", () => {
+  for (const a of ["10", "20", "30", "40", "50", "60"]) {
+    const st = E.lifeStage({ age: a }, data);
+    assert.equal(st.points.length, 3, a);
+  }
+});
+
+test("영역 리포트마다 쉬운 설명이 있다", () => {
+  const r = E.buildResult(fullAnswers(), data, NOV);
+  for (const d of r.domainDetails) assert.ok(d.explain?.easy && d.explain?.more, d.id);
+});
+
+/* ---- 검색·공유용 정적 파일 ---- */
+
+test("유형 페이지 16개와 미리보기 이미지가 최신 데이터와 맞다", () => {
+  const sitemap = readFileSync(join(root, "public/sitemap.xml"), "utf8");
+  for (const [code, t] of Object.entries(data.types.types)) {
+    const html = readFileSync(join(root, "public/types", `${code}.html`), "utf8");
+    assert.ok(html.includes(t.nickname), `${code} 페이지가 오래됐어요. node scripts/build-pages.mjs 를 실행하세요`);
+    assert.ok(html.includes(`og/${code}.png`), code);
+    assert.ok(statSync(join(root, "public/og", `${code}.png`)).size > 10000, `${code} og 이미지`);
+    assert.ok(sitemap.includes(`/types/${code}.html`), code);
+  }
+  assert.ok(statSync(join(root, "public/og/default.png")).size > 10000);
+  const man = JSON.parse(readFileSync(join(root, "public/manifest.json"), "utf8"));
+  for (const i of man.icons) assert.ok(statSync(join(root, "public", i.src)).size > 100, i.src);
+});
+
+test("메인 페이지에 검색용 메타·구조화 데이터·정적 소개가 있다", () => {
+  const html = readFileSync(join(root, "public/index.html"), "utf8");
+  for (const k of ['rel="canonical"', 'og:image', '"FAQPage"', '"WebApplication"', 'rel="manifest"', 'types/LSMB.html']) assert.ok(html.includes(k), k);
 });

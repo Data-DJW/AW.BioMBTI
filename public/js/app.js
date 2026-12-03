@@ -6,8 +6,10 @@ import { initAnalytics, track, saveToFirestore } from "./firebase.js";
 const $app = document.getElementById("app");
 const DATA_FILES = {
   bio: "questions.bio", core: "questions.core", modules: "modules", types: "types", insights: "insights",
-  recs: "recommendations", safety: "safety", summary: "summary", labs: "labs", screenings: "screenings"
+  recs: "recommendations", safety: "safety", summary: "summary", labs: "labs", screenings: "screenings",
+  cohort: "cohort", lifestage: "lifestage"
 };
+const DRAFT_KEY = "hbti.draft";
 const INTEREST_LABEL = { appearance: "외모·다이어트", health: "건강", fitness: "체력" };
 const HISTORY_KEY = "hbti.history";
 const MISSION_KEY = "hbti.missions";
@@ -117,11 +119,31 @@ function journeyProgress() {
     done += qs.filter(answered).length;
   }
   if (!S.deepMode) total += 40; // 전체 리포트를 고르기 전에는 전체 여정의 일부로 보여준다
-  return Math.min(100, Math.round((done / Math.max(1, total)) * 100));
+  const p = Math.min(1, done / Math.max(1, total));
+  // 진행률 막대 연구(Villar 외 2013): 처음에 빠르게 차오르는 막대가 이탈을 줄인다.
+  // 시작하면 8%를 미리 채운다(부여된 진척 효과, Nunes·Drèze 2006). 끝은 정확히 100%.
+  return Math.min(100, Math.round(8 + 92 * (1 - Math.pow(1 - p, 1.6))));
 }
 
 function setAnswer(id, value, extra = {}) {
   S.answers = E.pruneAnswers({ ...S.answers, [id]: value, ...extra }, D);
+  saveDraft();
+}
+
+/** 중간에 나가도 이어서 할 수 있게, 답을 이 기기에 임시 저장(결과가 나오면 지운다) */
+function saveDraft() {
+  store.set(DRAFT_KEY, { at: new Date().toISOString(), answers: S.answers, chapter: S.chapter, deepMode: S.deepMode, consent: S.consent });
+}
+
+function loadDraft() {
+  const d = store.get(DRAFT_KEY, null);
+  if (!d || !d.answers || !Object.keys(d.answers).length) return null;
+  if (daysSince(d.at) > 14) { clearDraft(); return null; }
+  return d;
+}
+
+function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch { /* 무시 */ }
 }
 
 /* ---------- 서론: 인트로 ---------- */
@@ -197,7 +219,16 @@ function bindTracker() {
 
 const SAMPLE_TYPES = ["LSMB", "OWMG", "LWCB", "OSCG"];
 
+function resumeJourney(d) {
+  S.answers = d.answers; S.chapter = d.chapter || 0; S.deepMode = !!d.deepMode; S.consent = d.consent ?? null;
+  S.result = null; S.prev = null; S.prevTracker = null; S.draftMulti = {}; S.savedCore = false;
+  track("hbti_resume", { chapter: S.chapter });
+  S.mode = "chapter";
+  draw();
+}
+
 function startJourney(isRetest) {
+  clearDraft();
   S.answers = {}; S.chapter = 0; S.deepMode = false; S.consent = null; S.savedCore = false;
   S.result = null; S.prev = null; S.prevTracker = null; S.draftMulti = {}; S.justDeep = false;
   track("hbti_start", { retest: isRetest ? 1 : 0, invited: S.vs ? 1 : 0 });
@@ -207,6 +238,7 @@ function startJourney(isRetest) {
 
 function drawIntro() {
   const t = missionTracker();
+  const draft = loadDraft();
   const hs = store.get(HISTORY_KEY, []);
   const last = hs.at(-1);
   const P = D.modules.pillars;
@@ -225,7 +257,12 @@ function drawIntro() {
     </section>
     ${t ? trackerCard(t) : ""}
     ${vsHtml}
-    <button class="btn primary big" id="start">${last ? "다시 하기" : "시작하기"}</button>
+    ${draft ? `<section class="card resume">
+      <div class="eyebrow">하던 검사가 있어요</div>
+      <h3>${Object.keys(draft.answers).length}개 답한 곳부터 이어서 할까요?</h3>
+      <button class="btn primary" id="resume">이어서 하기</button>
+    </section>` : ""}
+    <button class="btn ${draft ? "ghost" : "primary"} big" id="start">${draft ? "처음부터 다시" : last ? "다시 하기" : "시작하기"}</button>
     <p class="muted center small">핵심 질문 5분 · 전체 리포트까지 15분쯤</p>
     <ol class="steps">
       <li class="step s1"><span class="step-no">1단계</span><b>답하기</b><p>쉬운 객관식이에요. 누르면 다음 질문으로 넘어가요.</p></li>
@@ -244,6 +281,7 @@ function drawIntro() {
     bindTracker();
     on("#wipe", "click", wipeLocal);
     on("#start", "click", () => startJourney(!!last));
+    on("#resume", "click", () => resumeJourney(draft));
   });
 }
 
@@ -432,6 +470,7 @@ function finishChapter() {
   if (ch.id === "recovery" && !S.deepMode) { S.mode = "checkpoint"; return draw(); }
   if (S.chapter === chs.length - 1) return finishJourney();
   S.chapter += 1;
+  saveDraft();
   S.mode = "interlude";
   draw();
 }
@@ -444,7 +483,19 @@ function drawInterlude() {
   const qs = chapterQuestions(ch);
   const pct = journeyProgress();
   let teaser = "";
-  if (chs[S.chapter - 1]?.id === "bio") {
+  const prevId = chs[S.chapter - 1]?.id;
+  if (prevId === "clock" || prevId === "move_food") {
+    const a = E.analyze(S.answers, D);
+    const L = ["clock", "rhythm", "move", "fuel"].map((k) => a.letters[k] || "");
+    const shown = prevId === "clock" ? 2 : 4;
+    track("hbti_reveal", { letters: shown });
+    teaser = `<section class="card reveal-code">
+      <div class="eyebrow">나의 유형이 드러나는 중</div>
+      <div class="code-reveal">${L.map((c, i) => i < shown ? `<span style="--i:${i}">${h(c)}</span>` : `<span class="hidden-slot" aria-label="아직 비공개">?</span>`).join("")}</div>
+      <p class="muted center">${shown === 2 ? "앞의 두 글자가 나왔어요. 나머지 두 글자는 다음 챕터에서 공개돼요." : "네 글자가 모두 나왔어요! 회복 챕터만 끝내면 결과를 볼 수 있어요."}</p>
+    </section>`;
+  }
+  if (prevId === "bio") {
     const p = E.previewInsight(S.answers, D);
     track("hbti_preview_shown", { insight: p?.id || "none" });
     if (p) teaser = `<article class="insight big teaser"><div class="eyebrow">벌써 하나 찾았어요</div><h3>${h(p.title)}</h3><p class="insight-text">${h(p.text)}</p>${why(p.source, p.grade)}</article>`;
@@ -501,6 +552,7 @@ function drawCheckpoint() {
 
 function startDeep() {
   S.deepMode = true;
+  S.analyzed = false;
   S.chapter = D.core.chapters.length + 1; // bio + core 다음
   S.mode = "interlude";
   track("hbti_deep_start");
@@ -551,6 +603,31 @@ function snapshot(r) {
 }
 
 function showResult() {
+  if (!S.analyzed) return drawAnalyzing();
+  S.analyzed = false;
+  clearDraft();
+  return showResultNow();
+}
+
+function drawAnalyzing() {
+  const steps = [
+    "평일·주말 수면 시각으로 주말 시차 계산",
+    "몸 시계·리듬·움직임·연료 4가지 축 점수 계산",
+    "16가지 유형 중 나의 유형 찾기",
+    S.deepMode ? "6개 영역 점수와 검진 수치 해석" : "회복 게이지 계산",
+    "효과·근거·난이도로 이달의 미션 고르기"
+  ];
+  render(`
+    <section class="analyzing">
+      <div class="scan" aria-hidden="true"><span></span></div>
+      <h2>리포트를 만드는 중이에요</h2>
+      <ol class="an-steps">${steps.map((t, i) => `<li style="--d:${i * 0.45}s"><span class="an-dot" aria-hidden="true"></span>${h(t)}</li>`).join("")}</ol>
+    </section>`);
+  const ms = reduceMotion() ? 400 : 2600;
+  setTimeout(() => { S.analyzed = true; showResult(); }, ms);
+}
+
+function showResultNow() {
   S.answers = E.pruneDetail(S.answers, D); // 더는 묻지 않는 문항(예: 해제한 관심사)의 답은 지운다
   const hs = store.get(HISTORY_KEY, []);
   const isUpdate = S.result && S.deepMode && S.result.deep === false;
@@ -717,7 +794,7 @@ function icsFile(d) {
 }
 
 const SEASON = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
-const NAV = { type: "유형", missions: "미션", timeline: "하루", focus: "관심사", domains: "리포트", screenings: "검진", share: "공유" };
+const NAV = { type: "유형", peers: "또래", missions: "미션", timeline: "하루", focus: "관심사", domains: "리포트", lifestage: "나이대", screenings: "검진", share: "공유" };
 
 function retestSection(r) {
   const c = E.compareResults(S.prev, r);
@@ -768,7 +845,8 @@ function domainSection(d, open) {
         ${statusChip(d.status)}
       </summary>
       <div class="dbody">
-        <p class="muted small">${h(d.intro)}</p>
+        ${d.explain ? `<div class="explain"><p><b>쉽게 말하면</b> ${h(d.explain.easy)}</p>
+          <details><summary>조금 더 자세히</summary><p>${h(d.explain.more)}</p></details></div>` : `<p class="muted small">${h(d.intro)}</p>`}
         ${d.findings.filter((x) => !x.sensitive).length ? `<h4>지금 상태</h4>${d.findings.filter((x) => !x.sensitive).map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("")}` : ""}
         ${d.findings.some((x) => x.sensitive) ? `<details class="sensitive"><summary>몸무게·허리둘레 결과 보기</summary>${d.findings.filter((x) => x.sensitive).map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("")}</details>` : ""}
         ${d.labs.length ? `<h4>건강검진 수치</h4>
@@ -887,6 +965,23 @@ function drawResult() {
             ${d.actions.length ? `<h4>추천 행동</h4>${d.actions.map((a) => `<div class="finding"><b>${h(a.title)}</b><p>${h(a.action)}</p>${why(a.source, a.grade, "action")}</div>`).join("")}` : ""}
           </article>`).join("")}
       </section>`,
+    peers: `
+      <section class="block">
+        <h2 class="sec">또래와 비교하면</h2>
+        <p class="muted">공식 통계와 내 답을 나란히 놓았어요.</p>
+        <div class="peers">${(r.peers || []).map((p) => `
+          <article class="peer">
+            <div class="peer-stat"><b class="num">${h(p.stat)}</b><span>${h(p.label)}</span></div>
+            <p>${h(p.text)}</p>
+            <small class="muted">${h(p.source)}</small>
+          </article>`).join("")}</div>
+      </section>`,
+    lifestage: r.stage ? `
+      <section class="block">
+        <h2 class="sec">${h(r.stage.title)}</h2>
+        <div class="stage">${r.stage.points.map((p) => `
+          <article class="stage-item"><span class="stage-icon" aria-hidden="true">${p.icon}</span><div><b>${h(p.title)}</b><p>${h(p.text)}</p></div></article>`).join("")}</div>
+      </section>` : "",
     screenings: `
       <section class="block">
         <h2 class="sec">내 나이에 챙길 검진·예방접종</h2>
@@ -997,7 +1092,9 @@ function bindResult() {
   on("#print", "click", () => { track("hbti_print"); $app.querySelectorAll("details").forEach((d) => { d.open = true; }); window.print(); });
   on("#card", "click", () => shareCard(r));
   on("#invite", "click", async () => {
-    const url = `${location.origin}${location.pathname}?vs=${encodeURIComponent(E.encodeVs(r))}`;
+    // 유형 페이지로 공유하면 카톡·SNS 미리보기에 그 유형 전용 이미지가 뜬다. 받은 사람은 페이지에서 바로 비교 검사로 들어온다.
+    const base = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}`;
+    const url = `${base}types/${r.code}.html?vs=${encodeURIComponent(E.encodeVs(r))}`;
     const text = `내 건강 유형은 ${r.code} · ${r.type.nickname}! 너는 뭐 나와? 같이 비교해 보자`;
     track("hbti_share", { kind: "invite", code: r.code });
     try {
@@ -1289,7 +1386,10 @@ async function boot() {
     render(`<section class="card center"><h2>불러오지 못했어요</h2><p class="muted">잠시 뒤 새로고침해 주세요.</p></section>`);
     return;
   }
-  S.vs = E.parseVs(new URLSearchParams(location.search).get("vs"));
+  const qs = new URLSearchParams(location.search);
+  S.vs = E.parseVs(qs.get("vs"));
+  const from = qs.get("from");
+  if (from && /^[LO][SW][MC][BG]$/.test(from)) track("hbti_from_type_page", { type: from, invited: S.vs ? 1 : 0 });
   document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => goTab(b.dataset.tab)));
   document.addEventListener("pointerdown", (e) => {
     const r = document.documentElement;
