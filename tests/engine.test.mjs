@@ -815,3 +815,14 @@ test("외모 관심사를 안 고른 10~30대 여성에게도 섭식 신호를 �
   const r = E.buildResult({ ...base({ sex: "f", age: "20", interests: ["health"] }), n_purge: "yes" }, data, NOV);
   assert.ok(r.safety.some((s) => s.id === "eating") && r.hidden.includes("diet"));
 });
+
+test("마음 점수가 많이 낮으면 미션 5개 중 하나는 마음 영역", () => {
+  const mindQ = new Set(data.modules.modules.find((m) => m.id === "mind").questions.map((q) => q.id));
+  const pick = (q) => mindQ.has(q.id) && q.id !== "f_mood" && q.type !== "multi" ? q.options.at(-1).value : firstOpt(q);
+  const r = E.buildResult(fullAnswers({}, pick), data, NOV);
+  const mind = r.domainDetails?.find((d) => d.id === "mind")?.score ?? r.domains.mind.score;
+  assert.ok(mind <= data.recs.mission.mind_floor, `mind=${mind}`);
+  assert.ok(r.missions.some((m) => m.domain === "mind"), r.missions.map((m) => m.id).join());
+  const ok = E.buildResult(fullAnswers({}), data, NOV);
+  assert.ok(ok.domains.mind.score > data.recs.mission.mind_floor);
+});

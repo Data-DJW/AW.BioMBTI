@@ -219,7 +219,8 @@ function detailAnswer(q, P, ans, R, data) {
     case "f_snore": return truth.apnea ? "yes" : R.chance(0.12 + (1 - tr.fat) * 0.15) ? "yes" : R.chance(0.15) ? "unknown" : "no";
     case "f_dozing": return truth.apnea || R.chance((1 - tr.sleep) * 0.15) ? "yes" : "no";
     case "f_mood": return truth.depressed ? "yes" : "no";
-    case "d_anxiety": return byScore(q, truth.depressed ? 0.25 : tr.mind, R);
+    // "절반 넘게 불안"은 실제로 성인 10% 안팎(GAD-2 양성 수준). 우울·불안이 없는 사람은 대부분 "거의 없어요/며칠"로 답한다
+    case "d_anxiety": return byScore(q, truth.depressed ? 0.25 : 0.3 + 0.7 * tr.mind, R);
     case "d_pain": return truth.pain ? (R.chance(0.6) ? "daily" : "often") : byScore(q, 0.85 - a * 0.06, R);
     case "f_alcohol": {
       if (truth.pregnant) return "none";

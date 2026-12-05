@@ -966,11 +966,12 @@ function drawResult() {
     safety: `
       <section class="block">
         <h2 class="sec">먼저 확인해 주세요</h2>
-        ${r.safety.map((s) => `
-          <article class="safety">
-            <h3>${h(s.title)}</h3><p>${h(s.message)}</p>
-            ${s.contacts.length ? `<div class="contacts">${s.contacts.map((c) => `<a class="btn ghost small" href="tel:${h(c.tel)}">${h(c.label)} ${h(c.tel)}</a>`).join("")}</div>` : ""}
-          </article>`).join("")}
+        ${r.safety.map((s, n) => {
+          const contacts = s.contacts.length ? `<div class="contacts">${s.contacts.map((c) => `<a class="btn ghost small" href="tel:${h(c.tel)}">${h(c.label)} ${h(c.tel)}</a>`).join("")}</div>` : "";
+          // 안내가 여러 개면 첫 번째와 상담 전화가 있는 안내만 펼치고, 나머지는 제목만 보여 준다(경고 피로 줄이기)
+          if (n === 0 || s.contacts.length) return `<article class="safety"><h3>${h(s.title)}</h3><p>${h(s.message)}</p>${contacts}</article>`;
+          return `<details class="safety sfold"><summary><h3>${h(s.title)}</h3></summary><p>${h(s.message)}</p>${contacts}</details>`;
+        }).join("")}
       </section>`,
     missions: `
       <section class="block missions">

@@ -657,7 +657,7 @@ export function priorityActions(facts, domains, insights, hidden, data) {
   return scored.filter((r) => (seen.has(r.group) ? false : (seen.add(r.group), true)));
 }
 
-export function buildPlan(facts, code, insights, improvements, hidden, data, priorities = null) {
+export function buildPlan(facts, code, insights, improvements, hidden, data, priorities = null, domains = null) {
   const t = data.types.types[code];
   let coreId = facts.shift ? "shift_anchor" : t.lever;
   if (!recAllowed(coreId, facts, hidden, data)) {
@@ -704,6 +704,22 @@ export function buildPlan(facts, code, insights, improvements, hidden, data, pri
       && groupsOf(p.id).every((g) => !usedGroups.has(g) || freed.includes(g)));
     if (pick) {
       if (out) { supports.pop(); freed.forEach((g) => usedGroups.delete(g)); next.unshift(out); }
+      supports.push(pick); used.add(pick.id); groupsOf(pick.id).forEach((g) => usedGroups.add(g));
+    }
+  }
+  // 마음 점수가 많이 낮은데(45점 이하) 미션에 마음 영역이 하나도 없으면, 마지막 보조 미션 하나를 마음 미션으로 바꾼다.
+  // (시뮬레이션: 마음이 약한 사람의 16%가 걷기·식사 미션만 받았다. 45점 이하의 89%가 실제로 마음이 약한 사람)
+  const mindLow = cfg.mind_floor ?? 45;
+  if (priorities && domains?.mind?.score != null && domains.mind.score <= mindLow
+      && ![core, ...supports].some((r) => r.domain === "mind")) {
+    const keepInterest = (r) => chosenInterests(facts).length && interestMatch(data.recs.items[r.id], facts)
+      && [core, ...supports].filter((x) => interestMatch(data.recs.items[x.id], facts)).length === 1;
+    const idx = supports.length >= maxSupports ? [...supports.keys()].reverse().find((i) => supports[i].id !== lever && !keepInterest(supports[i])) : -1;
+    const out = idx >= 0 ? supports[idx] : null;
+    const freed = out ? groupsOf(out.id) : [];
+    const pick = priorities.find((p) => p.domain === "mind" && !used.has(p.id) && groupsOf(p.id).every((g) => !usedGroups.has(g) || freed.includes(g)));
+    if (pick && (out || supports.length < maxSupports)) {
+      if (out) { supports.splice(idx, 1); freed.forEach((g) => usedGroups.delete(g)); next.unshift(out); }
       supports.push(pick); used.add(pick.id); groupsOf(pick.id).forEach((g) => usedGroups.add(g));
     }
   }
@@ -851,7 +867,7 @@ export function buildResult(answers, data, now = new Date()) {
   const domains = domainScores(f, data);
   const overall = f.deep ? overallScore(domains) : null;
   const priorities = f.deep ? priorityActions(f, domains, insights, hidden, data) : null;
-  const plan = buildPlan(f, a.code, insights, improvements, hidden, data, priorities);
+  const plan = buildPlan(f, a.code, insights, improvements, hidden, data, priorities, domains);
   const missions = buildMissions(plan, insights, improvements, domains, data, f);
   const timeline = buildTimeline(f, [...missions, ...(plan.food ? [plan.food.add, plan.food.reduce] : [])]);
   const supp = supplements(f, hidden, data);

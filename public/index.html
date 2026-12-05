@@ -168,6 +168,13 @@
   .lines.soft li::marker { content: "→  "; color: var(--muted); }
   .safety { background: var(--warn-bg); border-color: var(--warn-line); }
   .safety h3 { color: var(--warn-ink); }
+  details.sfold { padding: 12px 18px; }
+  details.sfold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  details.sfold > summary::-webkit-details-marker { display: none; }
+  details.sfold > summary h3 { margin: 0; font-size: 16px; }
+  details.sfold > summary::after { content: "자세히"; font-size: 13px; color: var(--warn-ink); white-space: nowrap; }
+  details.sfold[open] > summary::after { content: "접기"; }
+  details.sfold[open] > summary { margin-bottom: 8px; }
   .contacts { display: flex; gap: 8px; flex-wrap: wrap; }
   .pair { margin-top: 8px; }
   .pair-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
