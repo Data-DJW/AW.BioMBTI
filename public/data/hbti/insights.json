@@ -203,11 +203,53 @@
       "domain": "activity"
     },
     {
+      "id": "teen_drinking",
+      "surprise_score": 88,
+      "plan": "alcohol_cut",
+      "condition": {
+        "all": [
+          {
+            "in": [
+              "$age",
+              [
+                "10"
+              ]
+            ]
+          },
+          {
+            "in": [
+              "$a_f_alcohol",
+              [
+                "<=1",
+                "2-3",
+                "4+"
+              ]
+            ]
+          }
+        ]
+      },
+      "title": "10대의 술은 양보다 시작이 문제예요",
+      "template": "가끔이라도 술을 마신다고 했죠. 10대엔 뇌와 간이 아직 자라는 중이라 적은 양도 어른보다 영향이 커요. 줄이기보다 지금 쉬는 게 가장 쉬운 때예요.",
+      "evidence_grade": "A",
+      "source": "WHO · 청소년기 음주는 뇌 발달과 이후 음주 문제 위험에 영향을 줘요.",
+      "domain": "substances"
+    },
+    {
       "id": "high_risk_drinking",
       "surprise_score": 88,
       "plan": "alcohol_cut",
       "condition": {
         "all": [
+          {
+            "not": {
+              "in": [
+                "$age",
+                [
+                  "10"
+                ]
+              ]
+            }
+          },
           {
             "in": [
               "$a_f_alcohol",
@@ -239,12 +281,26 @@
       "surprise_score": 62,
       "plan": "alcohol_cut",
       "condition": {
-        "in": [
-          "$a_f_alcohol",
-          [
-            "2-3",
-            "4+"
-          ]
+        "all": [
+          {
+            "not": {
+              "in": [
+                "$age",
+                [
+                  "10"
+                ]
+              ]
+            }
+          },
+          {
+            "in": [
+              "$a_f_alcohol",
+              [
+                "2-3",
+                "4+"
+              ]
+            ]
+          }
         ]
       },
       "title": "술이 가져가는 새벽잠",
@@ -695,9 +751,23 @@
       "surprise_score": 78,
       "plan": "drink_limit",
       "condition": {
-        "gte": [
-          "$d_binge_idx",
-          2
+        "all": [
+          {
+            "not": {
+              "in": [
+                "$age",
+                [
+                  "10"
+                ]
+              ]
+            }
+          },
+          {
+            "gte": [
+              "$d_binge_idx",
+              2
+            ]
+          }
         ]
       },
       "title": "한 번에 많이 마시는 날",
@@ -765,9 +835,23 @@
       "surprise_score": 58,
       "plan": "checkup_book",
       "condition": {
-        "gte": [
-          "$d_checkup_idx",
-          2
+        "all": [
+          {
+            "not": {
+              "in": [
+                "$age",
+                [
+                  "10"
+                ]
+              ]
+            }
+          },
+          {
+            "gte": [
+              "$d_checkup_idx",
+              2
+            ]
+          }
         ]
       },
       "title": "건강검진",

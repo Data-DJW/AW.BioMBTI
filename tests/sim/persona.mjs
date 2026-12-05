@@ -61,7 +61,8 @@ export function makePersona(seed, fixed = {}) {
 
   // 숨은 문제(정답지)
   const truth = {
-    smoker: age !== "10" && R.chance(sex === "m" ? [0, 0.18, 0.3, 0.32, 0.28, 0.2][a] + (income === "low" ? 0.08 : income === "high" ? -0.06 : 0) : 0.05 + (income === "low" ? 0.03 : 0)),
+    // 10대: 청소년건강행태조사(2023) 현재 흡연 약 4~5%(남 > 여), 현재 음주 약 13%
+    smoker: age === "10" ? R.chance(sex === "m" ? 0.06 : 0.03) : R.chance(sex === "m" ? [0, 0.18, 0.3, 0.32, 0.28, 0.2][a] + (income === "low" ? 0.08 : income === "high" ? -0.06 : 0) : 0.05 + (income === "low" ? 0.03 : 0)),
     apnea: R.chance((sex === "m" ? 0.03 + a * 0.025 : 0.01 + a * 0.012) + (1 - tr.fat) * 0.08),
     depressed: R.chance(0.06 + (1 - tr.mind) * 0.18 + (income === "low" ? 0.03 : 0)),
     pain: R.chance(0.03 + a * 0.012 + (job_sub === "field" ? 0.04 : 0)),
@@ -75,6 +76,7 @@ export function makePersona(seed, fixed = {}) {
   };
   // 술: 많이 마시는 사람
   truth.heavyDrinker = age !== "10" && tr.substance < 0.4;
+  truth.teenDrinker = age === "10" && R.chance(0.13);
   if (truth.pregnant) { truth.smoker = false; truth.heavyDrinker = false; }
   if (truth.smoker) tr.substance = Math.min(tr.substance, 0.45);
 
@@ -220,7 +222,8 @@ function detailAnswer(q, P, ans, R, data) {
     case "d_anxiety": return byScore(q, truth.depressed ? 0.25 : tr.mind, R);
     case "d_pain": return truth.pain ? (R.chance(0.6) ? "daily" : "often") : byScore(q, 0.85 - a * 0.06, R);
     case "f_alcohol": {
-      if (age === "10" || truth.pregnant) return "none";
+      if (truth.pregnant) return "none";
+      if (age === "10") return truth.teenDrinker ? (R.chance(0.8) ? "<=1" : "2-3") : "none";
       if (truth.heavyDrinker) return R.chance(0.6) ? "2-3" : "4+";
       return R.weighted([["none", 3 + a * 0.4], ["<=1", 5], ["2-3", 1.2]]);
     }
@@ -257,6 +260,7 @@ function detailAnswer(q, P, ans, R, data) {
     case "a_diet": return truth.eating ? R.pick(["skip", "mono", "pill"]) : R.weighted([["no", 5], ["meal", 3], ["skip", 0.8], ["pill", 0.3], ["mono", 0.3]]);
     case "a_control": return truth.eating ? "often" : R.weighted([["no", 6], ["sometimes", 2], ["often", 0.4]]);
     case "a_purge": return truth.eating ? "yes" : R.chance(0.1) ? "skip" : "no";
+    case "n_purge": return truth.eating ? (R.chance(0.85) ? "yes" : "skip") : R.chance(0.1) ? "skip" : "no";
     case "a_skin": { const s = []; if (a <= 1 && R.chance(0.5)) s.push("acne"); if (R.chance(0.35)) s.push("dry"); if (a >= 2 && R.chance(0.4)) s.push("aging"); return s.length ? s : ["none"]; }
     case "a_sun": return R.weighted([["daily", sex === "f" ? 4 : 1], ["out", 3], ["rare", sex === "m" ? 4 : 1.5]]);
     case "a_puffy": return R.pick(["rare", "sometimes", "often"]);

@@ -787,3 +787,31 @@ test("가상 인물 360명(나이·성별·소득 36칸 × 10명): 결과 오류
   assert.deepEqual(errors.slice(0, 5), []);
   for (const r of rows) assert.deepEqual(r.warns, [], JSON.stringify(r.warns));
 });
+
+test("10대가 술을 마신다고 하면 '줄이기'가 아니라 '쉬기'를 권한다", () => {
+  const pick = (q) => q.id === "f_alcohol" ? "2-3" : q.id === "f_alcohol_amt" ? "bottle" : q.id === "d_binge" ? "weekly" : firstOpt(q);
+  const r = E.buildResult(fullAnswers({ age: "10", age14: "yes", job: "student" }, pick), data, NOV);
+  const txt = [...r.missions.map((m) => m.title + " " + m.action), ...r.insights.map((x) => x.text)].join(" ");
+  assert.doesNotMatch(txt, /술[^.]{0,12}(줄여|줄이기|이하)|최대 몇 잔/);
+  assert.ok(!r.missions.some((m) => m.id === "drink_limit"));
+  assert.ok(r.insights.some((x) => x.id === "teen_drinking"));
+  assert.ok(!r.insights.some((x) => ["high_risk_drinking", "binge", "checkup_overdue"].includes(x.id)));
+  const cut = r.missions.find((m) => m.id === "alcohol_cut");
+  if (cut) assert.equal(cut.title, "술은 지금부터 쉬기");
+});
+
+test("무작위 응답 1,000명(경계값 포함): 멈춤·빈칸·금지 표현 0건", async () => {
+  const { fuzz } = await import("./sim/fuzz.mjs");
+  const r = fuzz({ n: 1000, seed: 3 });
+  assert.deepEqual(r.errors.slice(0, 3), []);
+});
+
+test("외모 관심사를 안 고른 10~30대 여성에게도 섭식 신호를 한 번 묻는다", () => {
+  const q = (over) => E.detailQueue(base({ sex: "f", age: "20", interests: ["health"], ...over }), data, NOV).map((x) => x.id);
+  assert.ok(q({}).includes("n_purge"));
+  assert.ok(!q({ interests: ["appearance"] }).includes("n_purge"));
+  assert.ok(!q({ sex: "m" }).includes("n_purge"));
+  assert.ok(!q({ r5: ["eating"] }).includes("n_purge"));
+  const r = E.buildResult({ ...base({ sex: "f", age: "20", interests: ["health"] }), n_purge: "yes" }, data, NOV);
+  assert.ok(r.safety.some((s) => s.id === "eating") && r.hidden.includes("diet"));
+});

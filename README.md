@@ -37,10 +37,11 @@ docs/
   growth-seo.md              검색·입소문 유입 전략, 사람이 해야 할 등록
   business-model.md          수익 모델(성격검사 서비스 벤치마크)
   privacy.html               개인정보 처리방침 (삭제 요청 방법 포함)
-tests/engine.test.mjs        스펙 15장 필수 케이스 + 가상 인물 360명 오류 0건
+tests/engine.test.mjs        스펙 15장 필수 케이스 + 가상 인물 360명 + 무작위 응답 1,000명 오류 0건
 tests/sim/persona.mjs        가상 인물 생성기 (나이 6 × 성별 2 × 소득 3, 숨은 문제 정답지 포함)
 tests/sim/run.mjs            시뮬레이션: 결과 오류 검사, 도움 점수, 재검사 안정성, 문항 기여도
 tests/sim/report.mjs         나이·성별·소득·직업별 요약표
+tests/sim/fuzz.mjs           무작위 응답(경계값 포함) 검사: 멈춤·빈칸·금지 표현·나이에 안 맞는 내용
 tests/e2e/personas.mjs       브라우저에서 가상 인물이 끝까지 눌러 보고 화면 결과 = 엔진 결과 확인
 docs/persona-test-report.md  가상 인물 테스트 보고서
 ```
@@ -83,6 +84,12 @@ node tests/sim/run.mjs 40 1 /tmp/sim.json
 
 ```bash
 node tests/sim/report.mjs /tmp/sim.json
+```
+
+무작위 응답 검사 (5,000명):
+
+```bash
+node tests/sim/fuzz.mjs 5000 1
 ```
 
 브라우저 E2E (Playwright 필요, Firebase 요청은 모두 차단):

@@ -34,6 +34,7 @@ function texts(r) {
     ...(r.supplements.items || []).map((s) => s.name + " " + s.text)
   ].filter((t) => t != null).map(String);
 }
+const mt0 = (r) => [...r.missions.map((m) => m.title + " " + m.action), ...r.insights.map((x) => x.text)].join(" ");
 const missionTexts = (r) => r.missions.flatMap((m) => [m.title, m.action, m.cue, m.goal, m.planB].filter(Boolean)).join(" ");
 
 /* ---------- 불변 조건 ---------- */
@@ -74,7 +75,10 @@ export function check(P, ans, r, deep) {
   if (P.sex === "m" && FEMALE_ONLY.test(personal)) add("sex_mismatch", personal.match(FEMALE_ONLY)[0]);
   if (P.sex === "f" && MALE_ONLY.test(personal)) add("sex_mismatch", personal.match(MALE_ONLY)[0]);
   if (P.age === "10") {
-    for (const m of r.missions) if (["alcohol_cut", "drink_limit", "liver_reset", "checkup_book", "bone_check", "dental_book", "bp_check"].includes(m.id)) add("teen_mismatch", m.id);
+    for (const m of r.missions) if (["drink_limit", "checkup_book", "bone_check", "bp_check"].includes(m.id)) add("teen_mismatch", m.id);
+    if (/만 19세 이상/.test(missionTexts(r))) add("teen_mismatch", "10대에게 성인 보험 기준 안내");
+    if (/술[^.]{0,12}(줄여|줄이기|이하)|최대 몇 잔/.test(mt0(r))) add("teen_mismatch", "10대에게 절주(줄이기) 표현");
+    if (r.insights.some((x) => x.id === "checkup_overdue")) add("teen_mismatch", "10대에게 성인 건강검진 주기 안내");
     if (r.screenings.length && r.screenings.some((s) => !/hpv|flu|독감|HPV/.test(JSON.stringify(s)))) warn("teen_screening", r.screenings.map((s) => s.id).join());
   }
   if (r.stage && !JSON.stringify(r.stage).includes(P.age === "60" ? "60" : P.age)) warn("stage_age", JSON.stringify(r.stage).slice(0, 60));
@@ -93,7 +97,7 @@ export function check(P, ans, r, deep) {
   if (deep) {
     if (ans.f_snore === "yes" && ans.f_dozing === "yes" && !sid.has("sleep_apnea")) add("safety_miss", "sleep_apnea");
     if (ans.f_mood === "yes" && !sid.has("mood")) add("safety_miss", "mood");
-    if (ans.a_purge === "yes" && !sid.has("eating")) add("safety_miss", "eating");
+    if ((ans.a_purge === "yes" || ans.n_purge === "yes") && !sid.has("eating")) add("safety_miss", "eating");
     if (ans.d_pain === "daily" && !sid.has("pain_severe")) add("safety_miss", "pain");
     if (ans.lab_glucose >= 126 && !sid.has("labs_urgent")) add("safety_miss", "labs_glucose");
     if (ans.lab_sbp >= 140 && !sid.has("labs_urgent")) add("safety_miss", "labs_bp");
