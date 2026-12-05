@@ -1,13 +1,13 @@
 {
   "version": "types-1",
-  "shift_note": "교대근무 모드: 리듬이 출렁이는 건 근무 때문이에요. 목표는 근무에 맞춘 잠 루틴이에요.",
+  "shift_note": "교대근무 모드: 리듬이 출렁이는 건 근무 때문이에요. 목표는 근무에 맞춰 잠드는 순서를 정하는 거예요.",
   "types": {
     "LSMB": {
       "nickname": "시계 같은 사람",
-      "desc": "잠, 운동, 식사가 모두 제자리. 루틴의 완성형이에요.",
+      "desc": "잠, 운동, 식사가 모두 제자리. 습관 완성형이에요.",
       "lever": "keep_strength",
       "mate": "OWMG",
-      "mate_reason": "자유로운 에너지와 단단한 루틴, 서로 채워 줘요"
+      "mate_reason": "자유로운 에너지와 반듯한 습관, 서로 채워 줘요"
     },
     "LSMG": {
       "nickname": "아침 러너, 식단은 자유",
@@ -56,10 +56,10 @@
       "desc": "원래 아침형인데, 지금은 몸이 잠시 못 따라오고 있어요.",
       "lever": "wake_anchor",
       "mate": "LSMB",
-      "mate_reason": "가장 안정적인 루틴러와 짧은 아침 산책부터 해요"
+      "mate_reason": "가장 반듯한 '시계 같은 사람'과 짧은 아침 산책부터 해요"
     },
     "OSMB": {
-      "nickname": "밤의 루틴 마스터",
+      "nickname": "밤의 시간 장인",
       "desc": "늦게 자도 규칙적이고, 관리도 잘하는 올빼미예요.",
       "lever": "morning_light",
       "mate": "LSMB",
@@ -77,14 +77,14 @@
       "desc": "규칙적인 올빼미예요. 움직임만 더하면 돼요.",
       "lever": "sit_breaks",
       "mate": "OSMG",
-      "mate_reason": "밤에 같이 움직일 운동 메이트예요"
+      "mate_reason": "밤에 같이 움직일 운동 짝꿍이에요"
     },
     "OSCG": {
       "nickname": "밤샘 책상형",
-      "desc": "늦은 밤 집중력이 빛나요. 몸을 챙길 장치 몇 개만 더하면 돼요.",
+      "desc": "늦은 밤 집중력이 빛나요. 몸 챙길 습관 몇 개만 더하면 돼요.",
       "lever": "caffeine_cutoff",
       "mate": "OSMB",
-      "mate_reason": "같은 올빼미 고수에게 밤 루틴을 배워요"
+      "mate_reason": "같은 올빼미 고수에게 밤 습관을 배워요"
     },
     "OWMB": {
       "nickname": "출렁이는 운동 올빼미",
@@ -98,7 +98,7 @@
       "desc": "활동적이고 자유로워요. 시간도 식사도 마음 가는 대로예요.",
       "lever": "wake_anchor",
       "mate": "LSMB",
-      "mate_reason": "자유로운 에너지와 단단한 루틴, 서로 채워 줘요"
+      "mate_reason": "자유로운 에너지와 반듯한 습관, 서로 채워 줘요"
     },
     "OWCB": {
       "nickname": "반쯤 지킨 올빼미",
@@ -108,8 +108,8 @@
       "mate_reason": "주말 아침 햇빛 산책을 함께해요"
     },
     "OWCG": {
-      "nickname": "리셋 대기 올빼미",
-      "desc": "바꿀 게 많다는 건, 그만큼 좋아질 여지도 크다는 뜻이에요.",
+      "nickname": "충전 대기 올빼미",
+      "desc": "지금은 잠도 밥도 들쭉날쭉. 하나만 잡아도 확 달라지는 타입이에요.",
       "lever": "wake_anchor",
       "mate": "LSCG",
       "mate_reason": "\"오늘도 일어났다\" 인증 하나만 같이 해요"

@@ -3,6 +3,7 @@
 // Firebase(서버 저장·통계)는 모두 차단한다. 실서비스 DB에 테스트 데이터가 들어가지 않는다.
 // 사용법: node tests/e2e/personas.mjs [인원=6] [시드=1] [폭=390] [동시 실행=1]
 import { createServer } from "node:http";
+import { RULES } from "../tone/lint.mjs";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,7 +70,7 @@ async function answerCard(p, qid, v, log) {
   await p.waitForTimeout(150);
 }
 
-export async function runPersona(browser, base, P, deep, width = 390, { reloadAt = [] } = {}) {
+export async function runPersona(browser, base, P, deep, width = 390, { reloadAt = [], keepText = false } = {}) {
   const ans = answerAs(P, data, { deep, noiseSeed: 1, now: new Date() });
   const expect = E.buildResult(ans, data, new Date());
   const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor: 1 });
@@ -137,10 +138,12 @@ export async function runPersona(browser, base, P, deep, width = 390, { reloadAt
   if (/\{\w+\}|undefined|NaN|\[object/.test(fullText)) problems.push("template leak: " + (fullText.match(/.{0,30}(\{\w+\}|undefined|NaN|\[object).{0,30}/) || [""])[0]);
   if (!!expect.safety.length !== ui.safety) problems.push(`safety ui=${ui.safety} engine=${expect.safety.map((s) => s.id)}`);
   if (!unfolded) problems.push("unfold failed");
+  // 화면에 실제로 보이는 문장 말투 검사 (앱이 조합한 문장까지)
+  for (const line of fullText.split("\n").filter((l) => /[가-힣]/.test(l) && !/(19|20)\d{2}\s?[(,)]|\bet al|외\s?\(/.test(l))) for (const [re, why] of RULES) { const m = line.match(re); if (m) problems.push(`tone(${why}): ${m[0]} :: ${line.slice(0, 80)}`); }
   const notAsked = Object.keys(ans).filter((k) => !asked.includes(k) && !["height", "weight", "lab_when"].includes(k) && !k.startsWith("lab_"));
   if (notAsked.length) log.push("persona answered but UI never asked: " + notAsked.join(","));
   await page.close();
-  return { reloads, seed: P.seed, age: P.age, sex: P.sex, income: P.income, deep, asked: new Set(asked).size, code: expect.code, mobileHeightFolded: ui.height, problems, errs, log, secs: Math.round((Date.now() - t0) / 1000) };
+  return { reloads, seed: P.seed, age: P.age, sex: P.sex, income: P.income, deep, asked: new Set(asked).size, code: expect.code, mobileHeightFolded: ui.height, problems, errs, log, secs: Math.round((Date.now() - t0) / 1000), ...(keepText ? { text: fullText } : {}) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -253,7 +253,7 @@ export function analyze(answers, data, now = new Date()) {
   for (const k of ["htn", "dm", "lipid", "heart", "liver", "other"]) f["dx_" + k] = dx.includes(k);
   f.has_dx = dx.some((k) => k !== "none");
   f.pregnant = answers.pregnant === "pregnant" || answers.pregnant === "nursing";
-  f.caffeine_limit_text = f.pregnant ? "300mg(임신·수유 중 기준)" : "400mg";
+  f.caffeine_limit_text = f.pregnant ? "300mg(임신·수유 중 기준)" : f.isTeen ? "125mg쯤(10대, 몸무게 50kg 기준)" : "400mg";
   f.shift = answers.job_sub === "shift" || answers.c8 === "shift";
   f.indoor = ["student", "freelance", "none"].includes(answers.job) || answers.job_sub === "office";
   f.winter = isWinter(now);

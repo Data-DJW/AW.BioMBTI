@@ -826,3 +826,31 @@ test("마음 점수가 많이 낮으면 미션 5개 중 하나는 마음 영역"
   const ok = E.buildResult(fullAnswers({}), data, NOV);
   assert.ok(ok.domains.mind.score > data.recs.mission.mind_floor);
 });
+
+/* ---- 말투: 누구나 읽기 쉽게, AI 티 없이 ---- */
+test("말투 검사: 어려운 말·번역투·AI 단골어·합쇼체가 없다", async () => {
+  const { lint } = await import("./tone/lint.mjs");
+  const bad = lint().filter((h) => h.why !== "긴 문장");
+  assert.equal(bad.length, 0, bad.slice(0, 5).map((h) => `${h.file} ${h.path}: ${h.m} (${h.why})`).join("\n"));
+});
+
+test("가상 독자 검사: 나이별로 모를 말이 설명 없이 나오지 않고, 조사가 깨지지 않는다", async () => {
+  const { readers } = await import("./tone/readers.mjs");
+  const { rows, issues } = readers({ perCell: 3, seed: 5 });
+  const broken = issues.filter((x) => /조사|깨진/.test(x.kind));
+  assert.equal(broken.length, 0, broken.slice(0, 3).map((x) => `${x.m} :: ${x.t}`).join("\n"));
+  const hard = rows.filter((r) => r.hard > 0);
+  assert.equal(hard.length, 0, hard.slice(0, 3).map((r) => `${r.age} ${r.words.join(",")}`).join("\n"));
+});
+
+test("10대에게는 어른 카페인 기준(400mg·하루 2잔)을 말하지 않는다", async () => {
+  const { makePersona, answerAs } = await import("./sim/persona.mjs");
+  const ans = answerAs(makePersona(77, { age: "10", sex: "m", income: "mid" }), data, { deep: true, now: NOV });
+  ans.d_caffeine_cups = "4+";
+  const r = E.buildResult(ans, data, NOV);
+  const txt = r.insights.map((x) => x.text).join(" ") + r.missions.map((m) => m.title + m.action).join(" ");
+  assert.ok(!/400mg|하루 2잔까지/.test(txt), txt);
+  assert.match(r.insights.map((x) => x.text).join(" "), /125mg/);
+  const v = data.recs.items.caffeine_limit.variants[0];
+  assert.deepEqual(v.condition, { eq: ["$age", "10"] });
+});

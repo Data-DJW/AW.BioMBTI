@@ -42,8 +42,11 @@ tests/sim/persona.mjs        가상 인물 생성기 (나이 6 × 성별 2 × �
 tests/sim/run.mjs            시뮬레이션: 결과 오류 검사, 도움 점수, 재검사 안정성, 문항 기여도
 tests/sim/report.mjs         나이·성별·소득·직업별 요약표
 tests/sim/fuzz.mjs           무작위 응답(경계값 포함) 검사: 멈춤·빈칸·금지 표현·나이에 안 맞는 내용
-tests/e2e/personas.mjs       브라우저에서 가상 인물이 끝까지 눌러 보고 화면 결과 = 엔진 결과 확인
+tests/e2e/personas.mjs       브라우저에서 가상 인물이 끝까지 눌러 보고 화면 결과 = 엔진 결과, 화면 문장 말투까지 확인
+tests/tone/lint.mjs          말투 검사: 어려운 말·번역투·AI 단골어·합쇼체·세대 갈리는 유행어
+tests/tone/readers.mjs       가상 독자 검사: 나이·성별·소득별로 실제 보게 되는 문장에서 모를 말·깨진 조사 세기
 docs/persona-test-report.md  가상 인물 테스트 보고서
+docs/tone-guide.md           말투 가이드와 말투 점검 결과
 ```
 
 유형 데이터(`types.json`)를 바꾸면 아래 두 개를 다시 실행하고 결과를 커밋한다. 테스트가 오래된 페이지를 잡아낸다.
@@ -90,6 +93,16 @@ node tests/sim/report.mjs /tmp/sim.json
 
 ```bash
 node tests/sim/fuzz.mjs 5000 1
+```
+
+말투 검사와 가상 독자 검사 (칸당 20명 = 720명):
+
+```bash
+node tests/tone/lint.mjs
+```
+
+```bash
+node tests/tone/readers.mjs 20 1
 ```
 
 브라우저 E2E (Playwright 필요, Firebase 요청은 모두 차단):

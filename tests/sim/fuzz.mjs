@@ -10,7 +10,7 @@ const BANNED = /kcal|칼로리|\d+\s?kg\s?(감량|빼)|살을 빼|다이어트 �
 const FEMALE_ONLY = /생리|월경|폐경|갱년기|임신|수유|자궁|유방|골밀도 검사/;
 const REC = data.recs.items;
 // 10대에게 술을 "줄이라"(=조금은 괜찮다)고 말하면 안 된다
-const TEEN_DRINK = /술[^.]{0,12}(줄여|줄이기|이하)|최대 몇 잔/;
+const TEEN_DRINK = /술[^.]{0,12}(줄여|줄이기|이하)|최대 몇 잔|하루 2잔까지|400mg까지/;
 
 function answerQ(q, R, ans) {
   const opts = (q.options || []).map((o) => o.value);

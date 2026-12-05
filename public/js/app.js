@@ -553,7 +553,7 @@ function drawCheckpoint() {
         </button>
         <button class="choice-card" id="quick">
           <b>여기서 결과 보기</b>
-          <span>유형 · 핵심 인사이트 · 미션 3개</span>
+          <span>유형 · 나도 몰랐던 것 · 미션 3개</span>
           <em>지금 바로</em>
         </button>
       </div>
@@ -582,7 +582,7 @@ function drawConsent() {
       <label class="consent">
         <input type="checkbox" id="consent" ${S.consent ? "checked" : ""}>
         <span><b>(선택) 응답 저장에 동의해요</b><br>
-        잠·운동·식사·스트레스 응답과 건강검진 수치는 법으로 보호하는 <b>민감정보</b>예요. 동의하면 이름이나 연락처 없이 무작위 번호로만 저장하고, 서비스를 개선하는 데만 써요. 동의하지 않아도 결과는 똑같이 볼 수 있어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></span>
+        잠·운동·식사·스트레스 응답과 건강검진 수치는 법으로 보호하는 <b>민감정보</b>예요. 동의하면 이름이나 연락처 없이 무작위 번호로만 저장하고, 서비스를 더 좋게 만드는 데만 써요. 동의하지 않아도 결과는 똑같이 볼 수 있어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></span>
       </label>
       <button class="btn primary big" id="finish">결과 보기</button>
     </section>`, () => {
@@ -724,7 +724,7 @@ const icon = (id) => { const m = D.modules.modules.find((x) => x.id === id); ret
 const pillarOf = (domain) => D.modules.modules.find((x) => x.id === domain)?.pillar;
 
 function statusChip(st) {
-  if (!st) return `<span class="status none">미측정</span>`;
+  if (!st) return `<span class="status none">답 없음</span>`;
   return `<span class="status ${h(st.key)}"><i aria-hidden="true">${STATUS_ICON[st.key]}</i>${h(st.label)}</span>`;
 }
 
@@ -766,7 +766,7 @@ function insightCard(i, big) {
 
 function missionCard(m, i) {
   const pil = pillarOf(m.domain);
-  const cost = D.recs.items[m.id]?.cost ? ` <span class="int-tag cost-tag">소액 준비물</span>` : "";
+  const cost = D.recs.items[m.id]?.cost ? ` <span class="int-tag cost-tag">준비물 조금 필요</span>` : "";
   const head = `<div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 1주차부터" : `미션 ${i + 1} · ${m.startWeek}주차부터`}${pil ? ` <span class="pillar-tag p-${pil}">${D.modules.pillars[pil].icon} ${h(D.modules.pillars[pil].name)}</span>` : ""}${(m.interest || []).map((x) => ` <span class="int-tag">${h(INTEREST_LABEL[x])}</span>`).join("")}${cost}</div><h3>${h(m.title)}</h3></div></div>`;
   const body = `
       ${m.why ? `<p class="mwhy"><b>왜 나에게?</b> ${h(m.why)}</p>` : ""}
@@ -947,7 +947,7 @@ function drawResult() {
         <div class="overall">
           <div><div class="eyebrow">생활 습관 점수</div><div class="big-num">${r.overall ?? "–"}<small>/100</small></div>
             ${r.overall != null ? statusChip(E.statusOf(r.overall, D)) : ""}</div>
-          <p class="muted small">마음 영역을 뺀 5개 영역의 평균이에요. 자기 보고로 계산한 참고 점수이고, 건강 상태를 진단하지 않아요.</p>
+          <p class="muted small">마음 영역을 뺀 5개 영역의 평균이에요. 내가 답한 내용으로 계산한 참고 점수이고, 건강 상태를 진단하지 않아요.</p>
         </div>
         ${domainBars(r.domains)}
         <p class="ref-note mono">기준선 50 · 75 &nbsp;|&nbsp; 75 이상 좋음 · 50~74 보통 · 50 미만 관리 필요</p>
@@ -977,7 +977,7 @@ function drawResult() {
       <section class="block missions">
         <div class="keyword"><span class="eyebrow">${MISSION_MONTH()}의 키워드</span><b>${h(D.modules.keywords[r.missions[0].domain] || r.missions[0].title)}</b></div>
         <h2 class="sec">${MISSION_MONTH()}의 미션 ${r.missions.length}가지</h2>
-        <div class="balance" aria-label="이달의 밸런스">${Object.entries(D.modules.pillars).map(([k, p]) => {
+        <div class="balance" aria-label="이달의 균형">${Object.entries(D.modules.pillars).map(([k, p]) => {
           const n = r.missions.filter((m) => pillarOf(m.domain) === k).length;
           return `<span class="bal${n ? "" : " zero"}">${p.icon} ${h(p.name)} <b>${n}</b></span>`;
         }).join("")}</div>
@@ -992,8 +992,8 @@ function drawResult() {
       </section>`,
     timeline: `
       <section class="block">
-        <h2 class="sec">나의 하루 타임라인</h2>
-        <p class="muted">내 기상·취침 시각에 맞춰 미션을 하루에 배치했어요.</p>
+        <h2 class="sec">나의 하루 시간표</h2>
+        <p class="muted">내가 일어나고 잠드는 시각에 맞춰 미션을 하루에 넣어 뒀어요.</p>
         <ol class="timeline">${r.timeline.map((x) => `<li class="${x.kind}"><time>${h(x.time)}</time><span>${h(x.label)}</span></li>`).join("")}</ol>
       </section>`,
     domains: `
@@ -1308,7 +1308,7 @@ function drawReportEmpty() {
       <p>${h(t?.desc || "")}</p>
       ${typeof last.recovery === "number" ? battery(last.recovery) : ""}
     </section>
-    <p class="muted small">리포트 원문(답변)은 이 기기에 남기지 않아요. 다시 하면 새 리포트를 받고, 지난 결과와 비교해 드려요.</p>
+    <p class="muted small">답한 내용은 이 기기에 남기지 않아요. 다시 하면 새 리포트를 받고, 지난 결과와 비교해 드려요.</p>
     <button class="btn primary big" id="go-start">다시 하기</button>`, bindEmpty);
 }
 
@@ -1402,7 +1402,7 @@ function drawSettings() {
       <p class="muted small">'근거'는 그 사실이 맞다는 근거, '효과 근거'는 그 행동이 효과가 있다는 근거예요.</p>
     </section>
     <section class="card setting">
-      <h3>ℹ️ HBTI에 대해</h3>
+      <h3>ℹ️ HBTI 소개</h3>
       <p class="muted">${h(D.safety.disclaimer)} ${h(D.safety.state_note)}</p>
       <p class="muted small mono">데이터 버전 ${h(D.core.version)} · ${h(D.modules.version)}</p>
     </section>`, () => {
