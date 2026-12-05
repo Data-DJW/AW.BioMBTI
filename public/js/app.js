@@ -10,6 +10,7 @@ const DATA_FILES = {
   cohort: "cohort", lifestage: "lifestage"
 };
 const DRAFT_KEY = "hbti.draft";
+let pillTimer = 0; // 선택지 탭 → 넘어가기 예약(중복 방지)
 const INTEREST_LABEL = { appearance: "외모·다이어트", health: "건강", fitness: "체력" };
 const HISTORY_KEY = "hbti.history";
 const MISSION_KEY = "hbti.missions";
@@ -410,7 +411,10 @@ function bindChapter() {
     const b = e.currentTarget;
     b.closest(".pills").querySelectorAll(".pill").forEach((x) => x.classList.remove("on"));
     b.classList.add("on");
-    setTimeout(() => answerAndAdvance(b.dataset.q, b.dataset.v), 120);
+    // 빠르게 두 번 누르면 넘어가기가 두 번 예약돼, 다음 카드에 입력하던 값(예: 혈압)이 다시 그리기로 지워졌다.
+    // 예약은 하나만 두고 마지막 선택으로 넘어간다.
+    clearTimeout(pillTimer);
+    pillTimer = setTimeout(() => answerAndAdvance(b.dataset.q, b.dataset.v), 120);
   });
   on("[data-num]", "click", (e) => answerAndAdvance(e.currentTarget.dataset.q, Number(e.currentTarget.dataset.num)));
   on("[data-mv]", "click", (e) => {

@@ -392,7 +392,7 @@ export function analyze(answers, data, now = new Date()) {
 
 /** 전체 리포트(정밀) 단계의 답변인지: 영역·관심사 문항(f_ d_ a_ h_ p_), 검진 수치(lab_), labs */
 export function isDetailKey(k) {
-  return /^(f|d|a|h|p|lab)_/.test(k) || k === "labs";
+  return /^(f|d|a|h|p|n|lab)_/.test(k) || k === "labs";
 }
 
 /** 지금 조건에서 더는 묻지 않는 정밀 문항의 답을 지운다 (예: 관심사를 해제하면 그 챕터 답 삭제) */

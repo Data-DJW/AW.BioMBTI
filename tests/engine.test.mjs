@@ -689,7 +689,7 @@ test("감마지티피는 남녀 기준이 다르다", () => {
 /* ---- 협업 리뷰(CTO) 수정 확인 ---- */
 
 test("관심사 문항·검진 수치도 정밀 답변으로 분류된다", () => {
-  for (const k of ["a_goal", "h_liver", "p_chair", "f_mood", "d_smoke", "lab_alt", "labs"]) assert.equal(E.isDetailKey(k), true, k);
+  for (const k of ["a_goal", "h_liver", "p_chair", "f_mood", "d_smoke", "n_purge", "lab_alt", "labs"]) assert.equal(E.isDetailKey(k), true, k);
   for (const k of ["c1", "r3", "interests", "dx", "age"]) assert.equal(E.isDetailKey(k), false, k);
 });
 

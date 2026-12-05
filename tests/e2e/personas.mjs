@@ -62,8 +62,11 @@ async function answerCard(p, qid, v, log) {
     await fillv("[data-numin]", v.answer);
     return click("[data-numok]");
   }
-  if (!(await has(`.pill[data-v="${v.answer}"]`))) { log.push(`missing option ${qid}=${v.answer}`); return click(".pill[data-v]"); }
-  return click(`.pill[data-v="${v.answer}"]`);
+  if (!(await has(`.pill[data-v="${v.answer}"]`))) { log.push(`missing option ${qid}=${v.answer}`); await click(".pill[data-v]"); }
+  else await click(`.pill[data-v="${v.answer}"]`);
+  // 선택지는 120ms 뒤에 넘어간다. 그 전에 다음 카드에 입력하면 다시 그리기로 지워지므로, 넘어갈 때까지 기다린다(사람은 이보다 느리다).
+  await p.waitForSelector(`${Q}.done, ${Q}:not(:has(.pill.on))`, { timeout: 2000 }).catch(() => {});
+  await p.waitForTimeout(150);
 }
 
 export async function runPersona(browser, base, P, deep, width = 390) {
