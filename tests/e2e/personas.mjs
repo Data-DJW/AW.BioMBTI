@@ -69,7 +69,7 @@ async function answerCard(p, qid, v, log) {
   await p.waitForTimeout(150);
 }
 
-export async function runPersona(browser, base, P, deep, width = 390) {
+export async function runPersona(browser, base, P, deep, width = 390, { reloadAt = [] } = {}) {
   const ans = answerAs(P, data, { deep, noiseSeed: 1, now: new Date() });
   const expect = E.buildResult(ans, data, new Date());
   const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor: 1 });
@@ -77,11 +77,13 @@ export async function runPersona(browser, base, P, deep, width = 390) {
   page.on("pageerror", (e) => errs.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/ERR_|Failed to (load|fetch)|net::/.test(m.text())) errs.push("console: " + m.text()); });
   await page.route(/^https?:\/\/([^/]+\.)?(gstatic\.com|googletagmanager\.com|google-analytics\.com|googleapis\.com|firebaseio\.com|firebaseapp\.com)\//, (r) => r.abort());
-  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
+  // 처음 한 번만 비운다(중간에 새로고침해도 임시 저장은 남아 있어야 한다)
+  await page.addInitScript(() => { try { if (!sessionStorage.getItem("__e2e")) { localStorage.clear(); sessionStorage.setItem("__e2e", "1"); } } catch {} });
   await page.goto(base);
   await page.waitForSelector("#start");
   await page.click("#start");
   const asked = [];
+  let reloads = 0;
   const t0 = Date.now();
   for (let guard = 0; guard < 600; guard++) {
     await page.waitForTimeout(90);
@@ -102,6 +104,14 @@ export async function runPersona(browser, base, P, deep, width = 390) {
     else if (qid in ans) v = { answer: ans[qid] };
     else { log.push(`asked but not in persona: ${qid}`); v = { answer: null }; }
     await answerCard(page, qid, v, log);
+    // 중간에 나갔다 돌아오기: 새로고침 → "이어서 하기"
+    if (reloadAt.includes(asked.length)) {
+      await page.waitForTimeout(300);
+      await page.reload();
+      await page.waitForSelector("#start, #resume", { timeout: 10000 }).catch(() => {});
+      if (await page.$("#resume")) { await page.click("#resume"); reloads++; }
+      else errs.push(`resume missing after ${asked.length} answers`);
+    }
     if (Date.now() - t0 > 300000) { errs.push("timeout"); break; }
   }
   await page.waitForSelector(".type-card", { timeout: 15000 }).catch(() => errs.push("no result"));
@@ -130,7 +140,7 @@ export async function runPersona(browser, base, P, deep, width = 390) {
   const notAsked = Object.keys(ans).filter((k) => !asked.includes(k) && !["height", "weight", "lab_when"].includes(k) && !k.startsWith("lab_"));
   if (notAsked.length) log.push("persona answered but UI never asked: " + notAsked.join(","));
   await page.close();
-  return { seed: P.seed, age: P.age, sex: P.sex, income: P.income, deep, asked: new Set(asked).size, code: expect.code, mobileHeightFolded: ui.height, problems, errs, log, secs: Math.round((Date.now() - t0) / 1000) };
+  return { reloads, seed: P.seed, age: P.age, sex: P.sex, income: P.income, deep, asked: new Set(asked).size, code: expect.code, mobileHeightFolded: ui.height, problems, errs, log, secs: Math.round((Date.now() - t0) / 1000) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -147,7 +157,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       // 36칸(나이 6 × 성별 2 × 소득 3)을 한 번씩 돈다
       const age = AGES[i % 6], sex = SEXES[Math.floor(i / 6) % 2], income = INCOMES[Math.floor(i / 12) % 3];
       const P = makePersona(seed * 10007 + i * 13, { age, sex, income });
-      const r = await runPersona(browser, base, P, i % 3 !== 2, width);
+      // 4명 중 1명은 중간에 새로고침하고 이어서 한다(기본 정보 직후, 핵심 검사 중간, 정밀 리포트 중간)
+      const r = await runPersona(browser, base, P, i % 3 !== 2, width, { reloadAt: i % 4 === 3 ? [12, 25, 45] : [] });
       out.push(r);
       console.log(JSON.stringify(r));
     }
