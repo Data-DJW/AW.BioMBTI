@@ -233,6 +233,12 @@ export function analyze(answers, data, now = new Date()) {
     }
   }
 
+  // 흡연은 기본 정보(smoke)에서 묻는다. 예전 답(d_smoke)과 조건식이 그대로 동작하도록 같은 이름으로도 둔다
+  if (answers.smoke !== undefined && answers.d_smoke === undefined) {
+    for (const k of ["", "_idx", "_label", "_say"]) if (f["smoke" + k] !== undefined) f["d_smoke" + k] = f["smoke" + k];
+    f.a_d_smoke = answers.smoke;
+  }
+
   // Bio
   f.female = answers.sex === "f";
   f.isTeen = answers.age === "10";

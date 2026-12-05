@@ -135,6 +135,7 @@ export function answerAs(P, data, { deep = true, noiseSeed = 0, now = new Date(2
   const dx = ["htn", "dm", "lipid", "heart", "liver"].filter((k) => truth[k]);
   ans.dx = dx.length ? dx : ["none"];
   ans.ex_flag = truth.heart || (a >= 4 && R.chance(0.08)) ? "yes" : "no";
+  ans.smoke = truth.smoker ? (R.chance(0.75) ? "daily" : "sometimes") : a >= 3 && sex === "m" && R.chance(0.3) ? "quit" : "none";
   if (E.evalCond(bio.pregnant.show_if, ans)) ans.pregnant = truth.pregnant ? R.pick(["pregnant", "nursing"]) : "no";
 
   // 잠: 평일 기상은 직업, 취침은 몸 시계 + 수면 습관
@@ -218,7 +219,6 @@ function detailAnswer(q, P, ans, R, data) {
     case "f_mood": return truth.depressed ? "yes" : "no";
     case "d_anxiety": return byScore(q, truth.depressed ? 0.25 : tr.mind, R);
     case "d_pain": return truth.pain ? (R.chance(0.6) ? "daily" : "often") : byScore(q, 0.85 - a * 0.06, R);
-    case "d_smoke": return truth.smoker ? (R.chance(0.75) ? "daily" : "sometimes") : a >= 3 && sex === "m" && R.chance(0.3) ? "quit" : "none";
     case "f_alcohol": {
       if (age === "10" || truth.pregnant) return "none";
       if (truth.heavyDrinker) return R.chance(0.6) ? "2-3" : "4+";

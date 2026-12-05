@@ -1,7 +1,7 @@
 // 브라우저 E2E: 가상 인물이 실제 화면을 눌러 검사를 끝까지 하고,
 // 화면에 나온 유형·미션이 엔진 계산과 같은지, 오류·가로 스크롤·빈칸이 없는지 확인한다.
 // Firebase(서버 저장·통계)는 모두 차단한다. 실서비스 DB에 테스트 데이터가 들어가지 않는다.
-// 사용법: node tests/e2e/personas.mjs [인원=6] [시드=1] [폭=390]
+// 사용법: node tests/e2e/personas.mjs [인원=6] [시드=1] [폭=390] [동시 실행=1]
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
@@ -127,7 +127,7 @@ export async function runPersona(browser, base, P, deep, width = 390) {
   const notAsked = Object.keys(ans).filter((k) => !asked.includes(k) && !["height", "weight", "lab_when"].includes(k) && !k.startsWith("lab_"));
   if (notAsked.length) log.push("persona answered but UI never asked: " + notAsked.join(","));
   await page.close();
-  return { seed: P.seed, age: P.age, sex: P.sex, income: P.income, deep, asked: asked.length, code: expect.code, mobileHeightFolded: ui.height, problems, errs, log, secs: Math.round((Date.now() - t0) / 1000) };
+  return { seed: P.seed, age: P.age, sex: P.sex, income: P.income, deep, asked: new Set(asked).size, code: expect.code, mobileHeightFolded: ui.height, problems, errs, log, secs: Math.round((Date.now() - t0) / 1000) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -136,14 +136,20 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const base = `http://localhost:${srv.address().port}/`;
   const browser = await chromium.launch();
   const out = [];
-  for (let i = 0; i < n; i++) {
-    // 칸을 돌아가며: 나이·성별·소득을 고르게
-    const age = AGES[i % AGES.length], sex = SEXES[Math.floor(i / AGES.length) % 2], income = INCOMES[i % 3];
-    const P = makePersona(seed * 10007 + i * 13, { age, sex, income });
-    const r = await runPersona(browser, base, P, i % 3 !== 2, width);
-    out.push(r);
-    console.log(JSON.stringify(r));
-  }
+  const par = Number(process.argv[5] || 1); // 동시에 돌릴 인원
+  let next = 0;
+  const worker = async () => {
+    while (next < n) {
+      const i = next++;
+      // 36칸(나이 6 × 성별 2 × 소득 3)을 한 번씩 돈다
+      const age = AGES[i % 6], sex = SEXES[Math.floor(i / 6) % 2], income = INCOMES[Math.floor(i / 12) % 3];
+      const P = makePersona(seed * 10007 + i * 13, { age, sex, income });
+      const r = await runPersona(browser, base, P, i % 3 !== 2, width);
+      out.push(r);
+      console.log(JSON.stringify(r));
+    }
+  };
+  await Promise.all(Array.from({ length: par }, worker));
   await browser.close();
   srv.close();
   const bad = out.filter((r) => r.problems.length || r.errs.length);

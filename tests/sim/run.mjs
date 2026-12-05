@@ -74,14 +74,17 @@ export function check(P, ans, r, deep) {
   if (P.sex === "m" && FEMALE_ONLY.test(personal)) add("sex_mismatch", personal.match(FEMALE_ONLY)[0]);
   if (P.sex === "f" && MALE_ONLY.test(personal)) add("sex_mismatch", personal.match(MALE_ONLY)[0]);
   if (P.age === "10") {
-    for (const m of r.missions) if (["alcohol_cut", "drink_limit", "liver_reset", "checkup_book", "bone_check", "dental_book"].includes(m.id)) add("teen_mismatch", m.id);
+    for (const m of r.missions) if (["alcohol_cut", "drink_limit", "liver_reset", "checkup_book", "bone_check", "dental_book", "bp_check"].includes(m.id)) add("teen_mismatch", m.id);
     if (r.screenings.length && r.screenings.some((s) => !/hpv|flu|독감|HPV/.test(JSON.stringify(s)))) warn("teen_screening", r.screenings.map((s) => s.id).join());
   }
   if (r.stage && !JSON.stringify(r.stage).includes(P.age === "60" ? "60" : P.age)) warn("stage_age", JSON.stringify(r.stage).slice(0, 60));
   // 직업 맥락: 출퇴근이 없는 사람에게 출퇴근 미션
   const mt = missionTexts(r);
   if (["none", "student"].includes(P.job) && /퇴근|출근|일할 때|노트북을 닫/.test(mt)) warn("job_context", `${P.job}: ${mt.match(/퇴근|출근|일할 때|노트북을 닫/)[0]} (${r.missions.map((m) => m.id).join(",")})`);
-  if (P.job === "employee" && P.job_sub === "shift" && /점심 먹고 12시 40분|12시 40분/.test(mt)) warn("job_context", "교대근무자에게 고정 점심 시각");
+  if (P.job === "employee" && P.job_sub === "shift" && /12시 40분|점심과 퇴근길/.test(mt)) warn("job_context", "교대근무자에게 고정 점심·퇴근 시각");
+  if (P.job === "none" && /점심시간/.test(mt)) warn("job_context", "직업 없음: 점심시간");
+  const groupsDup = r.missions.filter((m) => ["checkup_book", "bone_check"].includes(m.id)).length;
+  if (groupsDup > 1) warn("redundant", "검진 미션 2개");
   // 점수 범위
   for (const d of Object.values(r.domains)) if (d.score != null && (d.score < 0 || d.score > 100 || Number.isNaN(d.score))) add("domain_range", `${d.id}=${d.score}`);
   if (deep && r.overall != null && (r.overall < 0 || r.overall > 100)) add("overall_range", String(r.overall));

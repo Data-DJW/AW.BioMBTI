@@ -392,6 +392,15 @@ test("무작위 답변 300세트: 결과 문구에 빈칸·어색한 조사가 �
   }
 });
 
+test("흡연은 기본 정보에서 물어서 핵심 검사만 해도 금연 미션이 나온다", () => {
+  const r = E.buildResult(base({ smoke: "daily" }), data, NOV);
+  assert.equal(r.deep, false);
+  assert.ok(r.missions.some((m) => m.id === "quit_smoking"), r.missions.map((m) => m.id).join());
+  // 예전 답(d_smoke)도 그대로 동작
+  assert.equal(E.analyze(base({ smoke: "daily" }), data, NOV).facts.a_d_smoke, "daily");
+  assert.ok(!E.detailQueue(base({ smoke: "none" }), data, NOV).some((q) => q.id === "d_smoke"));
+});
+
 test("핵심 검사만 해도 위험 신호(r5)를 안내한다", () => {
   const ids = (r5) => E.buildResult(base({ r5 }), data, NOV).safety.map((s) => s.id);
   assert.deepEqual(ids(["none"]), []);
@@ -436,7 +445,7 @@ test("30일 미션: 핵심만이면 3개, 정밀이면 3~5개이고 모두 성�
 });
 
 test("매일 담배를 피우면 금연이 우선순위 상위에 온다", () => {
-  const r = E.buildResult(fullAnswers({}, (q) => q.id === "d_smoke" ? "daily" : firstOpt(q)), data, NOV);
+  const r = E.buildResult(fullAnswers({ smoke: "daily" }), data, NOV);
   assert.ok(r.priorities.slice(0, 3).some((p) => p.id === "quit_smoking"));
   assert.ok(r.missions.some((m) => m.id === "quit_smoking"));
 });

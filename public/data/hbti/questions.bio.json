@@ -157,6 +157,39 @@
       ]
     },
     {
+      "id": "smoke",
+      "type": "choice",
+      "prompt": "담배(전자담배 포함)는 피우나요?",
+      "options": [
+        {
+          "value": "none",
+          "label": "안 피워요",
+          "score": 100,
+          "emoji": "🚭"
+        },
+        {
+          "value": "quit",
+          "label": "끊었어요",
+          "score": 90,
+          "emoji": "🏆",
+          "react": "금연 성공, 진짜 대단해요 🏆"
+        },
+        {
+          "value": "sometimes",
+          "label": "가끔 피워요",
+          "score": 25,
+          "emoji": "🚬"
+        },
+        {
+          "value": "daily",
+          "label": "매일 피워요",
+          "score": 0,
+          "emoji": "🚬🚬"
+        }
+      ],
+      "section": "bio"
+    },
+    {
       "id": "pregnant",
       "section": "bio",
       "type": "choice",
