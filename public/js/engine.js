@@ -665,11 +665,18 @@ export function buildPlan(facts, code, insights, improvements, hidden, data, pri
       .filter(Boolean).find((id) => recAllowed(id, facts, hidden, data));
     coreId = alt || "walk_more";
   }
+  // 매일 흡연·고위험 음주처럼 영향이 가장 큰 행동은 유형 레버보다 먼저 (레버는 2주차로)
+  const critical = Object.entries(data.recs.items).find(([id, it]) => it.critical_if && evalCond(it.critical_if, facts) && recAllowed(id, facts, hidden, data))?.[0];
+  let lever = null;
+  if (critical && critical !== coreId) { lever = coreId; coreId = critical; }
   const core = resolveRec(coreId, facts, data);
   const groupsOf = (id) => [data.recs.items[id].group, ...(data.recs.items[id].also_groups || [])];
   const usedGroups = new Set(groupsOf(coreId));
   const used = new Set([coreId]);
   const supports = [];
+  if (lever && recAllowed(lever, facts, hidden, data) && !groupsOf(lever).some((g) => usedGroups.has(g))) {
+    supports.push(resolveRec(lever, facts, data)); used.add(lever); groupsOf(lever).forEach((g) => usedGroups.add(g));
+  }
   const next = [];
   const candidates = [
     ...(priorities ? priorities.map((p) => p.id) : []),

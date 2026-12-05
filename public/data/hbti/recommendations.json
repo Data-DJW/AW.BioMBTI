@@ -672,7 +672,29 @@
           },
           "add": 5
         }
-      ]
+      ],
+      "critical_if": {
+        "all": [
+          {
+            "in": [
+              "$a_f_alcohol",
+              [
+                "2-3",
+                "4+"
+              ]
+            ]
+          },
+          {
+            "in": [
+              "$a_f_alcohol_amt",
+              [
+                "bottle",
+                "more"
+              ]
+            ]
+          }
+        ]
+      }
     },
     "stress_relief": {
       "category": "stress",
@@ -1309,7 +1331,13 @@
       "interest": [
         "health"
       ],
-      "cost": 0
+      "cost": 0,
+      "critical_if": {
+        "eq": [
+          "$a_d_smoke",
+          "daily"
+        ]
+      }
     },
     "drink_limit": {
       "category": "substances",
@@ -1845,5 +1873,6 @@
     "min_score": 4,
     "interest_boost": 3
   },
-  "_cost_note": "cost 0: 돈이 들지 않음(국가 무료 검진·금연 지원 포함) · 1: 소액(암막 커튼, 자외선 차단제, 스케일링 등). 0이 아닌 미션은 plan_b에 무료 대안을 둔다."
+  "_cost_note": "cost 0: 돈이 들지 않음(국가 무료 검진·금연 지원 포함) · 1: 소액(암막 커튼, 자외선 차단제, 스케일링 등). 0이 아닌 미션은 plan_b에 무료 대안을 둔다.",
+  "_critical_note": "critical_if가 참이면 유형의 첫 번째 레버보다 먼저(1주차 핵심 미션) 둔다. 매일 흡연, 고위험 음주처럼 건강 영향이 가장 큰 경우만."
 }

@@ -36,7 +36,13 @@ docs/
   research.md                참여 심리·나이대별 건강 데이터 조사
   growth-seo.md              검색·입소문 유입 전략, 사람이 해야 할 등록
   business-model.md          수익 모델(성격검사 서비스 벤치마크)
-tests/engine.test.mjs        스펙 15장 필수 케이스 포함
+  privacy.html               개인정보 처리방침 (삭제 요청 방법 포함)
+tests/engine.test.mjs        스펙 15장 필수 케이스 + 가상 인물 360명 오류 0건
+tests/sim/persona.mjs        가상 인물 생성기 (나이 6 × 성별 2 × 소득 3, 숨은 문제 정답지 포함)
+tests/sim/run.mjs            시뮬레이션: 결과 오류 검사, 도움 점수, 재검사 안정성, 문항 기여도
+tests/sim/report.mjs         나이·성별·소득·직업별 요약표
+tests/e2e/personas.mjs       브라우저에서 가상 인물이 끝까지 눌러 보고 화면 결과 = 엔진 결과 확인
+docs/persona-test-report.md  가상 인물 테스트 보고서
 ```
 
 유형 데이터(`types.json`)를 바꾸면 아래 두 개를 다시 실행하고 결과를 커밋한다. 테스트가 오래된 페이지를 잡아낸다.
@@ -69,7 +75,23 @@ node scripts/render-og.mjs
 node --test tests/*.test.mjs
 ```
 
-배포 워크플로는 테스트를 통과해야 배포한다.
+가상 인물 시뮬레이션 (칸당 40명 = 1,440명) 과 요약표:
+
+```bash
+node tests/sim/run.mjs 40 1 /tmp/sim.json
+```
+
+```bash
+node tests/sim/report.mjs /tmp/sim.json
+```
+
+브라우저 E2E (Playwright 필요, Firebase 요청은 모두 차단):
+
+```bash
+node tests/e2e/personas.mjs 6 1 390 2
+```
+
+배포 워크플로는 단위 테스트와 브라우저 E2E(3명)를 통과해야 배포한다.
 
 ## 배포
 
@@ -87,8 +109,12 @@ Firestore 보안 규칙(`firestore.rules`)은 서비스 계정 권한 문제로 
 
 - `hbti_results`: 가명 pid, 유형 코드, 축 점수, 회복 게이지, 나이대·성별·직업 형태, 계절
 - `hbti_answers`: 가명 pid, 원 답변 (단계별)
+- `hbti_deletion_requests`: 삭제 요청한 가명 pid. 운영자가 콘솔에서 같은 pid의 `hbti_results`·`hbti_answers` 문서를 지운다.
 
 ## 출시 전 확인할 것
+
+- 개인정보 처리방침의 보호책임자·연락처 기입, 법률 검토
+- `firestore.rules`를 콘솔에 다시 붙여넣기 (삭제 요청 컬렉션 추가됨)
 
 - 상담 전화번호(1577-0199, 109), 국민건강영양조사 수치, 식약처 웰니스 제품 기준
 - 계정 기능 도입 시: 로그인 기반 저장·재검사 푸시/이메일 알림, 계정 삭제 시 건강 데이터 삭제

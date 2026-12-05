@@ -401,6 +401,17 @@ test("흡연은 기본 정보에서 물어서 핵심 검사만 해도 금연 미
   assert.ok(!E.detailQueue(base({ smoke: "none" }), data, NOV).some((q) => q.id === "d_smoke"));
 });
 
+test("매일 흡연·고위험 음주는 유형 레버보다 먼저(1주차) 둔다", () => {
+  const r = E.buildResult(base({ smoke: "daily" }), data, NOV);
+  assert.equal(r.missions[0].id, "quit_smoking");
+  assert.equal(r.missions[1].id, data.types.types[r.code].lever);
+  const d = E.buildResult(fullAnswers({}, (q) => q.id === "f_alcohol" ? "4+" : q.id === "f_alcohol_amt" ? "bottle" : firstOpt(q)), data, NOV);
+  assert.equal(d.missions[0].id, "alcohol_cut");
+  assert.ok(d.insights.some((i) => i.id === "high_risk_drinking"));
+  const sometimes = E.buildResult(base({ smoke: "sometimes" }), data, NOV);
+  assert.equal(sometimes.missions[0].id, data.types.types[sometimes.code].lever);
+});
+
 test("핵심 검사만 해도 위험 신호(r5)를 안내한다", () => {
   const ids = (r5) => E.buildResult(base({ r5 }), data, NOV).safety.map((s) => s.id);
   assert.deepEqual(ids(["none"]), []);
