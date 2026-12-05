@@ -660,6 +660,19 @@
   .explain details { margin-top: 8px; font-size: 14px; color: var(--muted); }
   .explain summary { cursor: pointer; font-weight: 700; color: var(--text); }
   .explain details p { margin-top: 6px; }
+  details.mfold > summary { list-style: none; cursor: pointer; }
+  details.mfold > summary::-webkit-details-marker { display: none; }
+  details.mfold .mgoal-s { margin: 6px 0 0 44px; font-size: 14px; color: var(--muted); }
+  details.mfold .mgoal-s .more { color: var(--teal); font-weight: 700; }
+  details.mfold[open] .mgoal-s { display: none; }
+  details.pair > summary { cursor: pointer; }
+  .cost-tag { background: #fbefd9; color: #8a5a10; }
+  @media print { details.mfold > *:not(summary) { display: block; } }
+  .fold { margin: 8px 0 20px; }
+  .fold-btn { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-style: dashed; }
+  .fold-btn small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .remind { margin-top: 10px; gap: 8px; flex-wrap: wrap; }
+  @media print { .fold-body[hidden] { display: block !important; } .fold-btn { display: none !important; } }
   .resume { border: 2px solid var(--amber); }
 
   /* 자바스크립트 전 정적 소개(검색엔진용) */

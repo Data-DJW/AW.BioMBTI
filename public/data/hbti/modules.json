@@ -1775,16 +1775,8 @@
           1
         ],
         [
-          "q:d_meal_regular",
-          1
-        ],
-        [
           "q:d_speed",
           0.5
-        ],
-        [
-          "q:d_snack",
-          1
         ],
         [
           "q:f_fish",
@@ -2015,32 +2007,6 @@
           ]
         },
         {
-          "id": "d_meal_regular",
-          "type": "choice",
-          "trigger": true,
-          "prompt": "끼니 시각이 매일 비슷한가요?",
-          "options": [
-            {
-              "value": "same",
-              "label": "비슷해요",
-              "score": 100,
-              "emoji": "📅"
-            },
-            {
-              "value": "bit",
-              "label": "조금 달라요",
-              "score": 65,
-              "emoji": "🕐"
-            },
-            {
-              "value": "varies",
-              "label": "매일 달라요",
-              "score": 30,
-              "emoji": "🎲"
-            }
-          ]
-        },
-        {
           "id": "d_speed",
           "type": "choice",
           "trigger": true,
@@ -2064,32 +2030,6 @@
               "label": "20분 넘게",
               "score": 100,
               "emoji": "🐢"
-            }
-          ]
-        },
-        {
-          "id": "d_snack",
-          "type": "choice",
-          "trigger": true,
-          "prompt": "과자·빵·디저트 같은 간식은 하루에?",
-          "options": [
-            {
-              "value": "rare",
-              "label": "거의 안 먹어요",
-              "score": 100,
-              "emoji": "🙅"
-            },
-            {
-              "value": "1",
-              "label": "1번",
-              "score": 65,
-              "emoji": "🍪"
-            },
-            {
-              "value": "2+",
-              "label": "2번 이상",
-              "score": 30,
-              "emoji": "🍰"
             }
           ]
         },
@@ -2205,9 +2145,19 @@
         {
           "id": "meal_timing",
           "condition": {
-            "eq": [
-              "$d_meal_regular_idx",
-              2
+            "all": [
+              {
+                "lte": [
+                  "$c13_idx",
+                  1
+                ]
+              },
+              {
+                "gte": [
+                  "$c15_idx",
+                  1
+                ]
+              }
             ]
           }
         },
@@ -2288,7 +2238,14 @@
         {
           "id": "f_mood",
           "type": "choice",
-          "trigger": true,
+          "trigger": {
+            "not": {
+              "includes": [
+                "$a_r5",
+                "low_mood"
+              ]
+            }
+          },
           "prompt": "최근 2주, 의욕이 없거나 기분이 가라앉은 날이 많았나요?",
           "options": [
             {
@@ -2890,9 +2847,22 @@
         {
           "id": "drink_limit",
           "condition": {
-            "gte": [
-              "$d_binge_idx",
-              2
+            "any": [
+              {
+                "gte": [
+                  "$d_binge_idx",
+                  2
+                ]
+              },
+              {
+                "in": [
+                  "$a_f_alcohol_amt",
+                  [
+                    "bottle",
+                    "more"
+                  ]
+                ]
+              }
             ]
           }
         },

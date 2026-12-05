@@ -1,7 +1,7 @@
 // HBTI 화면. 계산은 engine.js, 저장·계측은 firebase.js가 담당한다.
 // 흐름: 서론(인트로) → 본론(챕터 페이지들) → 결론(30일 미션 + 리포트)
 import * as E from "./engine.js";
-import { initAnalytics, track, saveToFirestore } from "./firebase.js";
+import { initAnalytics, track, saveToFirestore, requestDeletion } from "./firebase.js";
 
 const $app = document.getElementById("app");
 const DATA_FILES = {
@@ -194,11 +194,20 @@ function trackerCard(t) {
       </div>
       <div class="meter" role="img" aria-label="달성률 ${rate}%"><div style="width:${rate}%"></div></div>
       <p class="muted small">이번 달 달성률 ${rate}%</p>
+      <div class="row remind no-print"><button class="btn ghost small" data-remind="ics">⏰ 매일 밤 9시 알림 받기</button><a class="btn ghost small" data-remind="gcal" target="_blank" rel="noopener" href="${h(missionReminder(t).gcal)}">구글 캘린더로</a></div>
       ${monthEnd ? `<button class="btn primary" id="nextmonth">다음 달 미션 받기</button><p class="muted small center">다시 답하면 이번 달과 비교하고, 새 미션을 골라 드려요.</p>` : ""}
     </section>`;
 }
 
 function bindTracker() {
+  on('[data-remind="ics"]', "click", () => {
+    const t = store.get(MISSION_KEY, null);
+    if (!t) return;
+    downloadBlob(new Blob([missionReminder(t).ics], { type: "text/calendar" }), "hbti-missions.ics");
+    track("hbti_reminder_set", { via: "ics" });
+    toast("캘린더 파일을 열면 매일 알림이 들어가요");
+  });
+  on('[data-remind="gcal"]', "click", () => track("hbti_reminder_set", { via: "gcal" }));
   on("[data-mission]", "click", (e) => {
     const id = e.currentTarget.dataset.mission;
     const t = store.get(MISSION_KEY, null);
@@ -569,7 +578,7 @@ function drawConsent() {
       <label class="consent">
         <input type="checkbox" id="consent" ${S.consent ? "checked" : ""}>
         <span><b>(선택) 응답 저장에 동의해요</b><br>
-        잠·운동·식사·스트레스 응답과 건강검진 수치는 법으로 보호하는 <b>민감정보</b>예요. 동의하면 이름이나 연락처 없이 무작위 번호로만 저장하고, 서비스를 개선하는 데만 써요. 동의하지 않아도 결과는 똑같이 볼 수 있어요.</span>
+        잠·운동·식사·스트레스 응답과 건강검진 수치는 법으로 보호하는 <b>민감정보</b>예요. 동의하면 이름이나 연락처 없이 무작위 번호로만 저장하고, 서비스를 개선하는 데만 써요. 동의하지 않아도 결과는 똑같이 볼 수 있어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></span>
       </label>
       <button class="btn primary big" id="finish">결과 보기</button>
     </section>`, () => {
@@ -629,6 +638,7 @@ function drawAnalyzing() {
 
 function showResultNow() {
   S.answers = E.pruneDetail(S.answers, D); // 더는 묻지 않는 문항(예: 해제한 관심사)의 답은 지운다
+  seenSections.clear();
   const hs = store.get(HISTORY_KEY, []);
   const isUpdate = S.result && S.deepMode && S.result.deep === false;
   if (!S.result) {
@@ -751,16 +761,19 @@ function insightCard(i, big) {
 }
 
 function missionCard(m, i) {
-  return `
-    <article class="mission${m.main ? " main" : ""}">
-      <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 1주차부터" : `미션 ${i + 1} · ${m.startWeek}주차부터`}${pillarOf(m.domain) ? ` <span class="pillar-tag p-${pillarOf(m.domain)}">${D.modules.pillars[pillarOf(m.domain)].icon} ${h(D.modules.pillars[pillarOf(m.domain)].name)}</span>` : ""}${(m.interest || []).map((x) => ` <span class="int-tag">${h(INTEREST_LABEL[x])}</span>`).join("")}</div><h3>${h(m.title)}</h3></div></div>
+  const pil = pillarOf(m.domain);
+  const cost = D.recs.items[m.id]?.cost ? ` <span class="int-tag cost-tag">소액 준비물</span>` : "";
+  const head = `<div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 1주차부터" : `미션 ${i + 1} · ${m.startWeek}주차부터`}${pil ? ` <span class="pillar-tag p-${pil}">${D.modules.pillars[pil].icon} ${h(D.modules.pillars[pil].name)}</span>` : ""}${(m.interest || []).map((x) => ` <span class="int-tag">${h(INTEREST_LABEL[x])}</span>`).join("")}${cost}</div><h3>${h(m.title)}</h3></div></div>`;
+  const body = `
       ${m.why ? `<p class="mwhy"><b>왜 나에게?</b> ${h(m.why)}</p>` : ""}
       ${m.cue ? `<p class="mcue"><b>언제</b> ${h(m.cue)}</p>` : ""}
       <p class="mhow"><b>이렇게</b> ${h(m.action)}</p>
       <p class="mgoal"><b>목표</b> ${h(m.goal)}</p>
       ${m.planB ? `<p class="mplanb"><b>못 한 날엔</b> ${h(m.planB)}</p>` : ""}
-      ${why(m.source, m.grade, "action")}
-    </article>`;
+      ${why(m.source, m.grade, "action")}`;
+  // 핵심 미션만 펼쳐 두고, 나머지는 제목·목표만 (모바일 결과 길이 줄이기)
+  if (m.main) return `<article class="mission main">${head}${body}</article>`;
+  return `<details class="mission mfold"><summary>${head}<p class="mgoal-s">${h(m.goal)} · <span class="more">자세히</span></p></summary>${body}</details>`;
 }
 
 function recCard(r, label) {
@@ -779,21 +792,41 @@ function retestDate() {
   return d;
 }
 
-function icsFile(d) {
-  const s = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
-  const e = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes() + 15)}00`;
+const icsStamp = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const icsEsc = (t) => String(t).replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+
+/** 캘린더 일정(.ics) + 구글 캘린더 링크. rrule이 있으면 반복 일정 */
+function icsFile(d, { title = "HBTI 30일 뒤 다시 해 보기", desc = "내 유형이 바뀌었는지 확인해 보세요", rrule = null, minutes = 15 } = {}) {
+  const end = new Date(d.getTime() + minutes * 60000);
+  const s = icsStamp(d), e = icsStamp(end);
   const url = location.origin + location.pathname;
   const ics = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HBTI//KO", "BEGIN:VEVENT",
-    `UID:hbti-${Date.now()}@hbti`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`, `DTSTART:${s}`, `DTEND:${e}`,
-    "SUMMARY:HBTI 30일 뒤 다시 해 보기", `DESCRIPTION:내 유형이 바뀌었는지 확인해 보세요 ${url}`, `URL:${url}`,
-    "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:HBTI 다시 해 보기", "END:VALARM",
+    `UID:hbti-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@hbti`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`, `DTSTART:${s}`, `DTEND:${e}`,
+    ...(rrule ? [`RRULE:${rrule}`] : []),
+    `SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(desc + " " + url)}`, `URL:${url}`,
+    "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(title)}`, "END:VALARM",
     "END:VEVENT", "END:VCALENDAR"
   ].join("\r\n");
-  return { ics, gcal: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("HBTI 30일 뒤 다시 해 보기")}&dates=${s}/${e}&details=${encodeURIComponent("내 유형이 바뀌었는지 확인해 보세요 " + url)}` };
+  const rec = rrule ? `&recur=${encodeURIComponent("RRULE:" + rrule)}` : "";
+  return { ics, gcal: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${s}/${e}&details=${encodeURIComponent(desc + " " + url)}${rec}` };
+}
+
+/** 매일 밤 9시 미션 체크 알림 (이달 남은 날만큼 반복) */
+function missionReminder(t) {
+  const d = new Date();
+  d.setHours(21, 0, 0, 0);
+  if (d.getTime() < Date.now()) d.setDate(d.getDate() + 1);
+  const left = Math.max(1, 30 - Math.min(t.day, 30) + 1);
+  const list = t.missions.map((m, i) => `${i + 1}. ${m.title}`).join("\n");
+  return icsFile(d, { title: "HBTI 오늘의 미션 체크", desc: `오늘 미션을 했나요? 체크하고 연속 기록을 이어 가세요.\n${list}\n`, rrule: `FREQ=DAILY;COUNT=${left}`, minutes: 10 });
 }
 
 const SEASON = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
+// 첫 화면은 '유형 → 핵심 발견 → 상담 권유 → 미션'만. 나머지는 접어 둔다 (모바일 결과 길이 줄이기)
+const FOLD = new Set(["timeline", "focus", "domains", "lifestage", "screenings", "pattern", "strengths", "improvements", "dashboard_lite", "supplements"]);
+const TAIL = new Set(["share", "retest", "feedback"]);
+const FOLD_NAME = { timeline: "하루 일정", focus: "관심사", domains: "영역별", lifestage: "나이대", screenings: "검진", strengths: "잘하는 점", supplements: "영양제" };
 const NAV = { type: "유형", peers: "또래", missions: "미션", timeline: "하루", focus: "관심사", domains: "리포트", lifestage: "나이대", screenings: "검진", share: "공유" };
 
 function retestSection(r) {
@@ -810,6 +843,15 @@ function retestSection(r) {
       ${hl ? `<h2>${h(hl.label)}</h2><div class="delta"><span>${fmt(hl.from, hl.unit)}</span><span class="arrow">→</span><b>${fmt(hl.to, hl.unit)}</b></div>`
     : `<h2>숫자는 크게 안 바뀌었어요</h2><p class="muted">괜찮아요. 한 달만 더 같은 행동을 이어 가 봐요.</p>`}
       <p>${c.codeChanged ? `유형이 바뀌었어요! <b>${h(c.fromCode)} → ${h(c.toCode)}</b>` : `유형은 <b>${h(c.toCode)}</b> 그대로예요.`}</p>
+      ${c.codeChanged ? (() => {
+        // 경계(40~60점) 근처에 있던 글자는 습관이 그대로여도 바뀔 수 있다 (가상 인물 재검사 시뮬레이션: 경계 글자 바뀜 25~56%)
+        const K = ["clock", "rhythm", "move", "fuel"];
+        const [lo, hi] = D.core.border;
+        const changed = K.filter((k, i) => c.fromCode[i] !== c.toCode[i]);
+        const soft = changed.filter((k) => S.prev.axes && S.prev.axes[k] >= lo && S.prev.axes[k] <= hi);
+        if (!soft.length) return `<p class="muted small">바뀐 글자는 지난번에 경계가 아니었어요. 습관이 실제로 달라졌다는 신호예요.</p>`;
+        return `<p class="muted small">${soft.map((k) => h(D.core.axes[k].name)).join("·")} 글자는 지난번에 경계(${lo}~${hi}점)에 있었어요. 경계 글자는 답이 조금만 달라져도 바뀔 수 있으니, 아래 숫자 변화를 함께 보세요.</p>`;
+      })() : ""}
       <div class="mini-axes">${Object.entries(c.axes).map(([k, v]) => {
     const d = v.to - v.from;
     return `<div><span>${h(D.core.axes[k].name)}</span><b>${v.from} → ${v.to}</b>${d < 0 ? `<em class="muted">이번 달엔 여기가 흔들렸어요</em>` : ""}</div>`;
@@ -850,13 +892,13 @@ function domainSection(d, open) {
         ${d.findings.filter((x) => !x.sensitive).length ? `<h4>지금 상태</h4>${d.findings.filter((x) => !x.sensitive).map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("")}` : ""}
         ${d.findings.some((x) => x.sensitive) ? `<details class="sensitive"><summary>몸무게·허리둘레 결과 보기</summary>${d.findings.filter((x) => x.sensitive).map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("")}</details>` : ""}
         ${d.labs.length ? `<h4>건강검진 수치</h4>
-          <table class="labs"><thead><tr><th>항목</th><th>수치</th><th>판정</th></tr></thead><tbody>
+          <table class="labs"><thead><tr><th>항목</th><th>수치</th><th>참고 범위 비교</th></tr></thead><tbody>
           ${d.labs.map((l) => `<tr><td>${h(l.name)}</td><td>${h(l.value)} <small>${h(l.unit)}</small></td><td><span class="lab ${h(l.status)}">${h(l.label)}</span></td></tr>
             <tr class="labtext"><td colspan="3">${h(l.text)} <small class="muted">· ${h(l.source)}</small></td></tr>`).join("")}
           </tbody></table>
           ${d.labsOld ? `<p class="note-box">${h(D.labs.old_note)}</p>` : ""}
           ${d.labNotes.map((n) => `<p class="note-box">${h(n)}</p>`).join("")}
-          <p class="fine">${h(D.labs.note)}</p>` : ""}
+          <p class="fine">${h(D.labs.note)} ${h(D.labs.notice || "")}</p>` : ""}
         ${d.good.length ? `<h4>잘하고 있는 점</h4><ul class="lines good">${d.good.map((x) => `<li>${h(x.text)}</li>`).join("")}</ul>` : ""}
         ${d.actions.length ? `<h4>추천 행동</h4>${d.actions.map((a) => `<div class="finding"><b>${h(a.title)}</b><p>${h(a.action)}</p>${why(a.source, a.grade, "action")}</div>`).join("")}` : ""}
         ${!d.findings.length && !d.labs.length && !d.actions.length ? `<p>이 영역은 지금처럼만 유지하면 돼요.</p>` : ""}
@@ -934,11 +976,10 @@ function drawResult() {
           const n = r.missions.filter((m) => pillarOf(m.domain) === k).length;
           return `<span class="bal${n ? "" : " zero"}">${p.icon} ${h(p.name)} <b>${n}</b></span>`;
         }).join("")}</div>
-        <p class="muted">내 답변에서 효과가 가장 클 행동만 골랐어요. 한꺼번에 하면 지치기 쉬워서, <b>1주차엔 핵심 미션 하나만</b> 하고 한 주에 하나씩 더해요.</p>
-        <p class="note">습관이 자리 잡는 데는 평균 2달쯤 걸려요. 30일은 시작점이에요. 못 한 날이 있어도 다음 날 다시 하면 돼요.</p>
+        <p class="muted">효과가 가장 클 행동만 골랐어요. <b>1주차엔 핵심 미션 하나만</b>, 한 주에 하나씩 더해요. 못 한 날이 있어도 다음 날 다시 하면 돼요.</p>
         ${r.missions.map(missionCard).join("")}
-        ${r.plan.food ? `<div class="pair"><div class="eyebrow">덤: 음식 하나 더하고, 하나 줄이기</div>
-          <div class="pair-row">${recCard(r.plan.food.add, "더하기")}${recCard(r.plan.food.reduce, "줄이기")}</div></div>` : ""}
+        ${r.plan.food ? `<details class="pair"><summary class="eyebrow">덤: 음식 하나 더하고, 하나 줄이기</summary>
+          <div class="pair-row">${recCard(r.plan.food.add, "더하기")}${recCard(r.plan.food.reduce, "줄이기")}</div></details>` : ""}
         ${r.plan.next?.length ? `<details class="nextsteps"><summary>여유가 되면, 다음 단계 ${r.plan.next.length}가지</summary>${r.plan.next.map((x) => recCard(x)).join("")}</details>` : ""}
         <div class="card cta-inline">
           <p><b>내일부터 체크해 보세요.</b> 다시 들어오면 첫 화면에 '오늘의 미션'이 떠요.</p>
@@ -1054,7 +1095,16 @@ function drawResult() {
     <nav class="rnav" aria-label="결과 바로가기">${r.sections.filter((s) => NAV[s] && parts[s]).map((s) => `<a href="#sec-${s}" data-nav="${s}">${NAV[s]}</a>`).join("")}</nav>
     <div class="rlayout">
       <aside class="rside"><div id="sec-type" class="anchor">${parts.type}</div></aside>
-      <div class="rmain">${r.sections.filter((s) => s !== "type").map((s) => parts[s] ? `<div id="sec-${s}" class="anchor">${parts[s]}</div>` : "").join("")}</div>
+      <div class="rmain">${(() => {
+        const sec = (s) => parts[s] ? `<div id="sec-${s}" class="anchor">${parts[s]}</div>` : "";
+        const rest = r.sections.filter((s) => s !== "type");
+        const tail = rest.filter((s) => TAIL.has(s));
+        const folded = rest.filter((s) => FOLD.has(s) && parts[s]);
+        const head = rest.filter((s) => !TAIL.has(s) && !FOLD.has(s));
+        return head.map(sec).join("")
+          + (folded.length ? `<div class="fold" id="fold"><button class="btn ghost fold-btn" id="unfold" aria-expanded="false" aria-controls="fold-body">📖 자세한 리포트 펼치기 <small>${folded.map((s) => FOLD_NAME[s]).filter(Boolean).join(" · ")}</small></button><div class="fold-body" id="fold-body" hidden>${folded.map(sec).join("")}</div></div>` : "")
+          + tail.map(sec).join("");
+      })()}</div>
     </div>
     <footer class="foot">
       <p><b>${h(D.safety.disclaimer)}</b></p>
@@ -1064,6 +1114,7 @@ function drawResult() {
         <button class="btn ghost small" id="home">처음으로</button>
         <button class="btn ghost small" id="wipe">이 기기에서 기록 지우기</button>
       </div>
+      <p class="fine"><a href="privacy.html">개인정보 처리방침</a></p>
     </footer>`, bindResult);
   S.justDeep = false;
 }
@@ -1078,18 +1129,33 @@ function bindResult() {
   on(".why", "toggle", (e) => { if (e.currentTarget.open) track("hbti_evidence_open"); });
   on(".domain", "toggle", (e) => { if (e.currentTarget.open) track("hbti_domain_open"); });
   on("#deep", "click", startDeep);
+  const unfold = (silent) => {
+    const body = document.getElementById("fold-body");
+    if (!body || !body.hidden) return;
+    body.hidden = false;
+    const b = document.getElementById("unfold");
+    b.setAttribute("aria-expanded", "true");
+    b.hidden = true;
+    revealOnScroll();
+    trackSectionViews();
+    if (!silent) track("hbti_unfold");
+  };
+  const reveal = (el) => { if (el && el.closest(".fold-body")) unfold(true); zoomTo(el); };
+  on("#unfold", "click", () => { unfold(); zoomTo(document.querySelector("#fold-body .anchor")); });
   on("[data-nav]", "click", (e) => {
     e.preventDefault();
-    zoomTo(document.getElementById("sec-" + e.currentTarget.dataset.nav));
+    track("hbti_nav", { to: e.currentTarget.dataset.nav });
+    reveal(document.getElementById("sec-" + e.currentTarget.dataset.nav));
   });
   // 영역 카드 → 그 영역 상세로. 핵심 질문만 한 경우엔 상세가 없으니 '전체 리포트 받기'로
-  const gotoDomain = (id) => zoomTo(document.getElementById("dom-" + id) || document.getElementById("sec-deep"));
+  trackSectionViews();
+  const gotoDomain = (id) => reveal(document.getElementById("dom-" + id) || document.getElementById("sec-deep"));
   on("[data-goto]", "click", (e) => gotoDomain(e.currentTarget.dataset.goto));
   on("[data-goto]", "keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); gotoDomain(e.currentTarget.dataset.goto); } });
   revealOnScroll();
   on("#home", "click", () => { S.zoomDir = "out"; S.mode = "intro"; draw(); });
   on("#wipe", "click", wipeLocal);
-  on("#print", "click", () => { track("hbti_print"); $app.querySelectorAll("details").forEach((d) => { d.open = true; }); window.print(); });
+  on("#print", "click", () => { track("hbti_print"); unfold(true); $app.querySelectorAll("details").forEach((d) => { d.open = true; }); window.print(); });
   on("#card", "click", () => shareCard(r));
   on("#invite", "click", async () => {
     // 유형 페이지로 공유하면 카톡·SNS 미리보기에 그 유형 전용 이미지가 뜬다. 받은 사람은 페이지에서 바로 비교 검사로 들어온다.
@@ -1310,12 +1376,20 @@ function drawHistory() {
 }
 
 function drawSettings() {
+  const hasPid = !!store.get(PID_KEY, null);
   render(`
     ${pageHead("설정")}
     <section class="card setting">
       <h3>🔒 내 기록</h3>
       <p class="muted">결과 요약과 미션 기록은 이 기기의 브라우저에만 저장돼요. 저장에 동의한 경우에만 이름·연락처 없이 무작위 번호로 서버에 저장해요.</p>
-      <button class="btn ghost" id="wipe">이 기기에서 기록 지우기</button>
+      <div class="row"><button class="btn ghost" id="wipe">이 기기에서 기록 지우기</button>
+      ${hasPid ? `<button class="btn ghost" id="erase">서버 응답도 삭제 요청</button>` : ""}</div>
+      <p class="muted small"><a href="privacy.html">개인정보 처리방침</a></p>
+    </section>
+    <section class="card setting">
+      <h3>📦 기록 옮기기</h3>
+      <p class="muted">폰을 바꾸거나 브라우저 기록을 지우면 미션 기록이 사라져요. 백업 코드를 메모해 두면 다른 기기에서 그대로 불러올 수 있어요.</p>
+      <div class="row"><button class="btn ghost" id="backup">백업 코드 복사</button><button class="btn ghost" id="restore">백업 코드 붙여넣기</button></div>
     </section>
     <section class="card setting">
       <h3>📚 근거 등급</h3>
@@ -1326,7 +1400,49 @@ function drawSettings() {
       <h3>ℹ️ HBTI에 대해</h3>
       <p class="muted">${h(D.safety.disclaimer)} ${h(D.safety.state_note)}</p>
       <p class="muted small mono">데이터 버전 ${h(D.core.version)} · ${h(D.modules.version)}</p>
-    </section>`, () => on("#wipe", "click", wipeLocal));
+    </section>`, () => {
+    on("#wipe", "click", wipeLocal);
+    on("#erase", "click", eraseServer);
+    on("#backup", "click", backupCode);
+    on("#restore", "click", restoreCode);
+  });
+}
+
+const BACKUP_KEYS = [HISTORY_KEY, MISSION_KEY, PID_KEY];
+
+async function backupCode() {
+  const payload = Object.fromEntries(BACKUP_KEYS.map((k) => [k, store.get(k, null)]));
+  const code = "HBTI1." + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  try { await navigator.clipboard.writeText(code); toast("백업 코드를 복사했어요. 메모장에 붙여 두세요"); }
+  catch { prompt("아래 코드를 복사해 두세요", code); }
+  track("hbti_backup");
+}
+
+function restoreCode() {
+  const code = (prompt("백업 코드를 붙여 넣어 주세요") || "").trim();
+  if (!code) return;
+  try {
+    if (!code.startsWith("HBTI1.")) throw new Error("bad");
+    const payload = JSON.parse(decodeURIComponent(escape(atob(code.slice(6)))));
+    if (typeof payload !== "object" || !payload) throw new Error("bad");
+    for (const k of BACKUP_KEYS) if (payload[k] != null) store.set(k, payload[k]);
+    S.prev = (store.get(HISTORY_KEY, []) || []).at(-1) || null;
+    toast("기록을 불러왔어요");
+    track("hbti_restore");
+    goTab("missions");
+  } catch { toast("코드를 읽지 못했어요. 처음부터 끝까지 그대로 붙여 넣어 주세요"); }
+}
+
+async function eraseServer() {
+  const p = store.get(PID_KEY, null);
+  if (!p || !confirm("서버에 저장된 내 응답(무작위 번호로 저장된 것)의 삭제를 요청할까요? 운영자가 확인 후 지우고, 이 기기의 기록도 함께 지워요.")) return;
+  const ok = await requestDeletion(p);
+  if (!ok) return toast("요청을 보내지 못했어요. 잠시 뒤 다시 해 주세요");
+  try { BACKUP_KEYS.forEach((k) => localStorage.removeItem(k)); } catch { /* 무시 */ }
+  S.result = null; S.prev = null; S.answers = {}; S.mode = "intro";
+  track("hbti_erase_request");
+  toast(`삭제를 요청했어요 (번호 ${p.slice(-6)})`);
+  draw();
 }
 
 /* ---------- 프레지식 줌 ---------- */
@@ -1353,6 +1469,23 @@ function revealOnScroll() {
     for (const en of entries) if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
   }, { rootMargin: "0px 0px -8% 0px" });
   els.forEach((e) => { e.classList.add("reveal"); io.observe(e); });
+}
+
+/** 어떤 결과 섹션을 실제로 봤는지 (섹션당 1번). 결과 화면 압축의 근거 데이터 */
+const seenSections = new Set();
+function trackSectionViews() {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      const id = en.target.id.replace(/^sec-/, "");
+      io.unobserve(en.target);
+      if (seenSections.has(id)) continue;
+      seenSections.add(id);
+      track("hbti_section_view", { section: id, deep: S.result?.deep ? 1 : 0 });
+    }
+  }, { threshold: 0.35 });
+  $app.querySelectorAll(".anchor[id^='sec-']").forEach((e) => io.observe(e));
 }
 
 /* ---------- 시작 ---------- */

@@ -54,3 +54,17 @@ export async function saveToFirestore({ result, answers, pid, stage }) {
     return false;
   }
 }
+
+/** 서버 응답 삭제 요청: 가명 pid만 보낸다. 운영자가 콘솔에서 같은 pid 문서를 지운다. */
+export async function requestDeletion(pid) {
+  if (!enabled) return false;
+  try {
+    const { getFirestore, collection, addDoc, serverTimestamp } = await import(SDK + "firebase-firestore.js");
+    const db = getFirestore(await getApp());
+    await addDoc(collection(db, "hbti_deletion_requests"), { pid, createdAt: serverTimestamp() });
+    return true;
+  } catch (e) {
+    console.warn("deletion request failed", e);
+    return false;
+  }
+}

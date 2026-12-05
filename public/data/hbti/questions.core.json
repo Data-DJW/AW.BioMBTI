@@ -1,9 +1,9 @@
 {
   "version": "core-1",
-  "_note": "재검사 비교를 위해 핵심 문항(id, options[].value, score)은 바꾸지 않는다. 바꾸면 version을 올릴 것.",
+  "_note": "재검사 비교를 위해 핵심 문항(id, options[].value, score)은 바꾸지 않는다. 바꾸면 version을 올릴 것. r5는 핵심 검사만 하는 사람을 위한 안전 신호 확인(유형 점수에는 쓰지 않음).",
   "border": [
-    45,
-    55
+    40,
+    60
   ],
   "axes": {
     "clock": {
@@ -740,6 +740,42 @@
           "emoji": "🌧️"
         }
       ]
+    },
+    {
+      "id": "r5",
+      "section": "recovery",
+      "type": "multi",
+      "safety": true,
+      "prompt": "최근 2주, 해당하는 게 있나요?",
+      "hint": "놓치면 안 되는 신호만 짧게 볼게요. 여러 개 골라도 돼요. 답은 '먼저 챙길 것' 안내에만 써요.",
+      "options": [
+        {
+          "value": "snore_doze",
+          "label": "코를 심하게 골고, 낮에 자꾸 졸려요",
+          "emoji": "😪"
+        },
+        {
+          "value": "low_mood",
+          "label": "기분이 가라앉거나, 하던 일에 흥미가 없어요",
+          "emoji": "🌧️"
+        },
+        {
+          "value": "pain",
+          "label": "통증 때문에 일상이 불편해요",
+          "emoji": "🩹"
+        },
+        {
+          "value": "eating",
+          "label": "먹는 걸 조절하기 힘들거나, 먹고 나서 일부러 토한 적이 있어요",
+          "emoji": "🍽️"
+        },
+        {
+          "value": "none",
+          "label": "해당 없어요",
+          "emoji": "✅",
+          "exclusive": true
+        }
+      ]
     }
   ],
   "chapters": [
@@ -791,7 +827,8 @@
         "r1",
         "r2",
         "r3",
-        "r4"
+        "r4",
+        "r5"
       ],
       "icon": "🔋",
       "did_you_know": {

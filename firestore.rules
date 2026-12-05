@@ -30,6 +30,14 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    // 삭제 요청: 가명 pid만 남긴다. 운영자가 확인 후 hbti_results·hbti_answers에서 같은 pid를 지운다.
+    match /hbti_deletion_requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['pid', 'createdAt'])
+                    && request.resource.data.pid is string && request.resource.data.pid.size() <= 40
+                    && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -576,8 +576,9 @@ export function resolveRec(id, facts, data) {
   const v = (item.variants || []).find((x) => evalCond(x.condition, facts)) || {};
   return {
     id, category: item.category, group: item.group, domain: item.domain,
-    impact: item.impact ?? 1, effort: item.effort ?? 1, goal: item.goal ?? "",
-    timeline: item.timeline ?? null, cue: fill(item.cue ?? "", facts), planB: fill(item.plan_b ?? "", facts),
+    impact: item.impact ?? 1, effort: item.effort ?? 1, goal: v.goal ?? item.goal ?? "",
+    timeline: item.timeline ? { ...item.timeline, ...(v.timeline_label ? { label: v.timeline_label } : {}) } : null,
+    cue: fill(v.cue ?? item.cue ?? "", facts), planB: fill(v.plan_b ?? item.plan_b ?? "", facts),
     intense: !!item.intense,
     title: fill(v.title ?? item.title, facts),
     action: fill(v.action ?? item.action, facts),
@@ -606,6 +607,7 @@ function recAllowed(id, facts, hidden, data) {
   if (hidden.includes(item.category)) return false;
   if (item.intense && hidden.includes("intense")) return false;
   if (item.diet && hidden.includes("diet")) return false;
+  if (item.weight && hidden.includes("weight")) return false;
   if (!evalCond(item.condition, facts)) return false;
   if (facts.shift && id !== "shift_anchor" && (item.group === "wake" || item.group === "light")) return false;
   return true;

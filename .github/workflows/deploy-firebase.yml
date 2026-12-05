@@ -29,6 +29,12 @@ jobs:
       - name: Test
         if: env.HAS_KEY == 'true'
         run: node --test tests/*.test.mjs
+      - name: Browser test (가상 인물이 화면을 끝까지 눌러 보기)
+        if: env.HAS_KEY == 'true'
+        run: |
+          npm i --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tests/e2e/personas.mjs 3 1 390
 
       - name: Write credentials
         if: env.HAS_KEY == 'true'

@@ -8,17 +8,27 @@
     {
       "id": "sleep_apnea",
       "condition": {
-        "all": [
+        "any": [
           {
-            "eq": [
-              "$a_f_snore",
-              "yes"
+            "all": [
+              {
+                "eq": [
+                  "$a_f_snore",
+                  "yes"
+                ]
+              },
+              {
+                "eq": [
+                  "$a_f_dozing",
+                  "yes"
+                ]
+              }
             ]
           },
           {
-            "eq": [
-              "$a_f_dozing",
-              "yes"
+            "includes": [
+              "$a_r5",
+              "snore_doze"
             ]
           }
         ]
@@ -52,15 +62,25 @@
       "condition": {
         "any": [
           {
-            "eq": [
-              "$a_f_mood",
-              "yes"
+            "any": [
+              {
+                "eq": [
+                  "$a_f_mood",
+                  "yes"
+                ]
+              },
+              {
+                "gte": [
+                  "$d_anxiety_idx",
+                  2
+                ]
+              }
             ]
           },
           {
-            "gte": [
-              "$d_anxiety_idx",
-              2
+            "includes": [
+              "$a_r5",
+              "low_mood"
             ]
           }
         ]
@@ -116,9 +136,19 @@
     {
       "id": "pain_severe",
       "condition": {
-        "eq": [
-          "$d_pain_idx",
-          3
+        "any": [
+          {
+            "eq": [
+              "$d_pain_idx",
+              3
+            ]
+          },
+          {
+            "includes": [
+              "$a_r5",
+              "pain"
+            ]
+          }
         ]
       },
       "title": "통증은 진료가 먼저예요",
@@ -143,7 +173,7 @@
         ]
       },
       "title": "검진 수치, 진료를 받아 보세요",
-      "message": "입력한 검진 수치 중 진료가 필요한 범위가 있거나, 대사증후군 기준에 3가지 이상 해당해요. 생활 습관 미션과 함께 꼭 진료를 받아 보세요. 자세한 내용은 아래 '몸 상태·예방관리'에 있어요."
+      "message": "입력한 검진 수치 중 학회가 진료를 권하는 범위가 있거나, 대사 건강 관리 기준을 3가지 이상 넘었어요. 생활 습관 미션과 함께 꼭 진료를 받아 보세요. 자세한 내용은 아래 '몸 상태·예방관리'에 있어요."
     },
     {
       "id": "exercise_clearance",
@@ -189,29 +219,39 @@
       "condition": {
         "any": [
           {
-            "eq": [
-              "$a_a_purge",
-              "yes"
-            ]
-          },
-          {
-            "all": [
+            "any": [
               {
                 "eq": [
-                  "$a_a_control",
-                  "often"
+                  "$a_a_purge",
+                  "yes"
                 ]
               },
               {
-                "in": [
-                  "$a_a_diet",
-                  [
-                    "skip",
-                    "mono",
-                    "pill"
-                  ]
+                "all": [
+                  {
+                    "eq": [
+                      "$a_a_control",
+                      "often"
+                    ]
+                  },
+                  {
+                    "in": [
+                      "$a_a_diet",
+                      [
+                        "skip",
+                        "mono",
+                        "pill"
+                      ]
+                    ]
+                  }
                 ]
               }
+            ]
+          },
+          {
+            "includes": [
+              "$a_r5",
+              "eating"
             ]
           }
         ]

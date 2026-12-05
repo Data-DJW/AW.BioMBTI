@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as E from "../public/js/engine.js";
+import { simulate } from "./sim/run.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const load = (n) => JSON.parse(readFileSync(join(root, "public/data/hbti", n + ".json"), "utf8"));
@@ -391,6 +392,19 @@ test("무작위 답변 300세트: 결과 문구에 빈칸·어색한 조사가 �
   }
 });
 
+test("핵심 검사만 해도 위험 신호(r5)를 안내한다", () => {
+  const ids = (r5) => E.buildResult(base({ r5 }), data, NOV).safety.map((s) => s.id);
+  assert.deepEqual(ids(["none"]), []);
+  assert.ok(ids(["low_mood"]).includes("mood"));
+  assert.ok(ids(["snore_doze"]).includes("sleep_apnea"));
+  assert.ok(ids(["pain"]).includes("pain_severe"));
+  const eat = E.buildResult(base({ r5: ["eating"] }), data, NOV);
+  assert.ok(eat.safety.some((s) => s.id === "eating") && eat.hidden.includes("diet"));
+  // 정밀에서 기분 문항을 또 묻지 않는다
+  assert.ok(!E.detailQueue(base({ r5: ["low_mood"] }), data, NOV).some((q) => q.id === "f_mood"));
+  assert.ok(E.detailQueue(base({ r5: ["none"] }), data, NOV).some((q) => q.id === "f_mood"));
+});
+
 /* ---- 정밀 리포트 ---- */
 
 function fullAnswers(over = {}, pick = firstOpt) {
@@ -439,14 +453,23 @@ test("하루 타임라인: 기상으로 시작해 취침으로 끝나고 시각 
 test("검진 수치 해석: 혈압·공복혈당·LDL 기준", () => {
   const L = (v) => E.labFacts({ sex: "m", ...v }, {}, data.labs);
   assert.equal(L({ lab_sbp: 118, lab_dbp: 76 }).bp_status, "ok");
-  assert.equal(L({ lab_sbp: 125, lab_dbp: 78 }).labs[0].label, "주의 혈압");
-  assert.equal(L({ lab_sbp: 135, lab_dbp: 78 }).labs[0].label, "고혈압 전단계");
+  assert.equal(L({ lab_sbp: 125, lab_dbp: 78 }).labs[0].label, "약간 높음");
+  assert.equal(L({ lab_sbp: 135, lab_dbp: 78 }).labs[0].label, "조금 높음");
   assert.equal(L({ lab_sbp: 118, lab_dbp: 92 }).bp_status, "see");
   assert.equal(L({ lab_glucose: 99 }).labs[0].status, "ok");
   assert.equal(L({ lab_glucose: 110 }).labs[0].status, "watch");
   assert.equal(L({ lab_glucose: 126 }).labs[0].status, "see");
   assert.equal(L({ lab_ldl: 165 }).labs[0].status, "see");
   assert.equal(L({ lab_hdl: 38 }).labs[0].status, "watch");
+});
+
+test("검진 수치는 질병 이름으로 판정하지 않는다 (의료기기 경계)", () => {
+  const all = JSON.stringify(data.labs) + JSON.stringify(data.insights) + JSON.stringify(data.safety);
+  const labels = [];
+  const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") { if (o.status && o.label) labels.push(o.label + " " + (o.text || "")); Object.values(o).forEach(walk); } };
+  walk(data.labs);
+  for (const l of labels) assert.doesNotMatch(l, /당뇨병|고혈압|대사증후군|진단|공복혈당장애|간질환|이상지질/, l);
+  assert.doesNotMatch(all, /진단 기준에 해당|대사증후군 기준에 해당/);
 });
 
 test("대사증후군 기준 3개 이상이면 인사이트와 진료 권유", () => {
@@ -631,7 +654,8 @@ test("나이·성별별 국가 암검진·예방접종", () => {
   for (const k of ["cervical", "stomach", "breast", "colon", "bone", "zoster"]) assert.ok(f50.includes(k), k);
   assert.ok(!f50.includes("hpv"));
   const m20 = ids({ sex: "m", age: "20" });
-  assert.deepEqual(m20, ["hpv"]);
+  assert.deepEqual(m20, ["hpv_m"]); // 남성에게 '자궁경부암' 이름을 쓰지 않는다
+  assert.deepEqual(ids({ sex: "f", age: "20" }).filter((x) => x.startsWith("hpv")), ["hpv"]);
   const m60smoke = ids({ sex: "m", age: "60", d_smoke: "daily" });
   assert.ok(m60smoke.includes("lung") && m60smoke.includes("pneumo") && m60smoke.includes("flu"));
 });
@@ -735,4 +759,11 @@ test("유형 페이지 16개와 미리보기 이미지가 최신 데이터와 �
 test("메인 페이지에 검색용 메타·구조화 데이터·정적 소개가 있다", () => {
   const html = readFileSync(join(root, "public/index.html"), "utf8");
   for (const k of ['rel="canonical"', 'og:image', '"FAQPage"', '"WebApplication"', 'rel="manifest"', 'types/LSMB.html']) assert.ok(html.includes(k), k);
+});
+
+test("가상 인물 360명(나이·성별·소득 36칸 × 10명): 결과 오류 0건", () => {
+  const { rows, errors } = simulate({ perCell: 10, seed: 11 });
+  assert.equal(rows.length, 360);
+  assert.deepEqual(errors.slice(0, 5), []);
+  for (const r of rows) assert.deepEqual(r.warns, [], JSON.stringify(r.warns));
 });
