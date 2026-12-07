@@ -153,6 +153,19 @@
   .battery > div { height: 100%; border-radius: 3px; }
   .battery.hi > div { background: var(--accent); } .battery.mid > div { background: #eab308; } .battery.lo > div { background: #ef4444; }
   .shift-note { font-size: 14px; background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-top: 14px; text-align: left; }
+  .split-labels { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-top: 4px; color: var(--muted); }
+  .split-labels .win { color: var(--text); font-weight: 700; }
+  .split-labels .pct { font-variant-numeric: tabular-nums; }
+  .split-rail { position: relative; height: 10px; border-radius: 5px; background: var(--line); margin-top: 6px; }
+  .split-rail .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--muted); opacity: .45; }
+  .split-rail .fill.win { background: var(--accent); opacity: 1; }
+  .split-rail .dot.friend { width: 16px; height: 16px; }
+  .split-line { font-size: 15px; font-weight: 700; letter-spacing: .04em; margin: 2px 0 8px; }
+  .type-score { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--bg); text-align: left; }
+  .type-score .ts-num b { font-size: 34px; font-weight: 800; }
+  .type-score .ts-num small { color: var(--muted); margin-left: 2px; }
+  .type-score .ts-note { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+  .type-score.small { justify-content: center; background: transparent; padding: 4px 0; }
   .chrono-badge { font-size: 14px; margin: 6px 0 10px; }
   .chrono-badge .muted { display: block; margin-top: 2px; }
 
@@ -512,6 +525,14 @@
   .type-card .note { background: var(--panel-2); color: var(--panel-muted); }
   .type-card .shift-note { background: var(--panel-2); color: var(--panel-text); }
   .type-card .chrono-badge .muted { color: var(--panel-muted); }
+  .type-card .split-labels { color: var(--panel-muted); }
+  .type-card .split-labels .win { color: var(--panel-text); }
+  .type-card .split-rail { background: var(--panel-2); }
+  .type-card .split-rail .fill { background: var(--panel-muted); }
+  .type-card .split-rail .fill.win { background: var(--amber); }
+  .type-card .split-line { color: var(--amber); }
+  .type-card .type-score { background: var(--panel-2); }
+  .type-card .type-score .ts-num small, .type-card .type-score .ts-note { color: var(--panel-muted); }
   .type-card .recovery { background: var(--panel-2); box-shadow: none; margin-top: 18px; }
   .type-card .recovery .num { color: #fff; }
   .type-card .g-scale { color: var(--panel-muted); }

@@ -25,7 +25,7 @@ function base(over = {}) {
     job: "employee", job_sub: "office",
     c2: "early_pm", c4: "awake",
     c5: "30m", c6: "sometimes", c7: "short", c8: "work",
-    c9: "3-4", c10: "20-40", c11: "8-10", c12: "1",
+    c9: "3-4", c10: "20-40", d_walk: "15-30", c11: "8-10", c12: "1",
     c13: "2-4", c14: "1", c15: "2-3", c16: "1", d_water: "4-6", f_alcohol: "<=1",
     r1: "15-30", r2: "0-1", r3: "sometimes", r4: "half",
     f_mood: "no", d_anxiety: "some", d_social: "yes",
@@ -106,7 +106,7 @@ test("모든 축이 경계값(45~55)인 경우", () => {
     bed_w: T("00:00"), wake_w: T("06:00"), bed_f: T("01:00"), wake_f: T("07:00"), // SJL 1h, 6시간 수면
     c2: "late_pm", c4: "sleepy",
     c5: "1h", c6: "often", c7: "short", c8: "work", r1: "15-30", r2: "2-3", r4: "half",
-    c9: "3-4", c10: "20-40", c11: "<4", c12: "1",
+    c9: "3-4", c10: "20-40", c11: "6-8", c12: "1", d_walk: "15-30",
     c13: "2-4", c14: "1", c15: "2-3", c16: "1", d_water: "4-6", f_alcohol: "<=1", smoke: "none",
     r3: "sometimes", f_mood: "no", d_anxiety: "half", d_social: "no"
   }), data, NOV);
@@ -864,4 +864,21 @@ test("10대에게는 어른 카페인 기준(400mg·하루 2잔)을 말하지 �
   assert.match(r.insights.map((x) => x.text).join(" "), /125mg/);
   const v = data.recs.items.caffeine_limit.variants[0];
   assert.deepEqual(v.condition, { eq: ["$age", "10"] });
+});
+
+test("글자마다 양쪽 비율(S70·W30)과 HBTI 점수(네 글자 평균)가 나온다", () => {
+  const r = E.buildResult(base(), data, NOV);
+  const sp = E.splits(r.axes, data);
+  for (const k of E.AXES) {
+    assert.equal(sp[k].pct + sp[k].otherPct, 100, k);
+    assert.ok(sp[k].pct >= 50, k);
+    assert.equal(sp[k].letter, r.letters[k], k);
+  }
+  assert.equal(r.score, Math.round(E.AXES.reduce((t, k) => t + r.axes[k], 0) / 4));
+  assert.match(E.splitLine(r.axes, data), /^[SW]\d{2,3} · [MC]\d{2,3} · [BG]\d{2,3} · [RT]\d{2,3}$/);
+  assert.equal(E.splits({ time: 50 }, data).time.letter, "S");
+  // 걷기를 많이 하면 운동이 적어도 활동 점수가 오른다
+  const lo = E.analyze(base({ d_walk: "<15" }), data, NOV).axes.move;
+  const hi = E.analyze(base({ d_walk: "60+" }), data, NOV).axes.move;
+  assert.ok(hi - lo >= 30, `${lo} → ${hi}`);
 });

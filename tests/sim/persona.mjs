@@ -194,7 +194,7 @@ export function answerAs(P, data, { deep = true, noiseSeed = 0, now = new Date(2
   if (truth.eating ? R.chance(0.6) : R.chance(0.01)) r5.push("eating");
   ans.r5 = r5.length ? r5 : ["none"];
   // 핵심으로 옮긴 문항(술·물·기분·걱정·기댈 사람)은 원래 영역의 성향대로 답한다
-  const MOVED_MOD = { f_alcohol: "substances", d_water: "nutrition", f_mood: "mind", d_anxiety: "mind", d_social: "mind" };
+  const MOVED_MOD = { d_walk: "activity", f_alcohol: "substances", d_water: "nutrition", f_mood: "mind", d_anxiety: "mind", d_social: "mind" };
   for (const [id, module] of Object.entries(MOVED_MOD)) ans[id] = detailAnswer({ ...core[id], module }, P, ans, R, data);
 
   if (!deep) return ans;
@@ -218,6 +218,12 @@ function detailAnswer(q, P, ans, R, data) {
     }
     case "f_snore": return truth.apnea ? "yes" : R.chance(0.12 + (1 - tr.fat) * 0.15) ? "yes" : R.chance(0.15) ? "unknown" : "no";
     case "f_dozing": return truth.apnea || R.chance((1 - tr.sleep) * 0.15) ? "yes" : "no";
+    // 걷기: 하루 30분 넘게 걷는 성인은 44.5%(국민건강영양조사 2023, 주 5일 하루 30분 이상 걷기 실천율)
+    case "d_walk": {
+      const field = P.job_sub === "field" ? 0.15 : 0;
+      const p30 = c01(0.255 + tr.activity * 0.45 + field + (a >= 4 ? 0.05 : 0) + R.norm(0, 0.12));
+      return p30 > 0.75 ? "60+" : p30 > 0.5 ? "30-60" : p30 > 0.22 ? "15-30" : "<15";
+    }
     case "f_mood": return truth.depressed ? "yes" : "no";
     // "절반 넘게 불안"은 실제로 성인 10% 안팎(GAD-2 양성 수준). 우울·불안이 없는 사람은 대부분 "거의 없어요/며칠"로 답한다
     case "d_anxiety": return byScore(q, truth.depressed ? 0.25 : 0.3 + 0.7 * tr.mind, R);

@@ -1532,38 +1532,6 @@
           "unscored": true
         },
         {
-          "id": "d_walk",
-          "type": "choice",
-          "trigger": true,
-          "prompt": "출퇴근·이동까지 합쳐서, 하루에 걷는 시간은?",
-          "options": [
-            {
-              "value": "<15",
-              "label": "15분이 안 돼요",
-              "score": 15,
-              "emoji": "🐌"
-            },
-            {
-              "value": "15-30",
-              "label": "15~30분",
-              "score": 50,
-              "emoji": "🚶"
-            },
-            {
-              "value": "30-60",
-              "label": "30분~1시간",
-              "score": 85,
-              "emoji": "🚶‍♀️"
-            },
-            {
-              "value": "60+",
-              "label": "1시간 넘게",
-              "score": 100,
-              "emoji": "🥾"
-            }
-          ]
-        },
-        {
           "id": "d_stairs",
           "type": "choice",
           "trigger": true,

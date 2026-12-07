@@ -352,8 +352,10 @@ export function analyze(answers, data, now = new Date()) {
     const ax = core.axes.move;
     if (f.exMin !== undefined && opt("c11") && opt("c12")) {
       const t = ax.target_minutes;
-      const e = f.exMin >= t ? 55 + Math.min(45, (f.exMin - t) / 4) : (f.exMin / t) * 50;
-      axes.move = clamp(e + opt("c11").adj + opt("c12").adj);
+      const e = f.exMin >= t ? 60 + Math.min(40, (f.exMin - t) / 5) : (f.exMin / t) * 60;
+      const w = scoreOf(ax.walk_item);
+      const base = w === null ? e : ax.exercise_weight * e + ax.walk_weight * w;
+      axes.move = clamp(base + opt("c11").adj + opt("c12").adj);
     } else axes.move = null;
   }
   // 식습관: 끼니·채소·단백질·물 + 술·담배
@@ -391,6 +393,9 @@ export function analyze(answers, data, now = new Date()) {
 
   const code = AXES.every((k) => letters[k]) ? AXES.map((k) => letters[k]).join("") : null;
   f.code = code;
+  // 유형 점수: 네 글자 점수의 평균. 앞 글자(S·M·B·R)에 가까울수록 높다
+  const score = code ? Math.round(AXES.reduce((t, k) => t + axes[k], 0) / AXES.length) : null;
+  f.type_score = score;
 
   // 회복 게이지
   let recovery = mean(core.recovery.items.map(scoreOf));
@@ -400,14 +405,32 @@ export function analyze(answers, data, now = new Date()) {
     f.recovery = recovery;
   }
 
-  return { facts: f, axes, letters, border, code, recovery };
+  return { facts: f, axes, letters, border, code, score, recovery };
+}
+
+/** 글자별 비율: { time: { letter: "S", pct: 70, other: "W", otherPct: 30 }, ... } — 50점 이상이면 앞 글자 */
+export function splits(axes, data) {
+  const out = {};
+  for (const k of AXES) {
+    const v = axes?.[k];
+    if (typeof v !== "number") continue;
+    const [a, b] = data.core.axes[k].letters;
+    out[k] = v >= 50 ? { letter: a, pct: v, other: b, otherPct: 100 - v } : { letter: b, pct: 100 - v, other: a, otherPct: v };
+  }
+  return out;
+}
+
+/** "S70 · C55 · B64 · R73" */
+export function splitLine(axes, data) {
+  const sp = splits(axes, data);
+  return AXES.filter((k) => sp[k]).map((k) => `${sp[k].letter}${sp[k].pct}`).join(" · ");
 }
 
 /** 네 글자 순서: 시간 · 활동 · 식습관 · 마음 */
 export const AXES = ["time", "move", "fuel", "mind"];
 
 /** 핵심 질문으로 옮겨 온 문항(이름은 예전 그대로) */
-export const CORE_MOVED = new Set(["f_alcohol", "d_water", "f_mood", "d_anxiety", "d_social"]);
+export const CORE_MOVED = new Set(["f_alcohol", "d_water", "f_mood", "d_anxiety", "d_social", "d_walk"]);
 
 /** 정밀 결과지 단계의 답변인지: 영역·관심사 문항(f_ d_ a_ h_ p_), 검진 수치(lab_), labs */
 export function isDetailKey(k) {
@@ -929,7 +952,7 @@ export function buildResult(answers, data, now = new Date()) {
 
   return {
     version: data.core.version,
-    code: a.code, axes: a.axes, letters: a.letters, border: a.border, recovery: a.recovery,
+    code: a.code, axes: a.axes, letters: a.letters, border: a.border, score: a.score, recovery: a.recovery,
     type, mate: { code: type.mate, reason: type.mate_reason, nickname: data.types.types[type.mate].nickname },
     shift: !!f.shift, shiftNote: f.shift ? data.types.shift_note : null,
     insights, top, strengths, improvements, patterns, safety, hidden, plan, missions, timeline, supplements: supp,
@@ -973,6 +996,7 @@ export function compareResults(prev, cur) {
   return {
     highlight: best ? { key: best.key, label: best.label, unit: best.unit, from: best.from, to: best.to } : null,
     codeChanged: prev.code !== cur.code, fromCode: prev.code, toCode: cur.code,
+    score: typeof prev.score === "number" && typeof cur.score === "number" ? { from: prev.score, to: cur.score } : null,
     axes, seasonChanged: prev.season && cur.season && prev.season !== cur.season,
     fromSeason: prev.season, toSeason: cur.season
   };

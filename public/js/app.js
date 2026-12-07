@@ -262,7 +262,7 @@ function drawIntro() {
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40"><path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="5" fill="currentColor"/><circle cx="24" cy="11" r="2.5" fill="currentColor"/><circle cx="35" cy="31" r="2.5" fill="currentColor"/><circle cx="13" cy="31" r="2.5" fill="currentColor"/><path d="M24 13.5V19M33 29.5l-4.5-3M15 29.5l4.5-3" stroke="currentColor" stroke-width="2"/></svg></div>
       <h1>HBTI</h1>
       <p class="sub">건강 행동 유형 검사<br><small>Health Behavior Type Indicator</small></p>
-      <p class="lead"><b>나를 아는 15분, 달라지는 30일</b><br>내 습관을 들여다보고, 이번 달 바꿀 것 3~5가지를 받아 가세요.</p>
+      <p class="lead"><b>나를 아는 15분, 달라지는 30일</b><br>내 습관을 살펴보고, 이번 달에 해 볼 일 3~5가지를 챙겨 가세요.</p>
       <div class="pillars">${Object.values(P).map((p) => `<span class="pillar"><i aria-hidden="true">${p.icon}</i>${h(p.name)}</span>`).join("")}</div>
     </section>
     ${t ? trackerCard(t) : ""}
@@ -277,7 +277,7 @@ function drawIntro() {
     <ol class="steps">
       <li class="step s1"><span class="step-no">1단계</span><b>답하기</b><p>쉬운 객관식이에요. 누르면 다음 질문으로 넘어가요.</p></li>
       <li class="step s2"><span class="step-no">2단계</span><b>나를 알기</b><p>16가지 유형과 영역별 결과지로 지금 내 상태를 보여 드려요.</p></li>
-      <li class="step s3"><span class="step-no">3단계</span><b>이달의 할 일</b><p>효과가 가장 큰 행동 3~5개를 언제·얼마나까지 정해 드려요.</p></li>
+      <li class="step s3"><span class="step-no">3단계</span><b>이달의 할 일</b><p>나한테 가장 효과 있을 습관 3~5개를, 언제·얼마나 할지까지 정해 드려요.</p></li>
     </ol>
     <section class="samples" aria-label="유형 예시">
       <div class="eyebrow center">나는 어떤 유형일까?</div>
@@ -545,14 +545,16 @@ function drawCheckpoint() {
     <section class="interlude">
       <div class="eyebrow center">핵심 질문 끝!</div>
       <div class="code-reveal">${a.code.split("").map((c, i) => `<span style="--i:${i}">${h(c)}</span>`).join("")}</div>
+      <p class="split-line num center">${h(E.splitLine(a.axes, D))}</p>
       <h2 class="center">${h(t.nickname)}</h2>
+      ${typeScore(a.score, true)}
       <p class="muted center">유형이 나왔어요. 여기서 결과를 봐도 되고, 조금 더 답하고 훨씬 정확한 결과지를 받아도 돼요.</p>
       <div class="choice-cards">
         <button class="choice-card primary" id="deep">
           <span class="tag">추천</span>
           <b>전체 결과지까지 받기</b>
           <span>${(() => { const it = (Array.isArray(S.answers.interests) ? S.answers.interests : []).filter((x) => INTEREST_LABEL[x]); return it.length ? `관심사(${it.map((x) => INTEREST_LABEL[x]).join("·")}) 맞춤 질문 · ` : ""; })()}6개 영역 점수 · 검진 수치 해석 · 할 일 최대 5개</span>
-          <em>질문 40~50개 · 10분쯤</em>
+          <em>질문 35~45개 · 10분쯤</em>
         </button>
         <button class="choice-card" id="quick">
           <b>여기서 결과 보기</b>
@@ -613,7 +615,7 @@ function drawBlocked() {
 
 function snapshot(r) {
   return {
-    date: new Date().toISOString(), version: r.version, code: r.code, axes: r.axes, recovery: r.recovery,
+    date: new Date().toISOString(), version: r.version, code: r.code, axes: r.axes, score: r.score, recovery: r.recovery,
     metrics: r.metrics, season: r.facts.season, leverTitle: r.plan.core.title
   };
 }
@@ -689,25 +691,33 @@ function startMissions(r, announce) {
 function axisRow(key, score, border, friend) {
   const ax = D.core.axes[key];
   const first = score >= 50;
-  const letter = first ? ax.letters[0] : ax.letters[1];
-  const label = first ? ax.labels[0] : ax.labels[1];
-  const strength = first ? score : 100 - score;
+  const [la, lb] = ax.letters;
+  const [na, nb] = ax.labels;
   return `
     <div class="axis">
       <div class="axis-head">
         <span class="axis-name">${h(ax.name)}</span>
-        <span class="axis-val"><b>${h(letter)}</b> ${h(label)} ${strength}%${border ? ` <em class="border-chip">${h(letter)} 쪽 경계</em>` : ""}</span>
+        ${border ? `<em class="border-chip">거의 반반이에요</em>` : ""}
       </div>
-      <div class="track" aria-label="${h(ax.name)} ${h(ax.letters[0])} ${score}점">
-        <span class="end">${h(ax.letters[0])}</span>
-        <div class="rail">
-          <div class="mid"></div>
-          <div class="dot me" style="left:${100 - score}%"></div>
-          ${friend !== undefined ? `<div class="dot friend" style="left:${100 - friend}%"></div>` : ""}
-        </div>
-        <span class="end">${h(ax.letters[1])}</span>
+      <div class="split-labels">
+        <span class="${first ? "win" : ""}"><b>${h(la)}</b> ${h(na)} <span class="pct">${score}%</span></span>
+        <span class="${first ? "" : "win"}"><span class="pct">${100 - score}%</span> ${h(nb)} <b>${h(lb)}</b></span>
+      </div>
+      <div class="split-rail" role="img" aria-label="${h(ax.name)}: ${h(na)} ${score}%, ${h(nb)} ${100 - score}%">
+        <div class="fill ${first ? "win" : ""}" style="width:${score}%"></div>
+        ${friend !== undefined ? `<div class="dot friend" style="left:${friend}%" title="친구 ${friend}%"></div>` : ""}
       </div>
     </div>`;
+}
+
+/** HBTI 점수: 네 글자 점수 평균 */
+function typeScore(score, small = false) {
+  if (typeof score !== "number") return "";
+  return `<div class="type-score${small ? " small" : ""}">
+    <div><span class="axis-name">HBTI 점수</span><div class="ts-num"><b class="num">${score}</b><small>/100</small></div></div>
+    ${(() => { const [, key, label] = D.core.score_bands.find(([min]) => score >= min); return statusChip({ key, label }); })()}
+    ${small ? "" : `<p class="ts-note">네 글자 비율을 평균 낸 점수예요. 규칙형·활동형·균형형·여유형 쪽일수록 높아요.</p>`}
+  </div>`;
 }
 
 function battery(v) {
@@ -850,6 +860,7 @@ function retestSection(r) {
       ${hl ? `<h2>${h(hl.label)}</h2><div class="delta"><span>${fmt(hl.from, hl.unit)}</span><span class="arrow">→</span><b>${fmt(hl.to, hl.unit)}</b></div>`
     : `<h2>숫자는 크게 안 바뀌었어요</h2><p class="muted">괜찮아요. 한 달만 더 같은 행동을 이어 가 봐요.</p>`}
       <p>${c.codeChanged ? `유형이 바뀌었어요! <b>${h(c.fromCode)} → ${h(c.toCode)}</b>` : `유형은 <b>${h(c.toCode)}</b> 그대로예요.`}</p>
+      ${c.score ? `<p>HBTI 점수 <b>${c.score.from} → ${c.score.to}</b>${c.score.to > c.score.from ? ` (${c.score.to - c.score.from}점 올랐어요)` : c.score.to < c.score.from ? ` (${c.score.from - c.score.to}점 내려갔어요)` : ""}</p>` : ""}
       ${c.codeChanged ? (() => {
         // 경계(40~60점) 근처에 있던 글자는 습관이 그대로여도 바뀔 수 있다 (가상 인물 재검사 시뮬레이션: 경계 글자 바뀜 25~56%)
         const K = E.AXES;
@@ -937,9 +948,11 @@ function drawResult() {
       <section class="card type-card">
         <div class="eyebrow">나의 건강 행동 유형${r.deep ? " · 전체 결과지" : ""}</div>
         <div class="code">${h(r.code)}</div>
+        <div class="split-line num">${h(E.splitLine(r.axes, D))}</div>
         <h2>${h(t.nickname)}</h2>
         <p>${h(t.desc)}</p>
-        ${r.facts.chrono_label ? `<p class="chrono-badge">${r.facts.chrono === "L" ? "🐦" : "🦉"} 몸 시계: <b>${h(r.facts.chrono_label)}</b> <span class="muted small">(글자와 상관없이 타고난 리듬이에요)</span></p>` : ""}
+        ${typeScore(r.score)}
+        ${r.facts.chrono_label ? `<p class="chrono-badge">${r.facts.chrono === "L" ? "🐦" : "🦉"} <b>${h(r.facts.chrono_label)}</b> · ${r.facts.chrono === "L" ? "아침에 컨디션이 좋은 편이에요" : "저녁에 컨디션이 좋은 편이에요"} <span class="muted small">타고난 성향이라 점수에는 넣지 않았어요.</span></p>` : ""}
         <div class="axes">${E.AXES.map((k) => axisRow(k, r.axes[k], r.border[k], vs?.axes[k])).join("")}</div>
         ${vs ? `<p class="legend"><span class="dot-s me"></span>나 <span class="dot-s friend"></span>친구(${h(vs.code)})</p>` : ""}
         ${battery(r.recovery)}
@@ -1075,7 +1088,7 @@ function drawResult() {
           <button class="btn primary" id="card">유형 카드 저장</button>
           <button class="btn ghost" id="invite">친구랑 비교하기</button>
         </div>
-        <p class="muted small">카드에는 키, 몸무게, 회복 게이지, 건강 점수가 들어가지 않아요.</p>
+        <p class="muted small">카드에는 유형과 HBTI 점수만 들어가요. 키, 몸무게, 영역별 점수는 들어가지 않아요.</p>
       </section>`,
     retest: (() => {
       const d = retestDate();
@@ -1170,7 +1183,7 @@ function bindResult() {
     // 유형 페이지로 공유하면 카톡·SNS 미리보기에 그 유형 전용 이미지가 뜬다. 받은 사람은 페이지에서 바로 비교 검사로 들어온다.
     const base = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}`;
     const url = `${base}types/${r.code}.html?vs=${encodeURIComponent(E.encodeVs(r))}`;
-    const text = `내 건강 유형은 ${r.code} · ${r.type.nickname}! 너는 뭐 나와? 같이 비교해 보자`;
+    const text = `내 건강 유형은 ${r.code} · ${r.type.nickname} (${E.splitLine(r.axes, D)}, HBTI 점수 ${r.score}점)! 너는 뭐 나와? 같이 비교해 보자`;
     track("hbti_share", { kind: "invite", code: r.code });
     try {
       if (navigator.share) await navigator.share({ title: "HBTI", text, url });
@@ -1229,19 +1242,24 @@ async function shareCard(r) {
   x.fillStyle = "#e9e2d8"; x.font = `400 44px ${font}`;
   let y = wrapText(x, r.type.desc, W / 2, 760, 860, 64);
   y = Math.max(y + 40, 920);
+  if (typeof r.score === "number") {
+    x.textAlign = "center"; x.fillStyle = "#f6d6a8"; x.font = `700 48px ${font}`;
+    x.fillText(`HBTI 점수 ${r.score}점`, W / 2, y); y += 90;
+  }
   for (const k of E.AXES) {
     const ax = D.core.axes[k];
-    const s = r.axes[k];
-    x.textAlign = "left"; x.fillStyle = "#ffffff"; x.font = `700 44px ${font}`;
-    x.fillText(`${ax.letters[0]} ${ax.labels[0]}`, 120, y);
-    x.textAlign = "right";
-    x.fillText(`${ax.labels[1]} ${ax.letters[1]}`, W - 120, y);
+    const v = r.axes[k];
+    const first = v >= 50;
+    x.font = `700 44px ${font}`;
+    x.textAlign = "left"; x.fillStyle = first ? "#ffffff" : "rgba(255,255,255,.55)";
+    x.fillText(`${ax.letters[0]} ${ax.labels[0]} ${v}%`, 120, y);
+    x.textAlign = "right"; x.fillStyle = first ? "rgba(255,255,255,.55)" : "#ffffff";
+    x.fillText(`${100 - v}% ${ax.labels[1]} ${ax.letters[1]}`, W - 120, y);
     x.fillStyle = "rgba(255,255,255,.22)";
     x.beginPath(); x.roundRect(120, y + 30, W - 240, 24, 12); x.fill();
     x.fillStyle = "#e3a23b";
-    const px = 120 + (W - 240) * (100 - s) / 100;
-    x.beginPath(); x.arc(px, y + 42, 26, 0, Math.PI * 2); x.fill();
-    y += 190;
+    x.beginPath(); x.roundRect(120, y + 30, Math.max(24, (W - 240) * v / 100), 24, 12); x.fill();
+    y += 170;
   }
   x.textAlign = "center"; x.fillStyle = "#f6d6a8"; x.font = `400 40px ${font}`;
   x.fillText("유형은 지금 상태예요. 30일 뒤엔 바뀔 수 있어요.", W / 2, H - 260);
@@ -1308,7 +1326,9 @@ function drawReportEmpty() {
     <section class="card type-card">
       <div class="eyebrow">지난 결과</div>
       <div class="code">${h(last.code)}</div>
-      <h2>${h(t?.nickname || "")}</h2>
+      ${t && last.axes ? `<div class="split-line num">${h(E.splitLine(last.axes, D))}</div>` : ""}
+      <h2>${h(t?.nickname || "예전 기준 유형")}</h2>
+      ${t ? typeScore(last.score, true) : ""}
       <p>${h(t?.desc || "")}</p>
       ${typeof last.recovery === "number" ? battery(last.recovery) : ""}
     </section>
@@ -1378,7 +1398,7 @@ function drawHistory() {
         return `<li class="card hist-item">
           <div class="hi-code num">${h(x.code)}</div>
           <div class="hi-body"><b>${h(t?.nickname || "")}</b><span class="muted small">${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}</span></div>
-          <div class="hi-scores">${typeof x.metrics?.overall === "number" ? `<span class="chip-s">생활 ${x.metrics.overall}</span>` : ""}<span class="chip-s">회복 ${x.recovery}</span></div>
+          <div class="hi-scores">${typeof x.metrics?.overall === "number" ? `<span class="chip-s">생활 ${x.metrics.overall}</span>` : ""}${typeof x.score === "number" ? `<span class="chip-s">HBTI ${x.score}</span>` : ""}<span class="chip-s">회복 ${x.recovery}</span></div>
         </li>`;
       }).join("")}</ul>
     </section>`);
