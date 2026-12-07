@@ -31,7 +31,7 @@ const BASE = `
 
 function typeHtml(code) {
   const t = types[code];
-  const pos = { S: 75, W: 25, M: 80, C: 20, B: 72, G: 28, R: 75, T: 25 }; // 잘 지키는 쪽 글자가 초록 끝에 오게
+  const pos = { R: 75, I: 25, A: 80, S: 20, B: 72, F: 28, C: 75, T: 25 }; // 잘 지키는 쪽 글자가 초록 끝에 오게
   return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}
     h1 { font-size: 64px; line-height: 1.2; margin-top: 54px; font-weight: 900; }
     p.desc { font-size: 30px; color: #6f6a64; margin-top: 18px; line-height: 1.5; max-width: 640px; }
@@ -40,10 +40,10 @@ function typeHtml(code) {
     <div class="brand">${MARK}HBTI <span>LAB</span></div>
     <h1>${h(t.nickname)}</h1>
     <p class="desc">${h(t.desc)}</p>
-    <p class="foot">나의 건강 행동 유형은? · 무료 5분 검사</p>
+    <p class="foot">내 건강 습관 점수는? · 무료 5분 바이오해킹 검사</p>
   </div>
   <div class="panel">
-    <div class="eyebrow">건강 행동 유형</div>
+    <div class="eyebrow">바이오해킹 유형</div>
     <div class="code">${code}</div>
     <div class="bars">${code.split("").map((c) => `<div class="bar"><i style="left:${pos[c]}%"></i></div>`).join("")}</div>
   </div>
@@ -52,15 +52,15 @@ function typeHtml(code) {
 
 function defaultHtml() {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}
-    h1 { font-size: 70px; line-height: 1.2; margin-top: 48px; font-weight: 900; }
+    h1 { font-size: 60px; line-height: 1.2; margin-top: 40px; font-weight: 900; }
     p.desc { font-size: 32px; color: #6f6a64; margin-top: 18px; }
     .pills { margin-top: 34px; }
   </style></head><body>
   <div class="left">
     <div class="brand">${MARK}HBTI <span>LAB</span></div>
-    <h1>나를 아는 15분,<br>달라지는 30일</h1>
-    <p class="desc">건강 행동 유형 검사 · 이달의 할 일 3~5가지</p>
-    <div class="pills"><span class="pill">✨ 아름다운 몸</span><span class="pill">💪 강한 몸</span><span class="pill">🧘 단단한 마음</span></div>
+    <h1>5분 검사로<br>내 건강 점수,<br>3개월 플랜까지</h1>
+    <p class="desc">바이오해킹 검사 · 100점 · 16가지 유형</p>
+    <div class="pills"><span class="pill">🔋 피로</span><span class="pill">🧠 브레인포그</span><span class="pill">🎯 집중력</span></div>
   </div>
   <div class="panel">
     <div class="eyebrow">나는 어떤 유형?</div>

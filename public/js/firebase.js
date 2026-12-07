@@ -1,7 +1,6 @@
 // Firebase 연동: Analytics 이벤트 + (동의한 경우에만) Firestore 저장.
 // 실패해도 검사 흐름은 막지 않는다.
 import { firebaseConfig } from "../firebase-config.js";
-import { isDetailKey as isDetail } from "./engine.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const enabled = !!firebaseConfig.apiKey;
@@ -32,22 +31,18 @@ export async function track(name, params = {}) {
 }
 
 /** 동의한 사용자만: 분석용(가명) 결과와 원 답변을 분리해 저장 */
-export async function saveToFirestore({ result, answers, pid, stage }) {
+export async function saveToFirestore({ result, answers, pid }) {
   if (!enabled) return false;
   try {
     const { getFirestore, collection, addDoc, serverTimestamp } = await import(SDK + "firebase-firestore.js");
     const db = getFirestore(await getApp());
     const f = result.facts;
     await addDoc(collection(db, "hbti_results"), {
-      pid, v: result.version, code: result.code, axes: result.axes, recovery: result.recovery,
-      age: f.age || "na", sex: f.sex || "na", job: f.job || "na", season: f.season,
-      deep: result.deep, createdAt: serverTimestamp()
+      pid, v: result.version, code: result.code, axes: result.axes, score: result.score, target: result.plan.target,
+      age: f.age || "na", sex: f.sex || "na", job: f.job || "na", season: f.season, createdAt: serverTimestamp()
     });
-    // 핵심 단계엔 기본·핵심 답변만, 정밀 단계엔 정밀 답변만 저장한다 (보안 규칙: 문서당 80개 이하)
-    const part = Object.fromEntries(Object.entries(answers).filter(([k, v]) => v !== undefined && (stage === "deep" ? isDetail(k) : !isDetail(k))));
-    await addDoc(collection(db, "hbti_answers"), {
-      pid, v: result.version, stage, answers: part, createdAt: serverTimestamp()
-    });
+    const part = Object.fromEntries(Object.entries(answers).filter(([, v]) => v !== undefined));
+    await addDoc(collection(db, "hbti_answers"), { pid, v: result.version, stage: "core", answers: part, createdAt: serverTimestamp() });
     return true;
   } catch (e) {
     console.warn("save failed", e);

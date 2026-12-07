@@ -2,20 +2,20 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://aw-personal-bio-mbti.web.app/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://aw-personal-bio-mbti.web.app/types/</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/SMBR.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/SMBT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/SMGR.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/SMGT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/SCBR.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/SCBT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/SCGR.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/SCGT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/WMBR.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/WMBT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/WMGR.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/WMGT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/WCBR.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/WCBT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/WCGR.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://aw-personal-bio-mbti.web.app/types/WCGT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/RABC.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/RABT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/RAFC.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/RAFT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/RSBC.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/RSBT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/RSFC.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/RSFT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/IABC.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/IABT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/IAFC.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/IAFT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/ISBC.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/ISBT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/ISFC.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aw-personal-bio-mbti.web.app/types/ISFT.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

@@ -1,0 +1,927 @@
+{
+  "version": "habits-1",
+  "_note": "3개월 플랜용 습관. lift는 이 습관을 지켰을 때 바뀌는 답(시뮬레이션용): [문항, \"better\"(한 칸 좋게) | \"min:값\" | 값] 또는 [\"sjl\"](쉬는 날 잠 시각을 평일 ±30분으로), [\"bed_earlier\"](눕는 시각 30분 당김). tags는 바이오해킹 관심 컨디션(fatigue 피로 · brainfog 브레인포그 · focus 집중력 · metabolism 대사 · stress 스트레스).",
+  "grades": {
+    "A": "큰 연구나 공식 지침이 있어요",
+    "B": "연구 근거가 있어요",
+    "C": "아직 근거가 부족해요"
+  },
+  "tags": {
+    "fatigue": "피로",
+    "brainfog": "브레인포그",
+    "focus": "집중력",
+    "metabolism": "대사",
+    "stress": "스트레스"
+  },
+  "plan": {
+    "months": 3,
+    "max_per_area": 2,
+    "concern_bonus": 1.5,
+    "maintain": [
+      "keep_strength",
+      "veg_add",
+      "connect_weekly",
+      "morning_light",
+      "water_more"
+    ]
+  },
+  "habits": {
+    "wake_anchor": {
+      "area": "time",
+      "group": "wake",
+      "tags": [
+        "fatigue",
+        "brainfog"
+      ],
+      "lift": [
+        [
+          "c5",
+          "same"
+        ],
+        [
+          "sjl"
+        ]
+      ],
+      "title": "매일 같은 시각에 일어나기",
+      "action": "쉬는 날을 포함해 매일 {wake_w_str}에 일어나요. 앞뒤 30분은 괜찮아요. 잠드는 시각은 신경 쓰지 않아도 돼요.",
+      "goal": "일주일에 6일 이상",
+      "cue": "매일 아침 알람이 울리면 바로 일어나 커튼 열기",
+      "plan_b": "늦잠을 잤어도 다음 날 원래 시각으로 돌아가요. 몰아서 자지 않아요.",
+      "source": "Windred 외(2024, SLEEP) · 규칙적으로 자는 게 잠을 몇 시간 자느냐보다 사망 위험과 더 관련이 컸어요.",
+      "grade": "B"
+    },
+    "weekend_wake": {
+      "area": "time",
+      "group": "wake",
+      "tags": [
+        "fatigue",
+        "brainfog"
+      ],
+      "lift": [
+        [
+          "c6",
+          "better"
+        ],
+        [
+          "sjl"
+        ]
+      ],
+      "title": "쉬는 날에도 비슷한 시각에 일어나기",
+      "action": "쉬는 날에도 {weekend_wake_target}에는 일어나요. 평일보다 1시간 넘게 늦지 않게요. 모자란 잠은 전날 30분 일찍 자서 채워요.",
+      "goal": "쉬는 날마다",
+      "cue": "쉬는 날 알람이 울리면",
+      "plan_b": "늦게 일어났으면 그날 밤 30분 일찍 누워요.",
+      "source": "Windred 외(2024, SLEEP) · 규칙적으로 자는 게 잠을 몇 시간 자느냐보다 사망 위험과 더 관련이 컸어요.",
+      "grade": "B"
+    },
+    "light_wake": {
+      "area": "time",
+      "group": "wake",
+      "tags": [
+        "fatigue",
+        "focus"
+      ],
+      "lift": [
+        [
+          "c5",
+          "same"
+        ],
+        [
+          "r4",
+          "better"
+        ]
+      ],
+      "title": "아침 햇빛 + 같은 시각에 일어나기",
+      "action": "매일 {wake_w_str}에 일어나서 {light_time}까지 밖에서 햇빛을 10분 쬐어요. 흐린 날도 효과가 있어요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "일어나서 양치를 마치면 창문 열고 베란다나 밖으로",
+      "plan_b": "나갈 수 없으면 창가에서 10분 동안 아침을 먹어요.",
+      "source": "아침 빛은 몸의 시계를 앞당기는 가장 강한 신호예요(생체리듬 연구 종합).",
+      "grade": "B"
+    },
+    "shift_anchor": {
+      "area": "time",
+      "group": "wake",
+      "tags": [
+        "fatigue"
+      ],
+      "lift": [
+        [
+          "r1",
+          "better"
+        ],
+        [
+          "r4",
+          "better"
+        ]
+      ],
+      "title": "교대근무, 잠드는 순서 정하기",
+      "action": "근무가 바뀔 땐 잠 시간을 한 번에 바꾸지 말고 1~2시간씩 옮겨요. 근무가 끝나면 늘 같은 순서(씻기 → 암막 커튼 → 잠)로 잠들어요.",
+      "goal": "근무가 끝날 때마다",
+      "cue": "근무가 끝나고 퇴근길에 오르면",
+      "plan_b": "암막 커튼이 없으면 수면 안대로 대신해요. 순서를 못 지킨 날은 다음 근무가 끝나고 다시 시작해요.",
+      "source": "교대근무자 수면 관리 권고(생체리듬 연구 종합) · 빛을 조절하고 같은 잠 루틴을 지키는 게 핵심이에요.",
+      "grade": "C",
+      "variants": [
+        {
+          "condition": {
+            "eq": [
+              "$a_shift_type",
+              "night"
+            ]
+          },
+          "action": "퇴근길엔 선글라스를 쓰고, 집에 오면 1시간 안에 암막 커튼을 치고 자요. 쉬는 날에도 일어나는 시각을 2시간 넘게 바꾸지 않아요."
+        }
+      ],
+      "condition": {
+        "eq": [
+          "$shift",
+          true
+        ]
+      }
+    },
+    "morning_light": {
+      "area": "time",
+      "group": "light",
+      "tags": [
+        "fatigue",
+        "focus"
+      ],
+      "lift": [
+        [
+          "r4",
+          "better"
+        ]
+      ],
+      "title": "아침 햇빛 10분",
+      "action": "일어나서 {light_time}까지 밖에서 햇빛을 10분 쬐어요. 출근길에 한 정거장 먼저 내려 걸어도 좋아요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "집을 나서면 한 정거장 먼저 내려서",
+      "plan_b": "흐리거나 바쁜 날엔 창가에서 10분이라도 있어요.",
+      "source": "아침 빛은 몸의 시계를 앞당기는 가장 강한 신호예요(생체리듬 연구 종합).",
+      "grade": "B",
+      "variants": [
+        {
+          "condition": {
+            "eq": [
+              "$job",
+              "student"
+            ]
+          },
+          "action": "일어나서 {light_time}까지 밖에서 햇빛을 10분 쬐어요. 등굣길에 조금 돌아 걸어도 좋아요.",
+          "cue": "집을 나서면 그늘 대신 해 드는 길로"
+        },
+        {
+          "condition": {
+            "in": [
+              "$job",
+              [
+                "none",
+                "freelance"
+              ]
+            ]
+          },
+          "action": "일어나서 {light_time}까지 밖에서 햇빛을 10분 쬐어요. 동네 한 바퀴나 베란다·창가 산책도 좋아요.",
+          "cue": "일어나서 세수하고 바로 밖으로"
+        }
+      ]
+    },
+    "phone_down": {
+      "area": "time",
+      "group": "onset",
+      "tags": [
+        "fatigue",
+        "focus"
+      ],
+      "lift": [
+        [
+          "r1",
+          "better"
+        ]
+      ],
+      "title": "자기 1시간 전 폰 내려놓기",
+      "action": "{phone_down}에는 폰을 침대 밖에서 충전해요. 남은 1시간은 씻고, 스트레칭하고, 종이책을 읽어요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "알람을 맞추고 나면 폰을 침대 밖 충전기에",
+      "plan_b": "폰을 꼭 봐야 하면 밝기를 최저로 낮추고 10분만 봐요.",
+      "source": "자기 전 화면을 보면 잠드는 데 오래 걸린다는 관찰 연구가 많아요 · 아직 근거는 부족해요.",
+      "grade": "C",
+      "condition": {
+        "gte": [
+          "$r1_idx",
+          1
+        ]
+      }
+    },
+    "caffeine_cutoff": {
+      "area": "time",
+      "group": "onset",
+      "tags": [
+        "fatigue",
+        "brainfog"
+      ],
+      "lift": [
+        [
+          "r1",
+          "better"
+        ]
+      ],
+      "title": "카페인은 {caffeine_cutoff}까지만",
+      "action": "{caffeine_cutoff} 이후엔 커피·에너지드링크·진한 차 대신 디카페인(카페인 뺀) 커피나 보리차를 마셔요.",
+      "goal": "매일",
+      "cue": "오후에 커피 생각이 나면 시계부터 보고",
+      "plan_b": "마감 시각이 지났으면 디카페인을 골라요.",
+      "source": "Drake 외(2013, J Clin Sleep Med) · 잠들기 6시간 전에 마신 카페인도 잠을 1시간 넘게 줄였어요.",
+      "grade": "B"
+    },
+    "room_setup": {
+      "area": "time",
+      "group": "room",
+      "tags": [
+        "fatigue"
+      ],
+      "lift": [
+        [
+          "r2",
+          "better"
+        ]
+      ],
+      "title": "침실을 어둡고 서늘하게",
+      "action": "암막 커튼이나 수면 안대, 귀마개를 준비하고, 잘 때 실내 온도를 18~20℃쯤으로 맞춰요.",
+      "goal": "첫 주에 준비하고, 그다음부터 매일",
+      "cue": "이번 주말에 한 번에 준비",
+      "plan_b": "커튼을 바꾸기 어려우면 수면 안대부터 써요.",
+      "source": "수면 위생 권고 · 어둡고 조용하고 약간 서늘한 방에서 잠이 더 잘 와요.",
+      "grade": "B"
+    },
+    "move_step": {
+      "area": "move",
+      "group": "exercise",
+      "tags": [
+        "metabolism",
+        "fatigue"
+      ],
+      "lift": [
+        [
+          "c9",
+          "better"
+        ],
+        [
+          "c10",
+          "min:20-40"
+        ]
+      ],
+      "title": "지금보다 한 걸음만 더",
+      "action": "지금 운동은 그대로 두고, 일주일에 한 번 새로운 운동(수영, 등산, 자전거 등)을 해 봐요.",
+      "goal": "일주일에 3번",
+      "cue": "일정을 정할 때 운동 시간부터 달력에",
+      "plan_b": "돈 드는 운동이 부담되면 등산, 공원 달리기, 동네 철봉처럼 무료 운동을 골라요. 못 한 날은 다음 날 10분 걷기로 대신해요.",
+      "source": "WHO 신체활동 지침(2020) · 조금이라도 움직이는 게 안 움직이는 것보다 나아요. 목표는 일주일에 150분과 근력 운동 2번이에요.",
+      "grade": "A",
+      "variants": [
+        {
+          "condition": {
+            "eq": [
+              "$c9_idx",
+              0
+            ]
+          },
+          "action": "옷 안 갈아입어도 되는 것부터 해요. 매일 양치하고 스쿼트(앉았다 일어나기) 10개."
+        },
+        {
+          "condition": {
+            "eq": [
+              "$c9_idx",
+              1
+            ]
+          },
+          "action": "하루만 더해서 주 3일로 만들어요. 수요일 저녁에 20분 빠르게 걸어요."
+        },
+        {
+          "condition": {
+            "all": [
+              {
+                "eq": [
+                  "$c9_idx",
+                  2
+                ]
+              },
+              {
+                "eq": [
+                  "$c12_idx",
+                  0
+                ]
+              }
+            ]
+          },
+          "action": "유산소는 충분해요. 화·금에 맨몸 근력 운동 15분을 더해요."
+        }
+      ],
+      "intense": true
+    },
+    "walk_more": {
+      "area": "move",
+      "group": "walk",
+      "tags": [
+        "metabolism",
+        "focus"
+      ],
+      "lift": [
+        [
+          "d_walk",
+          "better"
+        ]
+      ],
+      "title": "하루 걷기 30분 채우기",
+      "action": "점심과 퇴근길에 15분씩, 하루 30분을 걸어요. 폰 걸음 수로 하루 7,000보를 목표로 해요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "점심을 먹고, 그리고 퇴근길에",
+      "plan_b": "못 걸은 날은 저녁에 동네 한 바퀴만 돌아요.",
+      "source": "Paluch 외(2022, Lancet Public Health) 메타분석 · 하루 걸음 수가 많을수록 사망률이 낮았어요. 60세 미만은 8,000~10,000보, 60세 이상은 6,000~8,000보까지 효과가 커졌어요.",
+      "grade": "A",
+      "variants": [
+        {
+          "condition": {
+            "eq": [
+              "$job",
+              "student"
+            ]
+          },
+          "action": "등하굣길과 쉬는 시간에 나눠서 하루 30분을 걸어요. 폰 걸음 수로 하루 7,000보를 목표로 해요.",
+          "cue": "등굣길, 그리고 점심을 먹고"
+        },
+        {
+          "condition": {
+            "in": [
+              "$job",
+              [
+                "none",
+                "freelance"
+              ]
+            ]
+          },
+          "action": "오전과 저녁에 15분씩, 하루 30분을 걸어요. 장 보러 걸어가는 것도 같이 쳐요. 폰 걸음 수로 하루 7,000보를 목표로 해요.",
+          "cue": "오전에 한 번, 저녁 먹고 한 번"
+        },
+        {
+          "condition": {
+            "eq": [
+              "$job_sub",
+              "shift"
+            ]
+          },
+          "action": "근무 전과 끝난 뒤에 15분씩, 하루 30분을 걸어요. 폰 걸음 수로 하루 7,000보를 목표로 해요.",
+          "cue": "출근 전 15분, 근무가 끝나고 15분"
+        }
+      ]
+    },
+    "lunch_walk": {
+      "area": "move",
+      "group": "walk",
+      "tags": [
+        "metabolism",
+        "focus"
+      ],
+      "lift": [
+        [
+          "d_walk",
+          "better"
+        ]
+      ],
+      "title": "점심 먹고 10분 걷기",
+      "action": "점심 먹고 12시 40분에 10분 걸어요. 비 오는 날엔 계단 3층을 오르내려요.",
+      "goal": "평일 매일",
+      "cue": "점심을 먹고 식당을 나서면 바로",
+      "plan_b": "비 오는 날엔 계단 3층을 오르내려요.",
+      "source": "Buffey 외(2022, Sports Med) 메타분석 · 밥 먹고 가볍게 걸으면 혈당이 덜 올랐어요.",
+      "grade": "B",
+      "variants": [
+        {
+          "condition": {
+            "eq": [
+              "$job",
+              "student"
+            ]
+          },
+          "action": "점심 먹고 10분 걸어요. 운동장이나 복도를 걸어도 돼요. 비 오는 날엔 계단 3층을 오르내려요.",
+          "cue": "점심을 먹고 교실로 바로 가지 말고"
+        },
+        {
+          "condition": {
+            "in": [
+              "$job",
+              [
+                "none",
+                "freelance"
+              ]
+            ]
+          },
+          "action": "점심 먹고 10분 걸어요. 비 오는 날엔 집 안 계단이나 실내를 걸어요.",
+          "cue": "점심을 먹고 설거지 전에"
+        },
+        {
+          "condition": {
+            "eq": [
+              "$job_sub",
+              "shift"
+            ]
+          },
+          "action": "근무 중 식사를 하고 10분 걸어요. 몇 시인지보다 '먹고 나서 바로'가 포인트예요.",
+          "cue": "근무 중 식사를 마치면 바로"
+        }
+      ]
+    },
+    "sit_breaks": {
+      "area": "move",
+      "group": "sitting",
+      "tags": [
+        "metabolism",
+        "focus"
+      ],
+      "lift": [
+        [
+          "c11",
+          "better"
+        ]
+      ],
+      "title": "30분마다 일어나기",
+      "action": "일할 때 폰에 30분 반복 타이머를 맞춰요. 울리면 2~3분 서서 걷거나 물을 마셔요.",
+      "goal": "평일 매일",
+      "cue": "업무를 시작하며 자리에 앉으면 타이머부터",
+      "plan_b": "회의가 이어지는 날은 회의 사이마다 한 번 일어나요.",
+      "source": "Buffey 외(2022, Sports Med) 메타분석 · 오래 앉아 있는 중간중간 움직이면 식후 혈당이 낮아졌어요.",
+      "grade": "B",
+      "variants": [
+        {
+          "condition": {
+            "eq": [
+              "$job",
+              "student"
+            ]
+          },
+          "action": "공부할 때 폰에 30분 반복 타이머를 맞춰요. 울리면 2~3분 서서 걷거나 물을 마셔요.",
+          "cue": "책상에 앉아 공부를 시작하면 타이머부터",
+          "plan_b": "수업이 이어지는 날은 쉬는 시간마다 한 번 일어나요."
+        },
+        {
+          "condition": {
+            "in": [
+              "$job",
+              [
+                "none",
+                "freelance"
+              ]
+            ]
+          },
+          "action": "오래 앉아 있을 때(TV·폰·컴퓨터) 30분 반복 타이머를 맞춰요. 울리면 2~3분 서서 걷거나 물을 마셔요.",
+          "cue": "소파나 책상에 앉으면 타이머부터",
+          "plan_b": "타이머를 잊은 날은 TV 광고나 영상 한 편이 끝날 때마다 일어나요."
+        }
+      ]
+    },
+    "keep_strength": {
+      "area": "move",
+      "group": "strength",
+      "tags": [
+        "metabolism"
+      ],
+      "lift": [
+        [
+          "c12",
+          "better"
+        ]
+      ],
+      "title": "지금 습관에 근력 운동 더하기",
+      "action": "지금 습관은 그대로 두고, 화·금 저녁에 맨몸 근력 운동 15분을 더해요. 스쿼트(앉았다 일어나기) 15개, 팔굽혀펴기 10개, 플랭크(엎드려 버티기) 30초를 3세트 하면 돼요.",
+      "goal": "일주일에 2번",
+      "cue": "화요일·금요일 저녁, 씻기 전에",
+      "plan_b": "시간이 없으면 스쿼트(앉았다 일어나기) 20개만 하고 끝내요.",
+      "source": "WHO 신체활동 지침(2020) · 일주일에 중강도 운동 150~300분, 근력 운동 2번 이상을 권해요.",
+      "grade": "A",
+      "variants": [
+        {
+          "condition": {
+            "eq": [
+              "$c12_idx",
+              2
+            ]
+          },
+          "action": "지금 습관은 그대로 두고, 근력 운동 한 동작만 무게나 횟수를 10% 올려요."
+        }
+      ],
+      "intense": true,
+      "condition": {
+        "gte": [
+          "$c12_idx",
+          1
+        ]
+      }
+    },
+    "strength_base": {
+      "area": "move",
+      "group": "strength",
+      "tags": [
+        "metabolism"
+      ],
+      "lift": [
+        [
+          "c12",
+          "better"
+        ]
+      ],
+      "title": "맨몸 근력 운동 시작하기",
+      "action": "주 2회, 무릎 대고 팔굽혀펴기, 스쿼트(앉았다 일어나기), 플랭크(엎드려 버티기)를 3세트씩 해요. 매주 한 세트에 1~2개씩 늘려요.",
+      "goal": "일주일에 2번",
+      "cue": "화요일·금요일 저녁, 씻기 전에",
+      "plan_b": "시간이 없으면 스쿼트(앉았다 일어나기) 20개만 하고 끝내요.",
+      "source": "WHO 신체활동 지침(2020) · 주 2회 이상 근력 운동을 권해요.",
+      "grade": "A",
+      "condition": {
+        "eq": [
+          "$c12_idx",
+          0
+        ]
+      }
+    },
+    "breakfast_add": {
+      "area": "fuel",
+      "group": "breakfast",
+      "tags": [
+        "focus",
+        "metabolism"
+      ],
+      "lift": [
+        [
+          "c13",
+          "better"
+        ]
+      ],
+      "title": "가볍게 아침 시작하기",
+      "action": "일어나서 2시간 안에 바나나 1개나 우유·두유 한 컵을 먹어요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "일어나서 물 한 컵을 마신 다음",
+      "plan_b": "시간이 없으면 바나나를 들고 나가요.",
+      "source": "아침 식사의 효과는 연구마다 엇갈려요 · 아직 근거는 부족해요. 첫 끼를 비슷한 시각에 먹는 게 더 중요해요.",
+      "grade": "C"
+    },
+    "protein_anchor": {
+      "area": "fuel",
+      "group": "protein",
+      "tags": [
+        "metabolism",
+        "fatigue"
+      ],
+      "lift": [
+        [
+          "c14",
+          "better"
+        ]
+      ],
+      "title": "단백질 한 끼 고정",
+      "action": "매일 점심에 계란 2개, 두부 반 모, 닭가슴살 한 덩이 중 하나를 꼭 넣어요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "점심 메뉴를 고를 때",
+      "plan_b": "단백질 반찬이 없으면 편의점 삶은 계란 2개를 더해요.",
+      "source": "단백질을 끼니마다 나눠 먹을 때 근육을 만드는 데 더 유리했어요(단백질 섭취 연구 종합).",
+      "grade": "B",
+      "variants": [
+        {
+          "condition": {
+            "gte": [
+              "$c13_idx",
+              1
+            ]
+          },
+          "action": "매일 아침에 계란 2개, 요거트 한 컵, 두유 한 팩 중 하나를 꼭 먹어요."
+        }
+      ]
+    },
+    "late_snack_cut": {
+      "area": "fuel",
+      "group": "late_meal",
+      "tags": [
+        "metabolism",
+        "fatigue"
+      ],
+      "lift": [
+        [
+          "c15",
+          "better"
+        ]
+      ],
+      "title": "야식은 {last_meal_cutoff}까지만",
+      "action": "{last_meal_cutoff} 이후엔 물이나 무가당 차만 마셔요. 출출할 것 같으면 그 전에 두유나 계란을 먹어 둬요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "저녁을 먹고 나면 바로 양치하기",
+      "plan_b": "배가 너무 고프면 우유나 두유 한 컵만 마셔요.",
+      "source": "늦은 식사와 잠·대사의 관련성을 다룬 관찰·소규모 연구들 · 아직 근거는 부족해요.",
+      "grade": "C",
+      "diet": true
+    },
+    "veg_add": {
+      "area": "fuel",
+      "group": "veg",
+      "tags": [
+        "metabolism"
+      ],
+      "lift": [
+        [
+          "c16",
+          "better"
+        ]
+      ],
+      "title": "채소 한 접시 더하기",
+      "action": "점심에 나물, 샐러드, 쌈채소 중 한 접시를 꼭 더해요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "점심 반찬을 고를 때 초록색부터",
+      "plan_b": "채소가 없으면 저녁에 방울토마토 한 줌을 먹어요.",
+      "source": "Aune 외(2017, Int J Epidemiol) 메타분석 · 채소·과일을 많이 먹을수록 심혈관 질환과 사망 위험이 낮았어요.",
+      "grade": "B"
+    },
+    "water_more": {
+      "area": "fuel",
+      "group": "water",
+      "tags": [
+        "focus",
+        "fatigue"
+      ],
+      "lift": [
+        [
+          "d_water",
+          "better"
+        ]
+      ],
+      "title": "물 하루 5잔 이상",
+      "action": "책상에 500ml 물병을 두고 오전에 한 병, 오후에 한 병을 비워요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "아침에 하루를 시작하면 물병부터 채우고",
+      "plan_b": "오전 병을 못 비웠으면 점심 때 다 마셔요.",
+      "source": "유럽식품안전청(EFSA) · 성인 하루 수분 권장량은 여성 2L, 남성 2.5L예요(음식 포함).",
+      "grade": "B"
+    },
+    "alcohol_cut": {
+      "area": "fuel",
+      "group": "alcohol",
+      "tags": [
+        "fatigue",
+        "metabolism"
+      ],
+      "lift": [
+        [
+          "f_alcohol",
+          "better"
+        ]
+      ],
+      "title": "술 마시는 날 하루 줄이기",
+      "action": "술 마시는 날을 일주일에 하루 줄여요. 마시는 날엔 한 잔마다 물 한 컵을 같이 마셔요.",
+      "goal": "매주",
+      "cue": "이번 주 약속을 잡을 때",
+      "plan_b": "술자리에 갔다면 첫 잔 다음부터 물을 한 컵씩 마셔요.",
+      "source": "Ebrahim 외(2013, Alcohol Clin Exp Res) 리뷰 · 술은 잠의 뒷부분을 얕게 만들어요.",
+      "grade": "B",
+      "variants": [
+        {
+          "condition": {
+            "eq": [
+              "$age",
+              "10"
+            ]
+          },
+          "title": "술은 지금부터 쉬기",
+          "action": "10대엔 뇌와 간이 아직 자라는 중이라 적은 양도 영향이 커요. 술 대신 마실 음료를 정해 두고, 권하면 쓸 거절 한마디를 미리 정해요.",
+          "cue": "이번 주 약속을 잡을 때",
+          "plan_b": "술자리에 갔다면 음료만 들고 있다가 일찍 일어나요. 혼자 끊기 어려우면 청소년상담 1388에 물어봐요.",
+          "goal": "4주 동안 술 0잔"
+        }
+      ],
+      "condition": {
+        "gte": [
+          "$f_alcohol_idx",
+          2
+        ]
+      }
+    },
+    "quit_smoking": {
+      "area": "fuel",
+      "group": "smoke",
+      "tags": [
+        "fatigue",
+        "metabolism"
+      ],
+      "lift": [
+        [
+          "smoke",
+          "quit"
+        ]
+      ],
+      "title": "금연 도움 받기",
+      "action": "금연상담전화(1544-9030)에 전화하거나 가까운 보건소 금연클리닉에 등록해요. 상담과 금연 보조제를 무료로 받을 수 있어요.",
+      "goal": "첫 주에 등록하고, 그다음부터 매일 기록",
+      "cue": "이번 주 안에, 시간이 날 때 전화부터",
+      "plan_b": "피웠더라도 그날을 기록하고 다음 날 다시 시작해요.",
+      "source": "금연 상담과 약물을 함께 쓰면 혼자 끊을 때보다 성공률이 높아요(코크란 리뷰).",
+      "grade": "A",
+      "condition": {
+        "in": [
+          "$smoke",
+          [
+            "sometimes",
+            "daily"
+          ]
+        ]
+      },
+      "critical_if": {
+        "eq": [
+          "$smoke",
+          "daily"
+        ]
+      }
+    },
+    "stress_relief": {
+      "area": "mind",
+      "group": "stress",
+      "tags": [
+        "focus",
+        "brainfog",
+        "stress"
+      ],
+      "lift": [
+        [
+          "r3",
+          "better"
+        ]
+      ],
+      "title": "스트레스 푸는 방법 하나 바꾸기",
+      "action": "일주일에 2번, 숨이 조금 찰 만큼 20분 움직여요. 스트레스를 줄이는 데 근거가 가장 많은 방법이에요.",
+      "goal": "일주일에 2번",
+      "cue": "스트레스가 올라온다고 느끼면",
+      "plan_b": "그럴 시간도 없으면 4초 들이쉬고 6초 내쉬기를 1분 해요.",
+      "source": "규칙적인 운동이 스트레스와 불안을 줄인다는 메타분석이 여럿 있어요.",
+      "grade": "B"
+    },
+    "shutdown_ritual": {
+      "area": "mind",
+      "group": "stress",
+      "tags": [
+        "stress",
+        "focus"
+      ],
+      "lift": [
+        [
+          "r3",
+          "better"
+        ]
+      ],
+      "title": "퇴근 의식 만들기",
+      "action": "일을 끝낼 때 내일 할 일 3개를 적고 노트북을 닫아요. 그다음부터는 일 생각이 나도 '내일 목록에 있다'고 넘겨요.",
+      "goal": "평일 매일",
+      "cue": "마지막 업무를 마치면 노트북을 닫기 전에",
+      "plan_b": "야근한 날도 할 일 1개라도 적고 끝내요.",
+      "source": "Scullin 외(2018, J Exp Psychol Gen) · 자기 전 할 일 목록을 적은 사람이 더 빨리 잠들었어요.",
+      "grade": "B",
+      "variants": [
+        {
+          "condition": {
+            "eq": [
+              "$job",
+              "student"
+            ]
+          },
+          "title": "공부 마무리 의식",
+          "action": "공부를 끝낼 때 내일 할 일 3개를 적고 책을 덮어요. 그다음부터는 공부 생각이 나도 '내일 목록에 있다'고 넘겨요.",
+          "cue": "마지막 공부를 마치면 책을 덮기 전에",
+          "plan_b": "늦게까지 공부한 날도 할 일 1개라도 적고 끝내요."
+        },
+        {
+          "condition": {
+            "in": [
+              "$job",
+              [
+                "none",
+                "freelance"
+              ]
+            ]
+          },
+          "title": "하루 마무리 의식",
+          "action": "저녁 6시쯤 오늘 한 일 하나와 내일 할 일 3개를 적어요. 그다음부터는 걱정이 떠올라도 '내일 목록에 있다'고 넘겨요.",
+          "cue": "저녁 먹기 전에 메모장을 열고"
+        }
+      ]
+    },
+    "breathing": {
+      "area": "mind",
+      "group": "worry",
+      "tags": [
+        "focus",
+        "stress"
+      ],
+      "lift": [
+        [
+          "d_anxiety",
+          "better"
+        ]
+      ],
+      "title": "천천히 숨쉬기 5분",
+      "action": "긴장되거나 잠이 안 올 때, 4초 들이쉬고 6초 내쉬기를 5분 해요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "긴장되거나 잠이 안 올 때",
+      "plan_b": "5분이 길면 1분만 해요.",
+      "source": "느린 호흡이 불안과 스트레스 지표를 낮췄다는 연구들(Zaccaro 외 2018, Front Hum Neurosci 리뷰).",
+      "grade": "B"
+    },
+    "worry_time": {
+      "area": "mind",
+      "group": "worry",
+      "tags": [
+        "focus",
+        "stress"
+      ],
+      "lift": [
+        [
+          "d_anxiety",
+          "better"
+        ]
+      ],
+      "title": "걱정 시간 15분 정하기",
+      "action": "매일 저녁 7시에 15분 동안 걱정을 종이에 몰아서 적어요. 다른 시간에 걱정이 떠오르면 '7시에 생각하자'고 미뤄요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "걱정이 떠오르면 메모장에 한 줄 적고 저녁 7시로 미루기",
+      "plan_b": "7시를 놓쳤으면 자기 전 5분만 적어요.",
+      "source": "걱정 시간을 정해 두는 방법(걱정 미루기)이 걱정을 줄였다는 무작위 연구들이 있어요.",
+      "grade": "B"
+    },
+    "connect_weekly": {
+      "area": "mind",
+      "group": "social",
+      "tags": [
+        "stress"
+      ],
+      "lift": [
+        [
+          "d_social",
+          "better"
+        ]
+      ],
+      "title": "일주일에 한 번, 먼저 연락하기",
+      "action": "일주일에 한 번, 가까운 사람에게 먼저 전화하거나 만나요. 10분 통화도 충분해요.",
+      "goal": "일주일에 1번",
+      "cue": "일요일 저녁, 다음 주 일정을 볼 때",
+      "plan_b": "통화가 어려우면 안부 메시지 한 줄을 보내요.",
+      "source": "Holt-Lunstad 외(2010, PLoS Med) 메타분석 · 사회적 관계가 튼튼한 사람의 생존율이 더 높았어요.",
+      "grade": "B"
+    },
+    "sleep_window": {
+      "area": "time",
+      "group": "bed",
+      "tags": [
+        "fatigue",
+        "brainfog"
+      ],
+      "lift": [
+        [
+          "bed_earlier"
+        ]
+      ],
+      "title": "잠 30분 더 확보하기",
+      "action": "{bed_target}에는 불을 끄고 누워요. 일어나는 시각은 그대로 두고, 눕는 시각만 30분 당겨요.",
+      "goal": "일주일에 5일 이상",
+      "cue": "{bed_target_minus}에 씻으러 가기",
+      "plan_b": "늦게 누운 날도 일어나는 시각은 그대로 지켜요. 낮잠으로 메우지 않아요.",
+      "source": "성인은 하루 7시간 이상, 10대는 8~10시간 자는 게 좋아요(미국수면의학회). 잠이 모자라면 집중력과 판단력이 먼저 떨어져요.",
+      "grade": "A",
+      "condition": {
+        "eq": [
+          "$short_sleep_soft",
+          true
+        ]
+      }
+    },
+    "nap_short": {
+      "area": "time",
+      "group": "nap",
+      "tags": [
+        "fatigue",
+        "brainfog"
+      ],
+      "lift": [
+        [
+          "c7",
+          "better"
+        ]
+      ],
+      "title": "낮잠은 20분 안에",
+      "action": "졸리면 오후 3시 전에 20분 알람을 맞추고 자요. 30분 넘게 자면 깬 뒤에 오히려 더 멍하고, 밤잠이 밀려요.",
+      "goal": "낮잠 잘 때마다",
+      "cue": "눕기 전에 20분 알람부터",
+      "plan_b": "알람을 놓쳐 길게 잤다면 그날 밤 눕는 시각은 그대로 지켜요.",
+      "source": "Brooks·Lack(2006, Sleep) · 10분 낮잠이 깬 직후부터 각성과 집중을 높였고, 30분 낮잠은 깬 뒤 멍한 시간이 길었어요.",
+      "grade": "B",
+      "condition": {
+        "gte": [
+          "$c7_idx",
+          2
+        ]
+      }
+    }
+  }
+}

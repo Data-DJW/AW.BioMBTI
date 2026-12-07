@@ -111,14 +111,13 @@ function byIndex(q, x, R, { good = true, noise = 0.12 } = {}) {
   return q.options[i].value;
 }
 
-const MOD_TRAIT = { sleep: "sleep", activity: "activity", nutrition: "diet", mind: "mind", substances: "substance", body: "aware", appearance: "diet", health: "aware", fitness: "activity" };
-
 /**
  * 페르소나 → 답변. noiseSeed를 바꾸면 같은 사람이 다른 날 다시 답한 것처럼 흔들린다(재검사).
- * deep=false면 핵심 검사까지만.
  */
-export function answerAs(P, data, { deep = true, noiseSeed = 0, now = new Date(2026, 10, 30) } = {}) {
+export function answerAs(P, data, { noiseSeed = 0 } = {}) {
   const R = rng(P.seed * 7919 + noiseSeed * 104729 + 13);
+  // 사실에 가까운 답(흡연·음주 빈도·진단·교대 형태)은 다시 해도 같게 답한다
+  const F = rng(P.seed * 6151 + 17);
   const { tr, truth, age, sex } = P;
   const a = A(age);
   const ans = {};
@@ -127,18 +126,8 @@ export function answerAs(P, data, { deep = true, noiseSeed = 0, now = new Date(2
   ans.sex = sex;
   ans.age = age;
   if (age === "10") ans.age14 = "yes";
-  // 키·몸무게 (BMI는 fat 특성으로)
-  const hMean = sex === "m" ? [172, 174, 174, 172, 170, 167][a] : [160, 162, 162, 160, 158, 155][a];
-  const height = Math.round(R.norm(hMean, 5.5));
-  const bmi = Math.max(15.5, Math.min(40, R.norm(22.3 + (1 - tr.fat) * 6 - 1.5 + (age === "10" ? -1.5 : 0), 1.3)));
-  ans.body = "given";
-  ans.height = height;
-  ans.weight = Math.round(bmi * (height / 100) ** 2);
-  const dx = ["htn", "dm", "lipid", "heart", "liver"].filter((k) => truth[k]);
-  ans.dx = dx.length ? dx : ["none"];
-  ans.ex_flag = truth.heart || (a >= 4 && R.chance(0.08)) ? "yes" : "no";
-  ans.smoke = truth.smoker ? (R.chance(0.75) ? "daily" : "sometimes") : a >= 3 && sex === "m" && R.chance(0.3) ? "quit" : "none";
-  if (E.evalCond(bio.pregnant.show_if, ans)) ans.pregnant = truth.pregnant ? R.pick(["pregnant", "nursing"]) : "no";
+  ans.ex_flag = truth.heart || (a >= 4 && F.chance(0.08)) ? "yes" : "no";
+  if (E.evalCond(bio.pregnant.show_if, ans)) ans.pregnant = truth.pregnant ? F.pick(["pregnant", "nursing"]) : "no";
 
   // 잠: 평일 기상은 직업, 취침은 몸 시계 + 수면 습관
   const wakeBase = { student: age === "10" ? T("06:50") : T("07:40"), employee: T("06:50"), freelance: T("08:30"), none: a >= 5 ? T("06:00") : T("08:30"), other: T("07:30") }[P.job];
@@ -155,27 +144,29 @@ export function answerAs(P, data, { deep = true, noiseSeed = 0, now = new Date(2
   ans.wake_f = snapTime(wake_f, bio.wake_f.range);
   ans.job = P.job;
   if (P.job_sub) ans.job_sub = P.job_sub;
-  if (P.shift) ans.shift_type = R.chance(0.7) ? "rotating" : "night";
-  if (P.job === "student") ans.exam_gap = byIndex(bio.exam_gap, tr.regular, R);
-  if (["freelance", "none"].includes(P.job)) ans.schedule_var = tr.regular > 0.5 ? "similar" : "varies";
-  // 관심사: 나이대별 경향 (10·20대 외모, 40대 이상 건강, 체력은 고르게)
-  const it = [];
-  if (R.chance([0.75, 0.65, 0.45, 0.3, 0.2, 0.12][a] + (sex === "f" ? 0.12 : -0.05))) it.push("appearance");
-  if (R.chance([0.15, 0.25, 0.5, 0.7, 0.85, 0.9][a])) it.push("health");
-  if (R.chance(0.35 + tr.activity * 0.3 - (a >= 5 ? 0.05 : 0))) it.push("fitness");
-  ans.interests = it.length && !R.chance(0.08) ? it : ["none"];
+  if (P.shift) ans.shift_type = F.chance(0.7) ? "rotating" : "night";
+  // 바꾸고 싶은 컨디션: 약한 쪽일수록 고를 확률이 높다
+  const cn = [];
+  if (R.chance(0.15 + (1 - tr.sleep) * 0.6)) cn.push("fatigue");
+  if (R.chance(0.1 + (1 - tr.sleep) * 0.2 + (1 - tr.mind) * 0.2)) cn.push("brainfog");
+  if (R.chance(0.15 + (age === "10" || age === "20" ? 0.2 : 0))) cn.push("focus");
+  if (R.chance(0.08 + (1 - tr.activity) * 0.3 + a * 0.03)) cn.push("metabolism");
+  if (R.chance(0.08 + (1 - tr.mind) * 0.5)) cn.push("stress");
+  ans.concern = cn.length ? cn : ["none"];
 
-  // 핵심 24문항
   const core = Object.fromEntries(data.core.questions.map((q) => [q.id, q]));
-  ans.c2 = byIndex(core.c2, 1 - tr.chrono, R);
-  ans.c4 = byIndex(core.c4, 1 - tr.chrono, R);
   ans.c5 = byIndex(core.c5, tr.regular, R);
   ans.c6 = byIndex(core.c6, c01(1 - sjl / 180), R);
   ans.c7 = byIndex(core.c7, tr.sleep, R, { noise: 0.2 });
-  ans.c8 = tr.regular > 0.7 && !P.shift ? "none" : P.shift ? "shift" : R.weighted([["work", P.job === "employee" ? 3 : 1], ["phone", 1 + (1 - tr.sleep) * 3 - a * 0.3], ["social", 1], ["none", tr.regular * 2]]);
   const exDays = c01(tr.activity + R.norm(0, 0.12));
   ans.c9 = core.c9.options[Math.min(3, Math.floor(exDays * 4))].value;
   ans.c10 = ans.c9 === "0" ? (R.chance(0.7) ? "none" : "<20") : core.c10.options[1 + Math.min(2, Math.floor(c01(tr.activity + R.norm(0, 0.2)) * 3))].value;
+  // 걷기: 하루 30분 넘게 걷는 성인은 44.5%(국민건강영양조사 2023, 주 5일 하루 30분 이상 걷기 실천율)
+  {
+    const field = P.job_sub === "field" ? 0.15 : 0;
+    const p30 = c01(0.255 + tr.activity * 0.45 + field + (a >= 4 ? 0.05 : 0) + R.norm(0, 0.12));
+    ans.d_walk = p30 > 0.75 ? "60+" : p30 > 0.5 ? "30-60" : p30 > 0.22 ? "15-30" : "<15";
+  }
   const sitBase = { office: 0.85, field: 0.25, shift: 0.45, other: 0.5 }[P.job_sub] ?? { student: 0.85, freelance: 0.7, none: 0.45, other: 0.5 }[P.job];
   ans.c11 = core.c11.options[Math.min(4, Math.floor(c01(sitBase - tr.activity * 0.2 + R.norm(0, 0.15)) * 5))].value;
   ans.c12 = core.c12.options[Math.min(2, Math.floor(c01(tr.activity - 0.15 + R.norm(0, 0.2)) * 3))].value;
@@ -183,119 +174,34 @@ export function answerAs(P, data, { deep = true, noiseSeed = 0, now = new Date(2
   ans.c14 = byIndex(core.c14, tr.diet, R, { good: false });
   ans.c15 = byIndex(core.c15, tr.diet * 0.6 + (1 - tr.chrono) * 0.4, R);
   ans.c16 = byIndex(core.c16, tr.diet, R, { good: false });
+  ans.d_water = byScore(core.d_water, tr.diet, R);
+  ans.f_alcohol = truth.pregnant ? "none"
+    : age === "10" ? (truth.teenDrinker ? (F.chance(0.8) ? "<=1" : "2-3") : "none")
+    : truth.heavyDrinker ? (F.chance(0.6) ? "2-3" : "4+")
+    : F.weighted([["none", 3 + a * 0.4], ["<=1", 5], ["2-3", 1.2]]);
+  // 가끔 마시는 사람은 다시 할 때 한 칸 옆을 고르기도 한다
+  if (ans.f_alcohol === "<=1" && R.chance(0.1)) ans.f_alcohol = R.pick(["none", "2-3"]);
+  ans.smoke = truth.smoker ? (F.chance(0.75) ? "daily" : "sometimes") : a >= 3 && sex === "m" && F.chance(0.3) ? "quit" : "none";
   ans.r1 = byIndex(core.r1, tr.sleep * 0.6 + tr.mind * 0.4, R);
   ans.r2 = byIndex(core.r2, tr.sleep * 0.5 + (1 - a * 0.08) * 0.5, R);
   ans.r3 = byIndex(core.r3, truth.depressed ? 0.15 : tr.mind, R);
   ans.r4 = byIndex(core.r4, tr.sleep * 0.7 + tr.mind * 0.3, R);
+  ans.f_mood = truth.depressed ? "yes" : "no";
+  // "절반 넘게 불안"은 실제로 성인 10% 안팎(GAD-2 양성 수준)
+  ans.d_anxiety = byScore(core.d_anxiety, truth.depressed ? 0.25 : 0.3 + 0.7 * tr.mind, R);
+  ans.d_social = byScore(core.d_social, tr.mind, R);
   // 안전 신호 확인: 실제 문제가 있어도 다 고르지는 않는다(코골이는 본인이 모르기도, 섭식 문제는 숨기기도 한다)
   const r5 = [];
   if (truth.apnea ? R.chance(0.75) : R.chance(0.04)) r5.push("snore_doze");
   if (truth.pain ? R.chance(0.9) : R.chance(0.03)) r5.push("pain");
   if (truth.eating ? R.chance(0.6) : R.chance(0.01)) r5.push("eating");
   ans.r5 = r5.length ? r5 : ["none"];
-  // 핵심으로 옮긴 문항(술·물·기분·걱정·기댈 사람)은 원래 영역의 성향대로 답한다
-  const MOVED_MOD = { d_walk: "activity", f_alcohol: "substances", d_water: "nutrition", f_mood: "mind", d_anxiety: "mind", d_social: "mind" };
-  for (const [id, module] of Object.entries(MOVED_MOD)) ans[id] = detailAnswer({ ...core[id], module }, P, ans, R, data);
-
-  if (!deep) return ans;
-
-  // 정밀: 엔진이 실제로 묻는 순서대로 답한다
-  let q, guard = 0;
-  while ((q = E.nextDetail(ans, data, now)) && guard++ < 200) ans[q.id] = detailAnswer(q, P, ans, R, data);
   return ans;
 }
 
-function detailAnswer(q, P, ans, R, data) {
-  const { tr, truth, age, sex } = P;
-  const a = A(age);
-  const x = tr[MOD_TRAIT[q.module]] ?? 0.5;
-  switch (q.id) {
-    case "f_caffeine": {
-      if (age === "10" && R.chance(0.6)) return -1;
-      if (R.chance(0.12)) return -1;
-      const last = T("10:00") + (1 - tr.sleep) * 8 * 60 + tr.chrono * 120 + R.norm(0, 60);
-      return snapTime(last, q.range);
-    }
-    case "f_snore": return truth.apnea ? "yes" : R.chance(0.12 + (1 - tr.fat) * 0.15) ? "yes" : R.chance(0.15) ? "unknown" : "no";
-    case "f_dozing": return truth.apnea || R.chance((1 - tr.sleep) * 0.15) ? "yes" : "no";
-    // 걷기: 하루 30분 넘게 걷는 성인은 44.5%(국민건강영양조사 2023, 주 5일 하루 30분 이상 걷기 실천율)
-    case "d_walk": {
-      const field = P.job_sub === "field" ? 0.15 : 0;
-      const p30 = c01(0.255 + tr.activity * 0.45 + field + (a >= 4 ? 0.05 : 0) + R.norm(0, 0.12));
-      return p30 > 0.75 ? "60+" : p30 > 0.5 ? "30-60" : p30 > 0.22 ? "15-30" : "<15";
-    }
-    case "f_mood": return truth.depressed ? "yes" : "no";
-    // "절반 넘게 불안"은 실제로 성인 10% 안팎(GAD-2 양성 수준). 우울·불안이 없는 사람은 대부분 "거의 없어요/며칠"로 답한다
-    case "d_anxiety": return byScore(q, truth.depressed ? 0.25 : 0.3 + 0.7 * tr.mind, R);
-    case "d_pain": return truth.pain ? (R.chance(0.6) ? "daily" : "often") : byScore(q, 0.85 - a * 0.06, R);
-    case "f_alcohol": {
-      if (truth.pregnant) return "none";
-      if (age === "10") return truth.teenDrinker ? (R.chance(0.8) ? "<=1" : "2-3") : "none";
-      if (truth.heavyDrinker) return R.chance(0.6) ? "2-3" : "4+";
-      return R.weighted([["none", 3 + a * 0.4], ["<=1", 5], ["2-3", 1.2]]);
-    }
-    case "f_alcohol_amt": return truth.heavyDrinker ? R.pick(["half", "bottle", "more"]) : R.pick(["1-2", "1-2", "half"]);
-    case "d_binge": return truth.heavyDrinker ? R.pick(["monthly", "weekly"]) : R.pick(["never", "<monthly"]);
-    case "d_caffeine_cups": return byScore(q, age === "10" ? 0.9 : 0.7 - (1 - tr.sleep) * 0.3, R);
-    case "d_waist": {
-      if (R.chance(0.45)) return -1;
-      const bmi = ans.weight / (ans.height / 100) ** 2;
-      return Math.round((sex === "m" ? 2.6 : 2.4) * bmi + (sex === "m" ? 26 : 20) + R.norm(0, 3));
-    }
-    case "d_labs_have": return a >= 2 && R.chance(0.25 + tr.aware * 0.45) ? "yes" : "no";
-    case "labs": {
-      const bmi = ans.weight / (ans.height / 100) ** 2;
-      const over = Math.max(0, bmi - 23);
-      ans.lab_when = R.pick(["<1y", "<1y", "1-2y"]);
-      ans.lab_sbp = Math.round(R.norm(112 + a * 3 + over * 1.5 + (truth.htn ? 14 : 0), 9));
-      ans.lab_dbp = Math.round(R.norm(72 + a * 1.5 + over + (truth.htn ? 8 : 0), 6));
-      ans.lab_glucose = Math.round(R.norm(88 + a * 2 + over * 1.2 + (truth.dm ? 40 : 0), 8));
-      if (R.chance(0.8)) ans.lab_tg = Math.max(30, Math.round(R.norm(90 + over * 12 + (truth.heavyDrinker ? 50 : 0), 40)));
-      if (R.chance(0.8)) ans.lab_hdl = Math.round(R.norm(sex === "m" ? 50 : 60, 10) - over * 1.2);
-      if (R.chance(0.7)) ans.lab_ldl = Math.round(R.norm(105 + a * 6 + (truth.lipid ? 35 : 0), 25));
-      if (R.chance(0.3)) ans.lab_vitd = Math.round(Math.max(5, R.norm(18, 7)));
-      if (R.chance(0.6)) { ans.lab_ast = Math.round(R.norm(24 + (truth.heavyDrinker ? 12 : 0), 6)); ans.lab_alt = Math.round(R.norm(22 + over * 3 + (truth.liver ? 25 : 0), 8)); }
-      if (R.chance(0.5)) ans.lab_ggt = Math.round(Math.max(8, R.norm(25 + (truth.heavyDrinker ? 45 : 0) + (sex === "m" ? 10 : 0), 12)));
-      return "given";
-    }
-    case "f_meds": return ans.dx?.some((d) => d !== "none") || (a >= 4 && R.chance(0.2)) ? "meds" : "none";
-    case "f_period": return R.weighted([["no", 6], ["yes", 2], ["skip", 1]]);
-    case "f_bf_reason": return R.pick(["appetite", "time", ...(tr.fat > 0.7 && sex === "f" ? ["diet"] : []), "never"]);
-    case "f_noex": return [R.pick(["time", "lazy", "knowhow", "stamina", ...(truth.pain ? ["pain"] : [])])];
-    // 관심사 모듈 (점수 필드 없음)
-    case "a_goal": { const g = [R.pick(["shape", "skin", "tone", "puffy"])]; if (R.chance(0.4)) g.push(R.pick(["shape", "skin", "tone"])); return [...new Set(g)]; }
-    case "a_diet": return truth.eating ? R.pick(["skip", "mono", "pill"]) : R.weighted([["no", 5], ["meal", 3], ["skip", 0.8], ["pill", 0.3], ["mono", 0.3]]);
-    case "a_control": return truth.eating ? "often" : R.weighted([["no", 6], ["sometimes", 2], ["often", 0.4]]);
-    case "a_purge": return truth.eating ? "yes" : R.chance(0.1) ? "skip" : "no";
-    case "n_purge": return truth.eating ? (R.chance(0.85) ? "yes" : "skip") : R.chance(0.1) ? "skip" : "no";
-    case "a_skin": { const s = []; if (a <= 1 && R.chance(0.5)) s.push("acne"); if (R.chance(0.35)) s.push("dry"); if (a >= 2 && R.chance(0.4)) s.push("aging"); return s.length ? s : ["none"]; }
-    case "a_sun": return R.weighted([["daily", sex === "f" ? 4 : 1], ["out", 3], ["rare", sex === "m" ? 4 : 1.5]]);
-    case "a_puffy": return R.pick(["rare", "sometimes", "often"]);
-    case "h_bp": return truth.htn ? "high" : R.chance(0.2 - tr.aware * 0.15) ? "never" : "normal";
-    case "h_sugar": return truth.dm ? "yes" : R.chance(0.15) ? "unknown" : "no";
-    case "h_liver": return truth.liver || (truth.heavyDrinker && R.chance(0.3)) ? "yes" : R.chance(0.2) ? "unknown" : "no";
-    case "h_nocturia": return R.chance(0.25 + (a - 4) * 0.1) ? "yes" : "no";
-    case "h_period": return R.weighted([["no", 6], ["yes", 2], ["skip", 0.5]]);
-    case "h_meno": return age === "50" ? R.pick(["no", "sometimes", "often"]) : R.weighted([["no", 4], ["sometimes", 1.5], ["often", 0.5]]);
-    case "h_bone": return tr.aware > 0.5 ? "yes" : "no";
-    case "h_screen": return tr.aware > 0.6 ? "yes" : tr.aware > 0.4 ? "some" : R.pick(["no", "unknown"]);
-    case "p_goal": { const g = [R.pick(["breath", "strength", "tired", "stiff", ...(a >= 4 ? ["balance"] : [])])]; if (R.chance(0.4)) g.push(R.pick(["strength", "tired"])); return [...new Set(g)]; }
-    case "p_pushup": return q.options[Math.min(3, Math.floor(c01(tr.activity + (sex === "m" ? 0.15 : -0.15) + R.norm(0, 0.15)) * 4))].value;
-    case "p_chair": return q.options[Math.min(3, Math.floor(c01(tr.activity - (a - 4) * 0.1 + R.norm(0, 0.15)) * 4))].value;
-    case "p_balance": return R.chance(0.6 + tr.activity * 0.3 - (a - 4) * 0.1) ? "yes" : "no";
-    case "p_slump": return byIndex(q, tr.sleep * 0.5 + tr.activity * 0.5, R);
-  }
-  if (q.type === "multi") {
-    const excl = q.options.find((o) => o.exclusive);
-    const bad = q.options.filter((o) => !o.exclusive && ((o.penalty ?? 0) > 0 || (typeof o.score === "number" && o.score < 60)));
-    const good = q.options.filter((o) => !o.exclusive && !bad.includes(o));
-    const sel = [];
-    for (const o of bad) if (R.chance((1 - x) * 0.55)) sel.push(o.value);
-    for (const o of good) if (R.chance(x * 0.5)) sel.push(o.value);
-    if (!sel.length) return excl ? [excl.value] : [(good[0] || q.options[0]).value];
-    return sel;
-  }
-  if (q.type === "time") return snapTime(T(q.default || "12:00"), q.range);
-  if (q.type === "number") return -1;
-  return byScore(q, x, R);
+/** 습관을 실제로 지켰을 때 다음 검사에서 바뀔 답 (플랜의 lift와 같은 규칙, 지킨 비율 rate만큼만) */
+export function followPlan(ans, plan, data, R, rate = 1) {
+  let out = ans;
+  for (const m of plan.months) if (R.chance(rate)) out = E.liftAnswers(out, m.id, data);
+  return out;
 }

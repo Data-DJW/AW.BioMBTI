@@ -1,6 +1,6 @@
 {
-  "version": "core-3",
-  "_note": "재검사 비교를 위해 핵심 문항(id, options[].value, score)은 바꾸지 않는다. 바꾸면 version을 올릴 것. 네 글자: 시간(규칙) · 활동 · 식습관(음주·흡연·물 포함) · 마음. 아침형/저녁형은 글자가 아니라 배지로만 보여 준다. r5는 안전 신호 확인용(점수에 쓰지 않음).",
+  "version": "core-4",
+  "_note": "재검사 비교를 위해 핵심 문항(id, options[].value, score)은 바꾸지 않는다. 바꾸면 version을 올릴 것. 네 글자: 시간(R/I) · 활동(A/S) · 식습관(B/F, 술·담배 포함) · 마음(C/T). r5는 안전 신호 확인용(점수에 쓰지 않음).",
   "border": [
     40,
     60
@@ -9,32 +9,35 @@
     "time": {
       "name": "시간",
       "letters": [
-        "S",
-        "W"
+        "R",
+        "I"
       ],
       "labels": [
         "규칙형",
         "불규칙형"
       ],
-      "desc": "매일 비슷한 시각에 자고 일어나는지, 잠은 충분한지",
+      "desc": "매일 비슷한 시각에 자고 일어나는지, 잠은 충분하고 개운한지",
       "items": [
         "c5",
         "c6",
         "c7",
-        "c8",
         "r1",
         "r2",
         "r4"
       ],
       "bio_weight": 0.5,
       "sjl_cut_hours": 1,
-      "shift_cap": 40
+      "shift_cap": 40,
+      "en": [
+        "Regular",
+        "Irregular"
+      ]
     },
     "move": {
       "name": "활동",
       "letters": [
-        "M",
-        "C"
+        "A",
+        "S"
       ],
       "labels": [
         "활동형",
@@ -51,17 +54,21 @@
       "walk_item": "d_walk",
       "exercise_weight": 0.5,
       "walk_weight": 0.5,
-      "_note": "운동 점수: 주 150분이면 60점, 300분이면 90점. 걷기(출퇴근 포함)를 절반 반영: 빠르게 걷기도 중강도 운동이라서(WHO). 근력·앉아 있는 시간은 보정. 국민건강영양조사 2023 유산소 신체활동 실천율 52.5%·걷기 실천율 44.5%에 맞춰 활동형이 절반 가까이 나오게 했다."
+      "_note": "운동 점수: 주 150분이면 60점, 300분이면 90점. 걷기(출퇴근 포함)를 절반 반영: 빠르게 걷기도 중강도 운동이라서(WHO). 근력·앉아 있는 시간은 보정. 국민건강영양조사 2023 유산소 신체활동 실천율 52.5%·걷기 실천율 44.5%에 맞춰 활동형이 절반 가까이 나오게 했다.",
+      "en": [
+        "Active",
+        "Sitting"
+      ]
     },
     "fuel": {
       "name": "식습관",
       "letters": [
         "B",
-        "G"
+        "F"
       ],
       "labels": [
         "균형형",
-        "즉흥형"
+        "자유형"
       ],
       "desc": "끼니, 단백질, 채소·과일, 물, 그리고 술·담배",
       "items": [
@@ -76,12 +83,16 @@
         "f_alcohol"
       ],
       "substance_penalty": 0.25,
-      "_note": "술·담배는 안 한다고 점수를 올려 주지 않고, 할수록 깎는다: (100 − 문항 점수) × 0.25씩. 매일 흡연 −25, 주 4번 이상 음주 약 −21."
+      "_note": "술·담배는 안 한다고 점수를 올려 주지 않고, 할수록 깎는다: (100 − 문항 점수) × 0.25씩. 건강 습관 점수에서는 따로 한 번 더 감점한다.",
+      "en": [
+        "Balanced",
+        "Free"
+      ]
     },
     "mind": {
       "name": "마음",
       "letters": [
-        "R",
+        "C",
         "T"
       ],
       "labels": [
@@ -94,98 +105,14 @@
         "f_mood",
         "d_anxiety",
         "d_social"
+      ],
+      "en": [
+        "Calm",
+        "Tense"
       ]
     }
   },
-  "recovery": {
-    "items": [
-      "r1",
-      "r2",
-      "r3",
-      "r4"
-    ],
-    "short_sleep_hours": 6,
-    "short_sleep_penalty": 10
-  },
   "questions": [
-    {
-      "id": "c2",
-      "section": "core",
-      "axis": "chrono",
-      "type": "choice",
-      "prompt": "머리가 가장 잘 돌아가는 때는?",
-      "options": [
-        {
-          "value": "am",
-          "label": "오전",
-          "score": 100,
-          "say": "오전에",
-          "emoji": "🌅",
-          "react": "아침형 두뇌 감지 🌅"
-        },
-        {
-          "value": "early_pm",
-          "label": "이른 오후",
-          "score": 67,
-          "say": "이른 오후에",
-          "emoji": "☀️"
-        },
-        {
-          "value": "late_pm",
-          "label": "늦은 오후",
-          "score": 33,
-          "say": "늦은 오후에",
-          "emoji": "🌇"
-        },
-        {
-          "value": "night",
-          "label": "밤",
-          "score": 0,
-          "say": "밤에",
-          "emoji": "🌙",
-          "react": "밤의 집중력, 인정해요 🌙"
-        }
-      ]
-    },
-    {
-      "id": "c4",
-      "section": "core",
-      "axis": "chrono",
-      "type": "choice",
-      "prompt": "밤 11시의 나는?",
-      "options": [
-        {
-          "value": "asleep",
-          "label": "벌써 졸려요",
-          "score": 100,
-          "say": "벌써 졸리고",
-          "emoji": "😴",
-          "react": "종달새 기운이 느껴져요 🐦"
-        },
-        {
-          "value": "sleepy",
-          "label": "슬슬 졸려요",
-          "score": 67,
-          "say": "슬슬 졸리고",
-          "emoji": "🥱"
-        },
-        {
-          "value": "awake",
-          "label": "아직 쌩쌩해요",
-          "score": 33,
-          "say": "아직 쌩쌩하고",
-          "emoji": "👀"
-        },
-        {
-          "value": "start",
-          "label": "이제 시작이에요",
-          "score": 0,
-          "say": "오히려 힘이 나고",
-          "emoji": "🦉",
-          "react": "올빼미 감지 🦉"
-        }
-      ]
-    },
     {
       "id": "c5",
       "section": "core",
@@ -286,45 +213,6 @@
           "score": 0,
           "emoji": "🛌",
           "react": "낮잠 좋아하는 마음, 알아요 😴 결과에서 같이 볼게요"
-        }
-      ]
-    },
-    {
-      "id": "c8",
-      "section": "core",
-      "axis": "time",
-      "type": "choice",
-      "prompt": "잠드는 시간이 들쭉날쭉한 가장 큰 이유는?",
-      "options": [
-        {
-          "value": "none",
-          "label": "들쭉날쭉하지 않아요",
-          "score": 100,
-          "emoji": "✅"
-        },
-        {
-          "value": "work",
-          "label": "일·공부",
-          "score": 30,
-          "emoji": "💼"
-        },
-        {
-          "value": "phone",
-          "label": "폰·영상",
-          "score": 30,
-          "emoji": "📱"
-        },
-        {
-          "value": "social",
-          "label": "약속·술",
-          "score": 30,
-          "emoji": "🍻"
-        },
-        {
-          "value": "shift",
-          "label": "교대근무",
-          "score": 30,
-          "emoji": "🌗"
         }
       ]
     },
@@ -686,6 +574,40 @@
       "axis": "fuel"
     },
     {
+      "id": "smoke",
+      "type": "choice",
+      "prompt": "담배(전자담배 포함)는 피우나요?",
+      "options": [
+        {
+          "value": "none",
+          "label": "안 피워요",
+          "score": 100,
+          "emoji": "🚭"
+        },
+        {
+          "value": "quit",
+          "label": "끊었어요",
+          "score": 90,
+          "emoji": "🏆",
+          "react": "금연 성공, 진짜 대단해요 🏆"
+        },
+        {
+          "value": "sometimes",
+          "label": "가끔 피워요",
+          "score": 25,
+          "emoji": "🚬"
+        },
+        {
+          "value": "daily",
+          "label": "매일 피워요",
+          "score": 0,
+          "emoji": "🚬🚬"
+        }
+      ],
+      "section": "core",
+      "axis": "fuel"
+    },
+    {
       "id": "r1",
       "section": "recovery",
       "type": "choice",
@@ -931,14 +853,11 @@
     {
       "id": "time",
       "title": "시간",
-      "subtitle": "언제 자고 일어나는지, 생활 리듬이 얼마나 일정한지 볼게요.",
+      "subtitle": "언제 자고 일어나는지, 잠이 얼마나 개운한지 볼게요. 피로와 브레인포그의 첫 번째 원인이에요.",
       "items": [
-        "c2",
-        "c4",
         "c5",
         "c6",
         "c7",
-        "c8",
         "r1",
         "r2",
         "r4"
@@ -953,7 +872,7 @@
     {
       "id": "move",
       "title": "활동",
-      "subtitle": "얼마나 움직이고 걷는지, 얼마나 오래 앉아 있는지 볼게요.",
+      "subtitle": "얼마나 움직이고 걷는지, 얼마나 오래 앉아 있는지 볼게요. 대사와 에너지를 좌우해요.",
       "items": [
         "c9",
         "c10",
@@ -978,7 +897,8 @@
         "c15",
         "c16",
         "d_water",
-        "f_alcohol"
+        "f_alcohol",
+        "smoke"
       ],
       "icon": "🍽️",
       "letter": "fuel",
@@ -990,7 +910,7 @@
     {
       "id": "mind",
       "title": "마음",
-      "subtitle": "최근 2주, 마음은 좀 어땠는지 볼게요.",
+      "subtitle": "최근 2주, 마음은 좀 어땠는지 볼게요. 스트레스는 집중력과 잠을 같이 흔들어요.",
       "items": [
         "r3",
         "f_mood",
@@ -1006,40 +926,45 @@
       }
     }
   ],
-  "chrono": {
-    "name": "몸 시계",
-    "items": [
-      "c2",
-      "c4"
+  "score": {
+    "name": "건강 습관 점수",
+    "area_max": 25,
+    "penalties": [
+      {
+        "item": "smoke",
+        "points": {
+          "daily": 15,
+          "sometimes": 8
+        },
+        "label": "흡연"
+      },
+      {
+        "item": "f_alcohol",
+        "points": {
+          "4+": 10,
+          "2-3": 3
+        },
+        "label": "잦은 음주"
+      }
     ],
-    "bio_weight": 0.5,
-    "msfsc_center": "04:30",
-    "msfsc_per_hour": 15,
-    "labels": [
-      "아침형",
-      "저녁형"
+    "bands": [
+      [
+        70,
+        "good",
+        "상위권 습관"
+      ],
+      [
+        50,
+        "fair",
+        "평균 습관"
+      ],
+      [
+        0,
+        "care",
+        "올릴 여지 큼"
+      ]
     ],
-    "letters": [
-      "L",
-      "O"
-    ]
-  },
-  "score_bands": [
-    [
-      65,
-      "good",
-      "좋아요"
-    ],
-    [
-      45,
-      "fair",
-      "보통이에요"
-    ],
-    [
-      0,
-      "care",
-      "챙길 게 많아요"
-    ]
-  ],
-  "_score_note": "HBTI 점수 = 네 글자 점수 평균. 가상 인물 3,600명 기준 중앙값 53, 상위 25% 62, 상위 10% 70. 65점 이상 약 20%, 45점 미만 약 30%가 되도록 구간을 잡았다."
+    "noise": 9,
+    "_note": "네 영역(시간·활동·식습관·마음) 점수를 25점 만점으로 바꿔 더하고, 흡연·잦은 음주를 따로 뺀다. 몸 수치(키·몸무게·검진)는 넣지 않는다. noise: 습관이 그대로인 사람이 다시 했을 때 점수가 흔들리는 폭(시뮬레이션 측정, 80% 구간. 같은 사람이 같은 습관으로 다시 해도 10명 중 8명은 ±9점 안에서 움직인다). 이보다 크게 바뀌어야 '올랐어요'라고 말한다."
+  }
 }

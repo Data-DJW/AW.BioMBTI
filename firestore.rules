@@ -5,17 +5,17 @@ service cloud.firestore {
     // 분석용(가명) 결과와 원 답변은 컬렉션을 분리해 저장한다. 둘은 무작위 pid로만 연결된다.
 
     match /hbti_results/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['pid', 'v', 'code', 'axes', 'recovery', 'age', 'sex', 'job', 'season', 'deep', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['pid', 'v', 'code', 'axes', 'score', 'target', 'age', 'sex', 'job', 'season', 'createdAt'])
                     && request.resource.data.pid is string && request.resource.data.pid.size() <= 40
                     && request.resource.data.v is string && request.resource.data.v.size() <= 20
-                    && request.resource.data.code is string && request.resource.data.code.matches('^[LO][SW][MC][BG]$')
+                    && request.resource.data.code is string && request.resource.data.code.matches('^[RI][AS][BF][CT]$')
                     && request.resource.data.axes is map && request.resource.data.axes.size() == 4
-                    && request.resource.data.recovery is int
+                    && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 100
+                    && request.resource.data.target is int && request.resource.data.target >= 0 && request.resource.data.target <= 100
                     && request.resource.data.age is string && request.resource.data.age.size() <= 10
                     && request.resource.data.sex is string && request.resource.data.sex.size() <= 10
                     && request.resource.data.job is string && request.resource.data.job.size() <= 20
                     && request.resource.data.season is string && request.resource.data.season.size() <= 10
-                    && request.resource.data.deep is bool
                     && request.resource.data.createdAt == request.time;
       allow read, update, delete: if false;
     }

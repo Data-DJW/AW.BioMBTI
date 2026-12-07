@@ -1,7 +1,7 @@
 {
-  "name": "HBTI 건강 행동 유형 검사",
+  "name": "HBTI 바이오해킹 검사",
   "short_name": "HBTI",
-  "description": "나를 아는 15분, 달라지는 30일",
+  "description": "5분 검사, 3개월 뒤 더 높은 점수",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

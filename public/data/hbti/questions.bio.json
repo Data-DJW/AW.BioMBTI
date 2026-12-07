@@ -1,5 +1,5 @@
 {
-  "version": "bio-1",
+  "version": "bio-2",
   "questions": [
     {
       "id": "sex",
@@ -87,62 +87,10 @@
       ]
     },
     {
-      "id": "body",
-      "section": "bio",
-      "type": "body",
-      "prompt": "키와 몸무게를 알려 주세요",
-      "hint": "결과 화면엔 나오지 않아요. 건너뛰어도 괜찮아요."
-    },
-    {
-      "id": "dx",
-      "section": "bio",
-      "type": "multi",
-      "prompt": "진단받고 치료나 관리 중인 질환이 있나요?",
-      "hint": "해당하는 걸 모두 골라 주세요. 결과 해석과 할 일에 반영돼요.",
-      "options": [
-        {
-          "value": "none",
-          "label": "해당 없어요",
-          "exclusive": true,
-          "emoji": "🙆"
-        },
-        {
-          "value": "htn",
-          "label": "고혈압",
-          "emoji": "🩸"
-        },
-        {
-          "value": "dm",
-          "label": "당뇨병",
-          "emoji": "🍬"
-        },
-        {
-          "value": "lipid",
-          "label": "고지혈증(이상지질혈증)",
-          "emoji": "🧈"
-        },
-        {
-          "value": "heart",
-          "label": "심장질환·뇌졸중",
-          "emoji": "🫀"
-        },
-        {
-          "value": "liver",
-          "label": "지방간·간질환",
-          "emoji": "🫁"
-        },
-        {
-          "value": "other",
-          "label": "기타 만성질환",
-          "emoji": "📋"
-        }
-      ]
-    },
-    {
       "id": "ex_flag",
       "section": "bio",
       "type": "choice",
-      "prompt": "운동할 때 가슴이 아프거나, 숨이 심하게 차거나, 어지러웠던 적이 있나요?",
+      "prompt": "심장 질환이 있거나, 운동할 때 가슴이 아프거나 숨이 심하게 차거나 어지러웠던 적이 있나요?",
       "options": [
         {
           "value": "no",
@@ -155,39 +103,6 @@
           "emoji": "⚠️"
         }
       ]
-    },
-    {
-      "id": "smoke",
-      "type": "choice",
-      "prompt": "담배(전자담배 포함)는 피우나요?",
-      "options": [
-        {
-          "value": "none",
-          "label": "안 피워요",
-          "score": 100,
-          "emoji": "🚭"
-        },
-        {
-          "value": "quit",
-          "label": "끊었어요",
-          "score": 90,
-          "emoji": "🏆",
-          "react": "금연 성공, 진짜 대단해요 🏆"
-        },
-        {
-          "value": "sometimes",
-          "label": "가끔 피워요",
-          "score": 25,
-          "emoji": "🚬"
-        },
-        {
-          "value": "daily",
-          "label": "매일 피워요",
-          "score": 0,
-          "emoji": "🚬🚬"
-        }
-      ],
-      "section": "bio"
     },
     {
       "id": "pregnant",
@@ -370,131 +285,48 @@
       ]
     },
     {
-      "id": "exam_gap",
-      "section": "bio",
-      "type": "choice",
-      "show_if": {
-        "eq": [
-          "$job",
-          "student"
-        ]
-      },
-      "prompt": "시험 기간엔 생활 패턴이 많이 달라지나요?",
-      "options": [
-        {
-          "value": "big",
-          "label": "완전히 달라져요",
-          "emoji": "📚🔥"
-        },
-        {
-          "value": "some",
-          "label": "조금 달라져요",
-          "emoji": "📚"
-        },
-        {
-          "value": "same",
-          "label": "거의 그대로예요",
-          "emoji": "😌"
-        }
-      ]
-    },
-    {
-      "id": "schedule_var",
-      "section": "bio",
-      "type": "choice",
-      "show_if": {
-        "in": [
-          "$job",
-          [
-            "freelance",
-            "none"
-          ]
-        ]
-      },
-      "prompt": "하루 일정이 매일 비슷한가요?",
-      "options": [
-        {
-          "value": "similar",
-          "label": "대체로 비슷해요",
-          "emoji": "📅"
-        },
-        {
-          "value": "varies",
-          "label": "날마다 달라요",
-          "emoji": "🎲"
-        }
-      ]
-    },
-    {
-      "id": "interests",
+      "id": "concern",
       "section": "bio",
       "type": "multi",
-      "prompt": "요즘 가장 관심 있는 건 뭐예요?",
-      "hint": "여러 개 골라도 돼요. 고른 주제는 정밀 결과지에서 더 자세히 물어보고 할 일에도 반영해요.",
+      "prompt": "요즘 가장 바꾸고 싶은 컨디션은?",
+      "hint": "여러 개 골라도 돼요. 고른 컨디션에 잘 듣는 습관을 먼저 추천해 드려요.",
       "options": [
         {
-          "value": "appearance",
-          "label": "외모·다이어트",
-          "desc": "체형, 피부, 탄탄한 몸",
-          "recommend_if": {
-            "in": [
-              "$age",
-              [
-                "10",
-                "20",
-                "30"
-              ]
-            ]
-          },
-          "emoji": "✨"
+          "value": "fatigue",
+          "label": "만성 피로",
+          "desc": "자고 일어나도 피곤하고, 오후만 되면 방전돼요",
+          "emoji": "🔋"
         },
         {
-          "value": "health",
-          "label": "건강",
-          "desc": "혈압·혈당·간, 검진, 성인병 예방",
-          "recommend_if": {
-            "any": [
-              {
-                "in": [
-                  "$age",
-                  [
-                    "40",
-                    "50",
-                    "60"
-                  ]
-                ]
-              },
-              {
-                "eq": [
-                  "$has_dx",
-                  true
-                ]
-              }
-            ]
-          },
-          "emoji": "❤️"
+          "value": "brainfog",
+          "label": "브레인포그",
+          "desc": "머리가 멍하고, 깜빡깜빡해요",
+          "emoji": "🌫️"
         },
         {
-          "value": "fitness",
-          "label": "체력",
-          "desc": "지구력, 근력, 피로, 균형",
-          "recommend_if": {
-            "in": [
-              "$age",
-              [
-                "30",
-                "40",
-                "60"
-              ]
-            ]
-          },
-          "emoji": "💪"
+          "value": "focus",
+          "label": "집중력",
+          "desc": "한 가지에 오래 집중하기 어려워요",
+          "emoji": "🎯"
+        },
+        {
+          "value": "metabolism",
+          "label": "대사",
+          "desc": "밥 먹고 나면 축 처지고, 몸이 무거워요",
+          "emoji": "🔥"
+        },
+        {
+          "value": "stress",
+          "label": "스트레스",
+          "desc": "긴장이 잘 안 풀리고 예민해요",
+          "emoji": "🌀"
         },
         {
           "value": "none",
-          "label": "아직 잘 모르겠어요",
-          "exclusive": true,
-          "emoji": "🤔"
+          "label": "딱히 없어요",
+          "desc": "지금 컨디션을 한 단계 더 올리고 싶어요",
+          "emoji": "✨",
+          "exclusive": true
         }
       ]
     }

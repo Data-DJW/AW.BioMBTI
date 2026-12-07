@@ -9,21 +9,28 @@ const pub = join(root, "public");
 const load = (n) => JSON.parse(readFileSync(join(pub, "data/hbti", n + ".json"), "utf8"));
 const types = load("types").types;
 const core = load("questions.core");
-const recs = load("recommendations").items;
+const habits = load("habits").habits;
 
 export const SITE = "https://aw-personal-bio-mbti.web.app";
-const NAME = "HBTI 건강 행동 유형 검사";
+const NAME = "HBTI 바이오해킹 검사";
 const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const AX = ["time", "move", "fuel", "mind"];
 const LETTER_INFO = {
-  S: ["규칙형", "매일 비슷한 시각에 자고 일어나고, 잠도 충분히 자요."], W: ["불규칙형", "자고 일어나는 시각이 들쭉날쭉하거나 잠이 부족한 편이에요."],
-  M: ["활동형", "운동이나 걷기를 꾸준히 하고, 오래 앉아 있지 않아요."], C: ["좌식형", "앉아 있는 시간이 길고, 운동할 틈이 적은 편이에요."],
-  B: ["균형형", "끼니를 잘 챙기고 물도 자주 마시고, 술·담배는 멀리해요."], G: ["즉흥형", "식사를 그때그때 정하거나, 술·담배를 즐기는 편이에요."],
-  R: ["여유형", "요즘 마음이 편한 편이고, 힘들 때 기댈 사람이 있어요."], T: ["긴장형", "요즘 걱정이나 스트레스가 많아 마음이 지쳐 있어요."]
+  R: ["규칙형", "매일 비슷한 시각에 자고 일어나고, 잠도 넉넉히 자요."], I: ["불규칙형", "자고 일어나는 시각이 들쭉날쭉하거나 잠이 모자란 편이에요."],
+  A: ["활동형", "운동이나 걷기를 꾸준히 하고, 오래 앉아 있지 않아요."], S: ["좌식형", "앉아 있는 시간이 길고, 움직일 틈이 적은 편이에요."],
+  B: ["균형형", "끼니와 채소·단백질을 챙기고, 술·담배는 멀리해요."], F: ["자유형", "그때그때 먹거나, 술·담배를 즐기는 편이에요."],
+  C: ["여유형", "요즘 마음이 편한 편이고, 힘들 때 기댈 사람이 있어요."], T: ["긴장형", "요즘 걱정이나 스트레스가 많아 마음이 지쳐 있어요."]
 };
-// 예전(core-1) 유형 코드: 공유된 옛 링크가 끊기지 않게 유형 목록으로 안내한다
-const OLD_CODES = [];
-for (const a of "LO") for (const b of "SW") for (const c of "MC") for (const d of "BG") OLD_CODES.push(a + b + c + d);
+// 글자마다 점수를 올리기 쉬운 대표 습관(실제 플랜은 내 답변으로 계산한다)
+const LEVER = { I: "wake_anchor", S: "move_step", F: "protein_anchor", T: "stress_relief" };
+const AREA_KO = { time: "시간", move: "활동", fuel: "식습관", mind: "마음" };
+// 예전 유형 코드: 공유된 옛 링크가 끊기지 않게 한다
+// L/O 시절 코드는 목록으로, S/W 시절 코드는 같은 뜻의 새 코드로 보낸다
+const OLD_LO = [];
+for (const a of "LO") for (const b of "SW") for (const c of "MC") for (const d of "BG") OLD_LO.push(a + b + c + d);
+const OLD_SW = [];
+for (const a of "SW") for (const b of "MC") for (const c of "BG") for (const d of "RT") OLD_SW.push(a + b + c + d);
+const modern = (old) => old.split("").map((c, i) => ({ 0: { S: "R", W: "I" }, 1: { M: "A", C: "S" }, 2: { B: "B", G: "F" }, 3: { R: "C", T: "T" } }[i][c])).join("");
 const today = new Date().toISOString().slice(0, 10);
 
 function page({ title, desc, path, og, body, jsonld }) {
@@ -58,7 +65,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 <main>
 ${body}
 </main>
-<footer class="foot"><p>HBTI는 의료 진단이 아니에요. 생활 습관을 돌아보는 참고용이에요.</p><p><a href="${up}">검사하러 가기</a> · <a href="${up}types/">16가지 유형 보기</a> · <a href="${up}privacy.html">개인정보 처리방침</a></p></footer>
+<footer class="foot"><p>HBTI는 의료 진단이 아니에요. 생활 습관을 돌아보고 바꿔 보는 참고용이에요.</p><p><a href="${up}">검사하러 가기</a> · <a href="${up}types/">16가지 유형 보기</a> · <a href="${up}privacy.html">개인정보 처리방침</a></p></footer>
 </body>
 </html>
 `;
@@ -66,17 +73,21 @@ ${body}
 
 function typePage(code) {
   const t = types[code];
-  const lever = recs[t.lever];
-  const mate = types[t.mate];
-  const title = `${code} ${t.nickname} | 건강 행동 유형 HBTI`;
-  const desc = `${code} ${t.nickname}: ${t.desc} 나의 건강 유형과 이달의 할 일을 무료로 확인해 보세요.`;
+  const title = `${code} ${t.nickname} | 바이오해킹 유형 HBTI`;
+  const desc = `${code} ${t.nickname}: ${t.desc} 내 건강 습관 점수와 3개월 플랜을 무료로 확인해 보세요.`;
   const letters = code.split("").map((c, i) => {
     const [name, info] = LETTER_INFO[c];
     return `<li><b class="lt">${c}</b><div><strong>${h(core.axes[AX[i]].name)} · ${h(name)}</strong><p>${h(info)}</p></div></li>`;
   }).join("");
+  // 이 유형이 점수를 올리기 쉬운 영역: 두 번째(아쉬운 쪽) 글자
+  const weak = code.split("").map((c, i) => [c, AX[i]]).filter(([c, k]) => c !== core.axes[k].letters[0]);
+  const levers = (weak.length ? weak : [["", "move"]]).slice(0, 3).map(([c, k]) => {
+    const hb = habits[LEVER[c] || "keep_strength"];
+    return `<li><b>${h(AREA_KO[k])}</b> · ${h(hb.title.replace(/\{[^}]+\}/g, "정해진 시각"))}</li>`;
+  }).join("");
   const body = `
 <section class="hero">
-  <p class="eyebrow">건강 행동 유형</p>
+  <p class="eyebrow">바이오해킹 유형</p>
   <h1><span class="code">${code}</span><br>${h(t.nickname)}</h1>
   <p class="lead">${h(t.desc)}</p>
   <a class="cta" id="cta" href="../?from=${code}">나도 검사하기 · 무료 5분</a>
@@ -87,25 +98,20 @@ function typePage(code) {
   <ul class="letters">${letters}</ul>
 </section>
 <section class="card">
-  <h2>이 유형이 가장 먼저 바꾸면 좋은 것</h2>
-  <h3>${h(lever.title)}</h3>
-  <p>${h(lever.action.replace(/\{[^}]+\}/g, "정해진 시각"))}</p>
-  <p class="muted">실제 할 일은 내 답변(기상 시각, 운동량 등)에 맞춰 시각과 횟수까지 정해 드려요.</p>
+  <h2>${weak.length ? "3개월 동안 점수를 올리기 쉬운 곳" : "이 유형이 3개월 동안 지키면 좋은 것"}</h2>
+  <ul>${levers}</ul>
+  <p class="muted">실제 플랜은 내 답변(일어나는 시각, 운동량 등)으로 점수를 다시 계산해서, 가장 많이 오르는 습관을 한 달에 하나씩 골라 드려요.</p>
 </section>
 <section class="card">
-  <h2>같이 운동하면 좋은 유형</h2>
-  <p><a href="${t.mate}.html"><b>${t.mate}</b> ${h(mate.nickname)}</a> · ${h(t.mate_reason)}</p>
-</section>
-<section class="card">
-  <h2>유형은 성격이 아니라 지금 상태예요</h2>
-  <p>HBTI는 잠, 운동, 식습관, 마음 같은 생활 습관으로 지금의 유형을 알려 줘요. 습관이 바뀌면 30일 뒤 유형도 바뀔 수 있어요. 모든 인사이트에는 근거 등급과 출처가 붙어 있어요.</p>
-  <a class="cta ghost" href="../?from=${code}">내 유형 알아보기</a>
+  <h2>유형은 타고난 게 아니라 지금 습관이에요</h2>
+  <p>HBTI는 잠, 움직임, 식사, 마음 습관으로 건강 습관 점수(100점)와 유형을 알려 줘요. 피로, 브레인포그, 집중력처럼 바꾸고 싶은 컨디션을 고르면 거기에 맞춘 습관을 먼저 골라 드려요. 3개월 뒤 다시 하면 점수와 유형이 얼마나 바뀌었는지 볼 수 있어요.</p>
+  <a class="cta ghost" href="../?from=${code}">내 점수 알아보기</a>
 </section>
 <script>
 // 친구 비교 링크(?vs=)로 들어왔으면 검사 링크에 그대로 넘긴다
 (function () {
   var vs = new URLSearchParams(location.search).get("vs");
-  if (!vs || !/^[SWMCBGRT.0-9]+$/.test(vs)) return;
+  if (!vs || !/^[RIASBFCT.0-9]+$/.test(vs)) return;
   document.querySelectorAll('a[href^="../?from="]').forEach(function (a) { a.href += "&vs=" + encodeURIComponent(vs); });
   document.getElementById("vs-note").hidden = false;
   document.getElementById("cta").textContent = "친구와 비교하기 · 무료 5분";
@@ -119,12 +125,12 @@ function typePage(code) {
 }
 
 function indexPage() {
-  const groups = [["S", "규칙형(S)으로 시작하는 유형"], ["W", "불규칙형(W)으로 시작하는 유형"]];
+  const groups = [["R", "규칙형(R)으로 시작하는 유형"], ["I", "불규칙형(I)으로 시작하는 유형"]];
   const body = `
 <section class="hero">
-  <p class="eyebrow">HBTI 16가지 건강 행동 유형</p>
+  <p class="eyebrow">HBTI 16가지 바이오해킹 유형</p>
   <h1>나는 어떤 건강 유형일까?</h1>
-  <p class="lead">시간(S/W), 활동(M/C), 식습관(B/G), 마음(R/T) 네 가지로 지금의 생활 습관을 16가지 유형으로 나눠요.</p>
+  <p class="lead">시간(R/I), 활동(A/S), 식습관(B/F), 마음(C/T) 네 가지로 지금 습관을 16가지 유형으로 나눠요. 건강 습관 점수(100점)와 3개월 플랜도 함께 알려 드려요.</p>
   <a class="cta" href="../">무료로 검사하기 · 5분</a>
 </section>
 ${groups.map(([L, label]) => `
@@ -135,21 +141,36 @@ ${groups.map(([L, label]) => `
   </ul>
 </section>`).join("")}`;
   return page({
-    title: "16가지 건강 행동 유형 | HBTI", desc: "HBTI 16가지 건강 행동 유형을 한눈에 보세요. 나의 잠·운동·식습관·마음 유형과 이달의 할 일을 무료로 알아보세요.",
+    title: "16가지 바이오해킹 유형 | HBTI", desc: "HBTI 16가지 유형을 한눈에 보세요. 잠·운동·식사·마음 습관으로 내 유형과 건강 습관 점수, 3개월 플랜을 무료로 알아보세요.",
     path: "/types/", og: "/og/default.png", body,
-    jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "16가지 건강 행동 유형", url: `${SITE}/types/` }
+    jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "16가지 바이오해킹 유형", url: `${SITE}/types/` }
   });
 }
 
 mkdirSync(join(pub, "types"), { recursive: true });
 for (const code of Object.keys(types)) writeFileSync(join(pub, "types", `${code}.html`), typePage(code));
-for (const code of OLD_CODES) writeFileSync(join(pub, "types", `${code}.html`), `<!doctype html>
+for (const code of OLD_LO) writeFileSync(join(pub, "types", `${code}.html`), `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>유형 기준이 바뀌었어요 | HBTI</title><meta http-equiv="refresh" content="3; url=./"><link rel="canonical" href="${SITE}/types/">
 <link rel="stylesheet" href="../assets/pages.css"></head>
 <body><main><section class="card"><h1>유형 기준이 새로워졌어요</h1><p>${code}는 예전 기준의 유형이에요. 이제는 시간·활동·식습관·마음 네 글자로 나눠요. 잠시 뒤 새 유형 목록으로 넘어가요.</p><p><a href="./">새 16가지 유형 보기</a> · <a href="../">다시 검사하기</a></p></section></main></body></html>
 `);
+for (const code of OLD_SW) {
+  const to = modern(code);
+  if (types[code]) continue; // 새 코드와 겹치면 새 페이지가 우선
+  writeFileSync(join(pub, "types", `${code}.html`), `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${to}로 이름이 바뀌었어요 | HBTI</title><meta http-equiv="refresh" content="0; url=${to}.html"><link rel="canonical" href="${SITE}/types/${to}.html">
+<link rel="stylesheet" href="../assets/pages.css"></head>
+<body><main><section class="card"><h1>${code} → ${to}</h1><p>글자 이름이 바뀌었어요. <a href="${to}.html">${to} 유형 보기</a></p></section></main></body></html>
+`);
+}
 writeFileSync(join(pub, "types", "index.html"), indexPage());
+
+// 메인 페이지의 정적 유형 목록(검색 로봇용)도 새 유형으로 맞춘다
+const idxPath = join(pub, "index.html");
+const list = Object.entries(types).map(([c, t]) => `<li><a href="types/${c}.html">${c} · ${h(t.nickname)}</a></li>`).join("");
+writeFileSync(idxPath, readFileSync(idxPath, "utf8").replace(/<ul id="seo-types">[\s\S]*?<\/ul>/, `<ul id="seo-types">${list}</ul>`));
 
 const urls = ["/", "/types/", ...Object.keys(types).map((c) => `/types/${c}.html`)];
 writeFileSync(join(pub, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>

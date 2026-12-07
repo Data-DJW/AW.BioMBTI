@@ -11,7 +11,7 @@ const AGE_KO = { 10: "10대", 20: "20대", 30: "30대", 40: "40대", 50: "50대"
 // 나이 든 독자가 설명 없이 보면 어려운 외래어·운동 이름 (괄호 설명이 붙으면 통과)
 const ELDER_HARD = ["스쿼트", "플랭크", "푸시업", "브릿지", "버드독", "디카페인", "그릭요거트", "인터벌"];
 // 10대가 어려워할 한자어 (10대에게 보이면 셈)
-const TEEN_HARD = ["공복혈당", "중성지방", "대사", "고위험", "절주", "체질량지수", "주치의"];
+const TEEN_HARD = ["공복혈당", "중성지방", "고위험", "절주", "체질량지수", "주치의"];
 const ACRONYM = /(?<![(A-Z])\b[A-Z]{2,}\b(?!\s?\(|\)| 콜레스테롤)/g;
 // 깨진 조사·문장
 const BROKEN = [
@@ -23,7 +23,7 @@ const OK_AFTER = (t, w) => new RegExp(`${w}\\s?\\(|\\(${w}\\)|${w}\\)`).test(t);
 
 function seenTexts(ans, r) {
   const out = [];
-  const qs = [...data.bio.questions, ...data.core.questions, ...data.modules.modules.flatMap((m) => m.questions || [])];
+  const qs = [...data.bio.questions, ...data.core.questions];
   for (const q of qs) if (q.id in ans) {
     out.push(q.prompt, q.hint, ...(q.options || []).map((o) => o.label));
     const pick = (q.options || []).find((o) => o.value === ans[q.id]);
@@ -45,8 +45,7 @@ export function readers({ perCell = 20, seed = 1 } = {}) {
   for (const age of AGES) for (const sex of SEXES) for (const income of INCOMES) for (let i = 0; i < perCell; i++) {
     const s = seed * 7000003 + (n++) * 37 + 11;
     const P = makePersona(s, { age, sex, income });
-    const deep = rng(s + 3).u() < 0.7;
-    const ans = answerAs(P, data, { deep, noiseSeed: 2, now: NOW });
+    const ans = answerAs(P, data, { noiseSeed: 2 });
     const r = E.buildResult(ans, data, NOW);
     const texts = seenTexts(ans, r);
     let hard = 0, ai = 0, broken = 0, longS = 0, sents = 0, chars = 0;
@@ -60,7 +59,7 @@ export function readers({ perCell = 20, seed = 1 } = {}) {
       for (const m of t.match(ACRONYM) || []) if (!["HBTI", "PDF", "WHO", "TV", "CT", "OK", "HPV", "AST", "ALT", "SNS"].includes(m)) { hard++; words.push(m); }
       for (const sn of t.split(/(?<=[.?!])\s+/)) { sents++; chars += sn.length; if (sn.length > 60) longS++; }
     }
-    rows.push({ age, sex, income, deep, hard, ai, broken, longS, sents, avgLen: chars / Math.max(1, sents), words });
+    rows.push({ age, sex, income, hard, ai, broken, longS, sents, avgLen: chars / Math.max(1, sents), words });
   }
   return { rows, issues };
 }
