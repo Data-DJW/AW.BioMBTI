@@ -1,118 +1,118 @@
 {
-  "version": "types-1",
-  "shift_note": "교대근무 모드: 리듬이 출렁이는 건 근무 때문이에요. 목표는 근무에 맞춰 잠드는 순서를 정하는 거예요.",
+  "version": "types-2",
+  "shift_note": "교대근무 모드: 시간 글자가 출렁이는 건 근무 때문이에요. 목표는 근무에 맞춰 잠드는 순서를 정하는 거예요.",
   "types": {
-    "LSMB": {
+    "SMBR": {
       "nickname": "시계 같은 사람",
-      "desc": "잠, 운동, 식사가 모두 제자리. 습관 완성형이에요.",
+      "desc": "잠, 운동, 식사, 마음까지 모두 제자리. 습관 완성형이에요.",
       "lever": "keep_strength",
-      "mate": "OWMG",
-      "mate_reason": "자유로운 에너지와 반듯한 습관, 서로 채워 줘요"
+      "mate": "WCGT",
+      "mate_reason": "반듯한 습관과 자유로운 에너지, 서로 채워 줘요"
     },
-    "LSMG": {
-      "nickname": "아침 러너, 식단은 자유",
-      "desc": "몸은 부지런한데, 먹는 건 그때그때 정해요.",
+    "SMBT": {
+      "nickname": "쉼이 필요한 모범생",
+      "desc": "습관은 다 잡혀 있는데 마음이 빠듯해요. 이제 쉬는 법만 챙기면 돼요.",
+      "lever": "stress_relief",
+      "mate": "WCGR",
+      "mate_reason": "잘 지키는 사람과 잘 쉬는 사람, 서로 배울 게 많아요"
+    },
+    "SMGR": {
+      "nickname": "잘 움직이는 미식가",
+      "desc": "잘 자고, 잘 움직이고, 마음도 편해요. 먹는 것만 그때그때예요.",
+      "lever": "veg_add",
+      "mate": "WCBT",
+      "mate_reason": "한 사람은 잘 움직이고, 한 사람은 잘 챙겨 먹어요"
+    },
+    "SMGT": {
+      "nickname": "바쁘게 달리는 사람",
+      "desc": "시간표도 운동도 꽉 잡았지만, 끼니는 대충이고 마음은 빠듯해요.",
       "lever": "protein_anchor",
-      "mate": "OSMB",
-      "mate_reason": "끼니 관리는 배우고, 아침 에너지는 나눠 줘요"
+      "mate": "WCBR",
+      "mate_reason": "바쁜 사람 곁에 느긋한 사람, 속도를 맞춰 줘요"
     },
-    "LSCB": {
+    "SCBR": {
       "nickname": "단정한 책상 지킴이",
-      "desc": "생활은 반듯해요. 의자에 오래 앉아 있는 게 아쉬울 뿐이에요.",
-      "lever": "sit_breaks",
-      "mate": "LWMG",
-      "mate_reason": "같이 걸으면 내 활동량이 확 늘어요"
+      "desc": "규칙적이고, 잘 먹고, 마음도 편해요. 몸만 조금 더 움직이면 돼요.",
+      "lever": "move_step",
+      "mate": "WMGT",
+      "mate_reason": "차분한 사람과 활기찬 사람, 같이 걸으면 딱이에요"
     },
-    "LSCG": {
-      "nickname": "규칙적인 책상 생존자",
-      "desc": "시간은 잘 지켜요. 끼니와 움직임만 채우면 돼요.",
+    "SCBT": {
+      "nickname": "생각 많은 책상 지킴이",
+      "desc": "시간표와 식사는 반듯한데, 오래 앉아 있고 마음이 무거워요.",
       "lever": "lunch_walk",
-      "mate": "LSMB",
-      "mate_reason": "같은 아침형이라 시간 맞추기 쉬워요"
+      "mate": "WMGR",
+      "mate_reason": "가볍게 사는 법을 서로 알려 줄 수 있어요"
     },
-    "LWMB": {
-      "nickname": "주말에 풀리는 종달새",
-      "desc": "평일엔 모범생, 주말엔 시계가 살짝 풀려요.",
-      "lever": "weekend_wake",
-      "mate": "LSCB",
-      "mate_reason": "주말 아침 운동 약속을 지켜 줄 친구예요"
-    },
-    "LWMG": {
-      "nickname": "에너지 폭주 종달새",
-      "desc": "많이 움직이는 에너지 부자. 잠 리듬과 식사만 잡으면 돼요.",
-      "lever": "wake_breakfast",
-      "mate": "OSCB",
-      "mate_reason": "넘치는 에너지에 차분한 규칙을 더해 줘요"
-    },
-    "LWCB": {
-      "nickname": "흔들리는 모범생",
-      "desc": "식사는 잘 챙겨요. 잠 리듬과 활동만 다시 맞추면 돼요.",
-      "lever": "weekend_wake",
-      "mate": "LSMG",
-      "mate_reason": "아침 러너와 함께면 일어나는 시각이 저절로 맞춰져요"
-    },
-    "LWCG": {
-      "nickname": "지친 종달새",
-      "desc": "원래 아침형인데, 지금은 몸이 잠시 못 따라오고 있어요.",
-      "lever": "wake_anchor",
-      "mate": "LSMB",
-      "mate_reason": "가장 반듯한 '시계 같은 사람'과 짧은 아침 산책부터 해요"
-    },
-    "OSMB": {
-      "nickname": "밤의 시간 장인",
-      "desc": "늦게 자도 규칙적이고, 관리도 잘하는 올빼미예요.",
-      "lever": "morning_light",
-      "mate": "LSMB",
-      "mate_reason": "시간대는 달라도 규칙을 지킨다는 공통점이 있어요"
-    },
-    "OSMG": {
-      "nickname": "야행성 운동가",
-      "desc": "밤에 강하고 운동도 해요. 식사만 정리하면 완성이에요.",
-      "lever": "late_snack_cut",
-      "mate": "OSCB",
-      "mate_reason": "야식 대신 밤 산책을 함께할 짝이에요"
-    },
-    "OSCB": {
-      "nickname": "조용한 밤 장인",
-      "desc": "규칙적인 올빼미예요. 움직임만 더하면 돼요.",
+    "SCGR": {
+      "nickname": "느긋한 집콕러",
+      "desc": "규칙적이고 마음도 편한데, 앉아 있는 시간이 길고 먹는 건 그때그때예요.",
       "lever": "sit_breaks",
-      "mate": "OSMG",
-      "mate_reason": "밤에 같이 움직일 운동 짝꿍이에요"
+      "mate": "WMBT",
+      "mate_reason": "느긋한 사람과 열정적인 사람, 서로 균형을 잡아 줘요"
     },
-    "OSCG": {
-      "nickname": "밤샘 책상형",
-      "desc": "늦은 밤 집중력이 빛나요. 몸 챙길 습관 몇 개만 더하면 돼요.",
-      "lever": "caffeine_cutoff",
-      "mate": "OSMB",
-      "mate_reason": "같은 올빼미 고수에게 밤 습관을 배워요"
+    "SCGT": {
+      "nickname": "규칙적인 책상 생존자",
+      "desc": "시간표는 지키지만 덜 움직이고, 끼니는 대충, 마음은 빠듯해요.",
+      "lever": "lunch_walk",
+      "mate": "WMBR",
+      "mate_reason": "같이 점심 산책하면 둘 다 좋아져요"
     },
-    "OWMB": {
-      "nickname": "출렁이는 운동 올빼미",
-      "desc": "운동과 식사는 좋아요. 잠 시계만 매주 시차 비행 중이에요.",
+    "WMBR": {
+      "nickname": "자유로운 운동가",
+      "desc": "잘 움직이고, 잘 먹고, 마음도 편해요. 자고 깨는 시각만 출렁여요.",
       "lever": "weekend_wake",
-      "mate": "OSMB",
-      "mate_reason": "운동 취향은 비슷하고, 잠 시계를 잡아 줘요"
+      "mate": "SCGT",
+      "mate_reason": "자유로운 사람과 규칙적인 사람, 서로 리듬을 맞춰 줘요"
     },
-    "OWMG": {
-      "nickname": "자유로운 야생 올빼미",
-      "desc": "활동적이고 자유로워요. 시간도 식사도 마음 가는 대로예요.",
+    "WMBT": {
+      "nickname": "뜨거운 열정러",
+      "desc": "운동도 식사도 열심인데, 잠 시간이 출렁이고 마음이 빠듯해요.",
       "lever": "wake_anchor",
-      "mate": "LSMB",
-      "mate_reason": "자유로운 에너지와 반듯한 습관, 서로 채워 줘요"
+      "mate": "SCGR",
+      "mate_reason": "뜨거운 사람 곁의 느긋한 사람, 쉬어 가게 해 줘요"
     },
-    "OWCB": {
-      "nickname": "반쯤 지킨 올빼미",
-      "desc": "식사는 잘 지켜요. 잠 리듬과 움직임은 다시 세우면 돼요.",
+    "WMGR": {
+      "nickname": "에너지 넘치는 자유인",
+      "desc": "몸은 잘 움직이고 마음도 가벼운데, 시간표와 식사는 그때그때예요.",
+      "lever": "wake_breakfast",
+      "mate": "SCBT",
+      "mate_reason": "에너지와 꼼꼼함, 서로 빈 곳을 채워 줘요"
+    },
+    "WMGT": {
+      "nickname": "폭주하는 에너자이저",
+      "desc": "잘 움직이지만 잠과 식사가 출렁이고 마음도 지쳐 있어요.",
+      "lever": "wake_anchor",
+      "mate": "SCBR",
+      "mate_reason": "폭주하는 사람에게 단정한 사람이 브레이크가 돼요"
+    },
+    "WCBR": {
+      "nickname": "반쯤 지킨 사람",
+      "desc": "먹는 건 잘 챙기고 마음도 편한데, 잠 시간이 출렁이고 많이 앉아 있어요.",
       "lever": "light_wake",
-      "mate": "LWMB",
-      "mate_reason": "주말 아침 햇빛 산책을 함께해요"
+      "mate": "SMGT",
+      "mate_reason": "한 사람은 시간표를, 한 사람은 밥상을 챙겨요"
     },
-    "OWCG": {
-      "nickname": "충전 대기 올빼미",
-      "desc": "지금은 잠도 밥도 들쭉날쭉. 하나만 잡아도 확 달라지는 타입이에요.",
+    "WCBT": {
+      "nickname": "흔들리는 모범생",
+      "desc": "식사는 챙기지만 잠이 출렁이고, 오래 앉아 있고, 마음이 빠듯해요.",
       "lever": "wake_anchor",
-      "mate": "LSCG",
-      "mate_reason": "\"오늘도 일어났다\" 인증 하나만 같이 해요"
+      "mate": "SMGR",
+      "mate_reason": "잘 움직이고 편한 사람이 숨 돌릴 틈을 줘요"
+    },
+    "WCGR": {
+      "nickname": "태평한 자유인",
+      "desc": "마음은 편한데 잠, 활동, 식사가 다 그때그때예요. 하나만 잡으면 빨리 바뀌어요.",
+      "lever": "wake_anchor",
+      "mate": "SMBT",
+      "mate_reason": "태평한 사람과 바쁜 모범생, 서로 딱 반씩 닮으면 좋아요"
+    },
+    "WCGT": {
+      "nickname": "충전 대기 중인 사람",
+      "desc": "잠, 활동, 식사, 마음이 모두 지쳐 있어요. 딱 하나부터 시작해요.",
+      "lever": "wake_anchor",
+      "mate": "SMBR",
+      "mate_reason": "든든한 사람 옆에서 한 걸음씩 따라가요"
     }
   }
 }

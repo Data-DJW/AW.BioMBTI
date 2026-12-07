@@ -80,7 +80,7 @@
         "all": [
           {
             "eq": [
-              "$letter_rhythm",
+              "$letter_time",
               "W"
             ]
           },
@@ -315,7 +315,7 @@
       "plan": "morning_light",
       "condition": {
         "eq": [
-          "$letter_clock",
+          "$chrono",
           "O"
         ]
       },
@@ -887,7 +887,7 @@
         ]
       },
       "title": "혈압·혈당·뱃살 신호",
-      "template": "입력한 수치 {mets_known}가지 중 {mets_count}가지가 기준을 넘었어요(허리둘레·중성지방·HDL 콜레스테롤·혈압·혈당). 고혈압·당뇨로 이어지기 쉬운 신호예요. 판정은 진료에서만 하니, 미션과 함께 진료를 받아 보세요.",
+      "template": "입력한 수치 {mets_known}가지 중 {mets_count}가지가 기준을 넘었어요(허리둘레·중성지방·HDL 콜레스테롤·혈압·혈당). 고혈압·당뇨로 이어지기 쉬운 신호예요. 판정은 진료에서만 하니, 할 일과 함께 진료를 받아 보세요.",
       "evidence_grade": "A",
       "source": "NCEP-ATP III 기준(한국인 허리둘레 적용) · 다섯 가지 중 3가지 이상이면 진료로 확인할 것을 권해요."
     },

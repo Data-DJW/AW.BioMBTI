@@ -42,7 +42,7 @@
       "priority": 90,
       "condition": {
         "eq": [
-          "$letter_rhythm",
+          "$letter_time",
           "S"
         ]
       },
@@ -186,7 +186,7 @@
       "priority": 50,
       "condition": {
         "eq": [
-          "$letter_clock",
+          "$chrono",
           "L"
         ]
       },
@@ -198,7 +198,7 @@
       "priority": 50,
       "condition": {
         "eq": [
-          "$letter_clock",
+          "$chrono",
           "O"
         ]
       },

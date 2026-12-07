@@ -165,11 +165,9 @@ export function answerAs(P, data, { deep = true, noiseSeed = 0, now = new Date(2
   if (R.chance(0.35 + tr.activity * 0.3 - (a >= 5 ? 0.05 : 0))) it.push("fitness");
   ans.interests = it.length && !R.chance(0.08) ? it : ["none"];
 
-  // 핵심 20문항
+  // 핵심 24문항
   const core = Object.fromEntries(data.core.questions.map((q) => [q.id, q]));
-  ans.c1 = snapTime(wake_f - R.norm(30, 30), core.c1.range);
   ans.c2 = byIndex(core.c2, 1 - tr.chrono, R);
-  ans.c3 = byIndex(core.c3, 1 - tr.chrono, R);
   ans.c4 = byIndex(core.c4, 1 - tr.chrono, R);
   ans.c5 = byIndex(core.c5, tr.regular, R);
   ans.c6 = byIndex(core.c6, c01(1 - sjl / 180), R);
@@ -192,10 +190,12 @@ export function answerAs(P, data, { deep = true, noiseSeed = 0, now = new Date(2
   // 안전 신호 확인: 실제 문제가 있어도 다 고르지는 않는다(코골이는 본인이 모르기도, 섭식 문제는 숨기기도 한다)
   const r5 = [];
   if (truth.apnea ? R.chance(0.75) : R.chance(0.04)) r5.push("snore_doze");
-  if (truth.depressed ? R.chance(0.85) : R.chance((1 - tr.mind) * 0.12)) r5.push("low_mood");
   if (truth.pain ? R.chance(0.9) : R.chance(0.03)) r5.push("pain");
   if (truth.eating ? R.chance(0.6) : R.chance(0.01)) r5.push("eating");
   ans.r5 = r5.length ? r5 : ["none"];
+  // 핵심으로 옮긴 문항(술·물·기분·걱정·기댈 사람)은 원래 영역의 성향대로 답한다
+  const MOVED_MOD = { f_alcohol: "substances", d_water: "nutrition", f_mood: "mind", d_anxiety: "mind", d_social: "mind" };
+  for (const [id, module] of Object.entries(MOVED_MOD)) ans[id] = detailAnswer({ ...core[id], module }, P, ans, R, data);
 
   if (!deep) return ans;
 

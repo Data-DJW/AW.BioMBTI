@@ -31,7 +31,7 @@ const BASE = `
 
 function typeHtml(code) {
   const t = types[code];
-  const pos = { L: 22, O: 78, S: 25, W: 75, M: 20, C: 80, B: 28, G: 72 };
+  const pos = { S: 75, W: 25, M: 80, C: 20, B: 72, G: 28, R: 75, T: 25 }; // 잘 지키는 쪽 글자가 초록 끝에 오게
   return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}
     h1 { font-size: 64px; line-height: 1.2; margin-top: 54px; font-weight: 900; }
     p.desc { font-size: 30px; color: #6f6a64; margin-top: 18px; line-height: 1.5; max-width: 640px; }
@@ -59,7 +59,7 @@ function defaultHtml() {
   <div class="left">
     <div class="brand">${MARK}HBTI <span>LAB</span></div>
     <h1>나를 아는 15분,<br>달라지는 30일</h1>
-    <p class="desc">건강 행동 유형 검사 · 이달의 미션 3~5가지</p>
+    <p class="desc">건강 행동 유형 검사 · 이달의 할 일 3~5가지</p>
     <div class="pills"><span class="pill">✨ 아름다운 몸</span><span class="pill">💪 강한 몸</span><span class="pill">🧘 단단한 마음</span></div>
   </div>
   <div class="panel">

@@ -1,6 +1,7 @@
 // Firebase 연동: Analytics 이벤트 + (동의한 경우에만) Firestore 저장.
 // 실패해도 검사 흐름은 막지 않는다.
 import { firebaseConfig } from "../firebase-config.js";
+import { isDetailKey as isDetail } from "./engine.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const enabled = !!firebaseConfig.apiKey;
@@ -43,7 +44,6 @@ export async function saveToFirestore({ result, answers, pid, stage }) {
       deep: result.deep, createdAt: serverTimestamp()
     });
     // 핵심 단계엔 기본·핵심 답변만, 정밀 단계엔 정밀 답변만 저장한다 (보안 규칙: 문서당 80개 이하)
-    const isDetail = (k) => /^(f|d|a|h|p|lab)_/.test(k) || k === "labs";
     const part = Object.fromEntries(Object.entries(answers).filter(([k, v]) => v !== undefined && (stage === "deep" ? isDetail(k) : !isDetail(k))));
     await addDoc(collection(db, "hbti_answers"), {
       pid, v: result.version, stage, answers: part, createdAt: serverTimestamp()

@@ -1,6 +1,6 @@
 {
   "version": "modules-1",
-  "_note": "정밀 리포트 6개 영역. score는 [출처, 가중치] 목록: q:문항id(선택지 score) 또는 fact:엔진 계산값(0~100). 측정된 가중치가 절반이 안 되면 그 영역 점수는 표시하지 않는다.",
+  "_note": "정밀 결과지 6개 영역. score는 [출처, 가중치] 목록: q:문항id(선택지 score) 또는 fact:엔진 계산값(0~100). 측정된 가중치가 절반이 안 되면 그 영역 점수는 표시하지 않는다.",
   "status": [
     [
       75,
@@ -1827,33 +1827,6 @@
           "unscored": true
         },
         {
-          "id": "d_water",
-          "type": "choice",
-          "trigger": true,
-          "prompt": "물(차 포함, 단 음료 제외)은 하루에 몇 잔? (1잔 = 200ml)",
-          "options": [
-            {
-              "value": "<=3",
-              "label": "3잔 이하",
-              "score": 30,
-              "emoji": "🥤"
-            },
-            {
-              "value": "4-6",
-              "label": "4~6잔",
-              "score": 75,
-              "emoji": "💧"
-            },
-            {
-              "value": "7+",
-              "label": "7잔 이상",
-              "score": 100,
-              "emoji": "💧💧",
-              "react": "물 잘 마시는 사람 💧"
-            }
-          ]
-        },
-        {
           "id": "d_sugar_drink",
           "type": "choice",
           "trigger": true,
@@ -2303,66 +2276,6 @@
       ],
       "questions": [
         {
-          "id": "f_mood",
-          "type": "choice",
-          "trigger": {
-            "not": {
-              "includes": [
-                "$a_r5",
-                "low_mood"
-              ]
-            }
-          },
-          "prompt": "최근 2주, 의욕이 없거나 기분이 가라앉은 날이 많았나요?",
-          "options": [
-            {
-              "value": "yes",
-              "label": "네, 많았어요",
-              "score": 10,
-              "emoji": "🌧️",
-              "react": "말해 줘서 고마워요. 결과에서 도움받을 곳도 알려 드릴게요"
-            },
-            {
-              "value": "no",
-              "label": "아니요",
-              "score": 100,
-              "emoji": "🌤️"
-            }
-          ]
-        },
-        {
-          "id": "d_anxiety",
-          "type": "choice",
-          "trigger": true,
-          "prompt": "최근 2주, 걱정이 멈추지 않거나 마음이 불안했던 날은?",
-          "options": [
-            {
-              "value": "rare",
-              "label": "거의 없어요",
-              "score": 100,
-              "emoji": "😌"
-            },
-            {
-              "value": "some",
-              "label": "며칠 있었어요",
-              "score": 70,
-              "emoji": "😕"
-            },
-            {
-              "value": "half",
-              "label": "절반 넘게요",
-              "score": 30,
-              "emoji": "😟"
-            },
-            {
-              "value": "daily",
-              "label": "거의 매일요",
-              "score": 10,
-              "emoji": "😰"
-            }
-          ]
-        },
-        {
           "id": "d_energy",
           "type": "choice",
           "trigger": true,
@@ -2423,33 +2336,6 @@
               "label": "거의 늘 그래요",
               "score": 15,
               "emoji": "🔁"
-            }
-          ]
-        },
-        {
-          "id": "d_social",
-          "type": "choice",
-          "trigger": true,
-          "prompt": "고민을 털어놓을 수 있는 사람이 있나요?",
-          "options": [
-            {
-              "value": "yes",
-              "label": "있어요",
-              "score": 100,
-              "emoji": "🤝",
-              "react": "든든한 사람이 있다는 건 큰 힘이에요 🤝"
-            },
-            {
-              "value": "unsure",
-              "label": "잘 모르겠어요",
-              "score": 55,
-              "emoji": "🤔"
-            },
-            {
-              "value": "no",
-              "label": "없어요",
-              "score": 20,
-              "emoji": "🫥"
             }
           ]
         },
@@ -2701,43 +2587,6 @@
         ]
       ],
       "questions": [
-        {
-          "id": "f_alcohol",
-          "type": "choice",
-          "trigger": true,
-          "prompt": "술은 일주일에 몇 번 마시나요?",
-          "options": [
-            {
-              "value": "none",
-              "label": "거의 안 마셔요",
-              "score": 100,
-              "say": "거의 안 마시면",
-              "emoji": "🧃",
-              "react": "간이 고마워하고 있어요 🧃"
-            },
-            {
-              "value": "<=1",
-              "label": "주 1번 이하",
-              "score": 85,
-              "say": "주 1번 이하로 마시면",
-              "emoji": "🍷"
-            },
-            {
-              "value": "2-3",
-              "label": "주 2~3번",
-              "score": 50,
-              "say": "주 2~3번 마시면",
-              "emoji": "🍻"
-            },
-            {
-              "value": "4+",
-              "label": "주 4번 이상",
-              "score": 15,
-              "say": "주 4번 넘게 마시면",
-              "emoji": "🍾"
-            }
-          ]
-        },
         {
           "id": "f_alcohol_amt",
           "type": "choice",
@@ -3097,7 +2946,7 @@
           "id": "d_labs_have",
           "type": "choice",
           "trigger": true,
-          "prompt": "건강검진 결과지가 있나요?",
+          "prompt": "건강검진 결과표가 있나요?",
           "options": [
             {
               "value": "yes",
@@ -3125,7 +2974,7 @@
             ]
           },
           "depth": 2,
-          "prompt": "결과지에 있는 수치만 넣어 주세요",
+          "prompt": "검진 결과표에 있는 수치만 넣어 주세요",
           "hint": "모르는 칸은 비워 두면 돼요."
         },
         {

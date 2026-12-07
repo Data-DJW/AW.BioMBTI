@@ -23,11 +23,12 @@ function base(over = {}) {
     sex: "m", age: "30", body: true, height: 175, weight: 70,
     bed_w: T("23:30"), wake_w: T("07:00"), bed_f: T("00:30"), wake_f: T("09:00"),
     job: "employee", job_sub: "office",
-    c1: T("08:30"), c2: "early_pm", c3: "bit", c4: "awake",
+    c2: "early_pm", c4: "awake",
     c5: "30m", c6: "sometimes", c7: "short", c8: "work",
     c9: "3-4", c10: "20-40", c11: "8-10", c12: "1",
-    c13: "2-4", c14: "1", c15: "2-3", c16: "1",
+    c13: "2-4", c14: "1", c15: "2-3", c16: "1", d_water: "4-6", f_alcohol: "<=1",
     r1: "15-30", r2: "0-1", r3: "sometimes", r4: "half",
+    f_mood: "no", d_anxiety: "some", d_social: "yes",
     ...over
   };
 }
@@ -82,7 +83,7 @@ test("카페인 마감: 자정을 넘는 취침에서도 6시간 계산", () => 
 
 test("기본 답변으로 4글자 코드와 0~100 축 점수가 나온다", () => {
   const r = E.buildResult(base(), data, NOV);
-  assert.match(r.code, /^[LO][SW][MC][BG]$/);
+  assert.match(r.code, /^[SW][MC][BG][RT]$/);
   for (const v of Object.values(r.axes)) assert.ok(v >= 0 && v <= 100);
   assert.ok(r.recovery >= 0 && r.recovery <= 100);
   assert.ok(data.types.types[r.code]);
@@ -90,7 +91,8 @@ test("기본 답변으로 4글자 코드와 0~100 축 점수가 나온다", () =
 
 test("16유형 모두 정의되어 있고 메이트도 실제 유형이다", () => {
   const codes = [];
-  for (const a of "LO") for (const b of "SW") for (const c of "MC") for (const d of "BG") codes.push(a + b + c + d);
+  for (const a of "SW") for (const b of "MC") for (const c of "BG") for (const d of "RT") codes.push(a + b + c + d);
+  assert.deepEqual(Object.keys(data.types.types).sort(), [...codes].sort());
   for (const c of codes) {
     const t = data.types.types[c];
     assert.ok(t, c);
@@ -101,24 +103,25 @@ test("16유형 모두 정의되어 있고 메이트도 실제 유형이다", () 
 
 test("모든 축이 경계값(45~55)인 경우", () => {
   const a = E.analyze(base({
-    bed_w: T("23:00"), wake_w: T("07:00"), bed_f: T("00:00"), wake_f: T("08:00"), // SJL 1h, MSFsc 04:00
-    c1: T("08:30"), c2: "late_pm", c3: "hard", c4: "sleepy",
-    c5: "30m", c6: "often", c7: "short", c8: "work",
+    bed_w: T("00:00"), wake_w: T("06:00"), bed_f: T("01:00"), wake_f: T("07:00"), // SJL 1h, 6시간 수면
+    c2: "late_pm", c4: "sleepy",
+    c5: "1h", c6: "often", c7: "short", c8: "work", r1: "15-30", r2: "2-3", r4: "half",
     c9: "3-4", c10: "20-40", c11: "<4", c12: "1",
-    c13: "2-4", c14: "1", c15: "2-3", c16: "1"
+    c13: "2-4", c14: "1", c15: "2-3", c16: "1", d_water: "4-6", f_alcohol: "<=1", smoke: "none",
+    r3: "sometimes", f_mood: "no", d_anxiety: "half", d_social: "no"
   }), data, NOV);
-  for (const k of ["clock", "rhythm", "move", "fuel"]) {
+  for (const k of E.AXES) {
     assert.ok(a.axes[k] >= 45 && a.axes[k] <= 55, `${k}=${a.axes[k]}`);
     assert.equal(a.border[k], true, k);
   }
 });
 
-test("교대근무자: 리듬은 W, 핵심 행동은 교대근무 앵커, 기상 고정류는 빠진다", () => {
+test("교대근무자: 시간은 W, 핵심 행동은 교대근무 앵커, 기상 고정류는 빠진다", () => {
   const ans = base({ job_sub: "shift", shift_type: "night", c5: "same", c6: "no", c7: "rare", c8: "shift",
     bed_w: T("23:00"), wake_w: T("07:00"), bed_f: T("23:00"), wake_f: T("07:00") });
   const r = E.buildResult(ans, data, NOV);
-  assert.equal(r.letters.rhythm, "W");
-  assert.ok(r.axes.rhythm <= 40);
+  assert.equal(r.letters.time, "W");
+  assert.ok(r.axes.time <= 40);
   assert.equal(r.shift, true);
   assert.equal(r.plan.core.id, "shift_anchor");
   assert.match(r.plan.core.action, /퇴근길/);
@@ -127,15 +130,17 @@ test("교대근무자: 리듬은 W, 핵심 행동은 교대근무 앵커, 기상
   assert.ok(!r.insights.some((i) => i.id === "sleep_regularity"));
 });
 
-test("일찍 자고 규칙적이고 잘 움직이고 잘 먹으면 LSMB", () => {
+test("규칙적이고 잘 움직이고 잘 먹고 마음이 편하면 SMBR, 몸 시계는 배지로 따로", () => {
   const r = E.buildResult(base({
     bed_w: T("22:00"), wake_w: T("05:30"), bed_f: T("22:00"), wake_f: T("06:00"),
-    c1: T("06:00"), c2: "am", c3: "easy", c4: "asleep",
-    c5: "same", c6: "no", c7: "rare", c8: "none",
+    c2: "am", c4: "asleep",
+    c5: "same", c6: "no", c7: "rare", c8: "none", r1: "<15", r2: "0-1", r4: "most",
     c9: "5+", c10: "40+", c11: "<4", c12: "2+",
-    c13: "5+", c14: "2+", c15: "0-1", c16: "2+"
+    c13: "5+", c14: "2+", c15: "0-1", c16: "2+", d_water: "7+", f_alcohol: "none", smoke: "none",
+    r3: "rare", f_mood: "no", d_anxiety: "rare", d_social: "yes"
   }), data, NOV);
-  assert.equal(r.code, "LSMB");
+  assert.equal(r.code, "SMBR");
+  assert.equal(r.facts.chrono, "L");
   assert.equal(r.plan.core.id, "keep_strength");
 });
 
@@ -270,11 +275,11 @@ test("정밀 문항: 6개 영역 순서대로, 복용약 문항은 마지막", (
 });
 
 test("정밀 문항 2단계: 술을 마시면 양과 과음 빈도를 묻는다", () => {
-  const ans = base();
-  answerDetail(ans, (q) => q.id === "f_alcohol" ? "2-3" : firstOpt(q));
+  const ans = base({ f_alcohol: "2-3" });
+  answerDetail(ans, firstOpt);
   assert.ok("f_alcohol_amt" in ans && "d_binge" in ans);
-  const ans2 = base();
-  answerDetail(ans2, (q) => q.id === "f_alcohol" ? "none" : firstOpt(q));
+  const ans2 = base({ f_alcohol: "none" });
+  answerDetail(ans2, firstOpt);
   assert.ok(!("f_alcohol_amt" in ans2) && !("d_binge" in ans2));
 });
 
@@ -405,7 +410,7 @@ test("매일 흡연·고위험 음주는 유형 레버보다 먼저(1주차) 둔
   const r = E.buildResult(base({ smoke: "daily" }), data, NOV);
   assert.equal(r.missions[0].id, "quit_smoking");
   assert.equal(r.missions[1].id, data.types.types[r.code].lever);
-  const d = E.buildResult(fullAnswers({}, (q) => q.id === "f_alcohol" ? "4+" : q.id === "f_alcohol_amt" ? "bottle" : firstOpt(q)), data, NOV);
+  const d = E.buildResult(fullAnswers({ f_alcohol: "4+" }, (q) => q.id === "f_alcohol_amt" ? "bottle" : firstOpt(q)), data, NOV);
   assert.equal(d.missions[0].id, "alcohol_cut");
   assert.ok(d.insights.some((i) => i.id === "high_risk_drinking"));
   const sometimes = E.buildResult(base({ smoke: "sometimes" }), data, NOV);
@@ -415,14 +420,17 @@ test("매일 흡연·고위험 음주는 유형 레버보다 먼저(1주차) 둔
 test("핵심 검사만 해도 위험 신호(r5)를 안내한다", () => {
   const ids = (r5) => E.buildResult(base({ r5 }), data, NOV).safety.map((s) => s.id);
   assert.deepEqual(ids(["none"]), []);
-  assert.ok(ids(["low_mood"]).includes("mood"));
+  assert.ok(E.buildResult(base({ r5: ["none"], f_mood: "yes" }), data, NOV).safety.some((s) => s.id === "mood"));
+  assert.ok(E.buildResult(base({ r5: ["none"], d_anxiety: "half" }), data, NOV).safety.some((s) => s.id === "mood"));
   assert.ok(ids(["snore_doze"]).includes("sleep_apnea"));
   assert.ok(ids(["pain"]).includes("pain_severe"));
   const eat = E.buildResult(base({ r5: ["eating"] }), data, NOV);
   assert.ok(eat.safety.some((s) => s.id === "eating") && eat.hidden.includes("diet"));
-  // 정밀에서 기분 문항을 또 묻지 않는다
-  assert.ok(!E.detailQueue(base({ r5: ["low_mood"] }), data, NOV).some((q) => q.id === "f_mood"));
-  assert.ok(E.detailQueue(base({ r5: ["none"] }), data, NOV).some((q) => q.id === "f_mood"));
+  // 기분·걱정·기댈 사람·술·물은 핵심 질문이라 정밀에서 또 묻지 않는다
+  const dq = E.detailQueue(base({ r5: ["none"] }), data, NOV).map((q) => q.id);
+  for (const id of E.CORE_MOVED) assert.ok(!dq.includes(id), id);
+  const coreIds = data.core.chapters.flatMap((c) => c.items);
+  for (const id of E.CORE_MOVED) assert.ok(coreIds.includes(id), id);
 });
 
 /* ---- 정밀 리포트 ---- */
@@ -523,7 +531,7 @@ test("비타민D 수치가 충분하면 보충제를 권하지 않는다", () =>
 });
 
 test("정밀 답변 저장 항목 수는 보안 규칙 한도(80개) 안이다", () => {
-  const ans = fullAnswers({ sex: "f" }, (q) => q.id === "d_labs_have" ? "yes" : q.type === "labs" ? "given" : q.id === "f_alcohol" ? "4+" : firstOpt(q));
+  const ans = fullAnswers({ sex: "f" }, (q) => q.id === "d_labs_have" ? "yes" : q.type === "labs" ? "given" : firstOpt(q));
   for (const f of data.labs.fields) ans[f.id] = f.min + 1;
   const detailKeys = Object.keys(ans).filter(E.isDetailKey);
   assert.ok(detailKeys.length <= 80, String(detailKeys.length));
@@ -553,10 +561,10 @@ test("10대는 권장 수면이 8~10시간", () => {
 
 test("운동 위험 신호가 있으면 강도 높은 운동 미션을 빼고 진료 권유를 먼저", () => {
   const ans = base({ ex_flag: "yes", bed_w: T("22:00"), wake_w: T("05:30"), bed_f: T("22:00"), wake_f: T("06:00"),
-    c1: T("06:00"), c2: "am", c3: "easy", c4: "asleep", c5: "same", c6: "no", c7: "rare", c8: "none",
-    c9: "5+", c10: "40+", c11: "<4", c12: "2+", c13: "5+", c14: "2+", c15: "0-1", c16: "2+" });
+    c2: "am", c4: "asleep", c5: "same", c6: "no", c7: "rare", c8: "none", r1: "<15", r4: "most",
+    c9: "5+", c10: "40+", c11: "<4", c12: "2+", c13: "5+", c14: "2+", c15: "0-1", c16: "2+", d_water: "7+", r3: "rare", d_anxiety: "rare" });
   const r = E.buildResult(ans, data, NOV);
-  assert.equal(r.code, "LSMB"); // 원래 핵심 레버는 근력 운동(강도 높음)
+  assert.equal(r.code, "SMBR"); // 원래 핵심 레버는 근력 운동(강도 높음)
   assert.ok(r.safety.some((s) => s.id === "exercise_clearance"));
   assert.ok(r.missions.every((m) => !m.intense), r.missions.map((m) => m.id).join(","));
   assert.notEqual(r.plan.core.id, "keep_strength");
@@ -689,7 +697,8 @@ test("감마지티피는 남녀 기준이 다르다", () => {
 /* ---- 협업 리뷰(CTO) 수정 확인 ---- */
 
 test("관심사 문항·검진 수치도 정밀 답변으로 분류된다", () => {
-  for (const k of ["a_goal", "h_liver", "p_chair", "f_mood", "d_smoke", "n_purge", "lab_alt", "labs"]) assert.equal(E.isDetailKey(k), true, k);
+  for (const k of E.CORE_MOVED) assert.equal(E.isDetailKey(k), false, k);
+  for (const k of ["a_goal", "h_liver", "p_chair", "f_meds", "d_smoke", "n_purge", "lab_alt", "labs"]) assert.equal(E.isDetailKey(k), true, k);
   for (const k of ["c1", "r3", "interests", "dx", "age"]) assert.equal(E.isDetailKey(k), false, k);
 });
 
@@ -720,9 +729,10 @@ test("복수 선택 문항: 침실 문제는 감점식, 자기 전 활동은 평
   assert.ok(!good.insights.some((i) => i.id === "room_env"));
 });
 
-test("복수 선택: 스트레스를 술로도 푼다고 고르면 음주 질문이 이어진다", () => {
-  const { asked } = askedFor({ r3: "often" }, (q) => q.id === "f_coping" ? ["eat", "alcohol"] : firstOpt(q));
-  assert.ok(asked.includes("f_alcohol"));
+test("술은 핵심 질문에서 모두에게 묻고, 마시는 사람에게만 양을 이어서 묻는다", () => {
+  const { asked } = askedFor({ r3: "often", f_alcohol: "<=1" }, (q) => q.id === "f_coping" ? ["eat", "alcohol"] : firstOpt(q));
+  assert.ok(asked.includes("f_alcohol_amt"));
+  assert.ok(!askedFor({ f_alcohol: "none" }, firstOpt).asked.includes("f_alcohol_amt"));
 });
 
 test("복수 선택: 운동 못 하는 이유에 통증이 있으면 통증 맞춤 행동이 우선", () => {
@@ -739,7 +749,7 @@ test("모든 선택지 문항에 이모지가 있다", () => {
 /* ---- 또래 비교·나이대 포인트 ---- */
 
 test("또래 비교: 40대 남성 폭음, 20대 아침 결식처럼 나이·성별에 맞는 통계가 최대 3개", () => {
-  const r = E.buildResult(fullAnswers({ sex: "m", age: "40" }, (q) => q.id === "d_binge" ? "weekly" : q.id === "f_alcohol" ? "2-3" : firstOpt(q)), data, NOV);
+  const r = E.buildResult(fullAnswers({ sex: "m", age: "40", f_alcohol: "2-3" }, (q) => q.id === "d_binge" ? "weekly" : firstOpt(q)), data, NOV);
   assert.ok(r.peers.some((p) => p.id === "binge_m40"), r.peers.map((p) => p.id).join(","));
   assert.match(r.peers.find((p) => p.id === "binge_m40").text, /일주일에 1번 넘게 폭음해요/);
   assert.ok(r.peers.length <= 3);
@@ -778,7 +788,7 @@ test("유형 페이지 16개와 미리보기 이미지가 최신 데이터와 �
 
 test("메인 페이지에 검색용 메타·구조화 데이터·정적 소개가 있다", () => {
   const html = readFileSync(join(root, "public/index.html"), "utf8");
-  for (const k of ['rel="canonical"', 'og:image', '"FAQPage"', '"WebApplication"', 'rel="manifest"', 'types/LSMB.html']) assert.ok(html.includes(k), k);
+  for (const k of ['rel="canonical"', 'og:image', '"FAQPage"', '"WebApplication"', 'rel="manifest"', 'types/SMBR.html']) assert.ok(html.includes(k), k);
 });
 
 test("가상 인물 360명(나이·성별·소득 36칸 × 10명): 결과 오류 0건", () => {
@@ -789,8 +799,8 @@ test("가상 인물 360명(나이·성별·소득 36칸 × 10명): 결과 오류
 });
 
 test("10대가 술을 마신다고 하면 '줄이기'가 아니라 '쉬기'를 권한다", () => {
-  const pick = (q) => q.id === "f_alcohol" ? "2-3" : q.id === "f_alcohol_amt" ? "bottle" : q.id === "d_binge" ? "weekly" : firstOpt(q);
-  const r = E.buildResult(fullAnswers({ age: "10", age14: "yes", job: "student" }, pick), data, NOV);
+  const pick = (q) => q.id === "f_alcohol_amt" ? "bottle" : q.id === "d_binge" ? "weekly" : firstOpt(q);
+  const r = E.buildResult(fullAnswers({ age: "10", age14: "yes", job: "student", f_alcohol: "2-3" }, pick), data, NOV);
   const txt = [...r.missions.map((m) => m.title + " " + m.action), ...r.insights.map((x) => x.text)].join(" ");
   assert.doesNotMatch(txt, /술[^.]{0,12}(줄여|줄이기|이하)|최대 몇 잔/);
   assert.ok(!r.missions.some((m) => m.id === "drink_limit"));
@@ -819,7 +829,8 @@ test("외모 관심사를 안 고른 10~30대 여성에게도 섭식 신호를 �
 test("마음 점수가 많이 낮으면 미션 5개 중 하나는 마음 영역", () => {
   const mindQ = new Set(data.modules.modules.find((m) => m.id === "mind").questions.map((q) => q.id));
   const pick = (q) => mindQ.has(q.id) && q.id !== "f_mood" && q.type !== "multi" ? q.options.at(-1).value : firstOpt(q);
-  const r = E.buildResult(fullAnswers({}, pick), data, NOV);
+  const r = E.buildResult(fullAnswers({ r3: "always", d_anxiety: "daily", d_social: "no" }, pick), data, NOV);
+  assert.equal(r.letters.mind, "T");
   const mind = r.domainDetails?.find((d) => d.id === "mind")?.score ?? r.domains.mind.score;
   assert.ok(mind <= data.recs.mission.mind_floor, `mind=${mind}`);
   assert.ok(r.missions.some((m) => m.domain === "mind"), r.missions.map((m) => m.id).join());

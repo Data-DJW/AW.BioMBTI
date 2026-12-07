@@ -138,7 +138,7 @@ export function fill(template, f) {
 
 /* ---------- 문항 ---------- */
 
-/** 정밀 리포트 문항 (영역 id를 붙여서) */
+/** 정밀 결과지 문항 (영역 id를 붙여서) */
 export function detailQuestions(data) {
   if (!data._detail) {
     Object.defineProperty(data, "_detail", {
@@ -277,7 +277,7 @@ export function analyze(answers, data, now = new Date()) {
     f.SJL_dir_word = s.SJL_signed >= 0 ? "늦게" : "일찍";
     f.SJL_dir_verb = s.SJL_signed >= 0 ? "늦어져요" : "빨라져요";
     f.jetlag_city = JETLAG.find(([lim]) => s.SJL < lim)[1];
-    f.chrono_word = s.MSFsc < parseTime(core.axes.clock.msfsc_center) ? "아침형(종달새)" : "저녁형(올빼미)";
+    f.chrono_word = s.MSFsc < parseTime(core.chrono.msfsc_center) ? "아침형(종달새)" : "저녁형(올빼미)";
     f.bed_w_str = fmtKo(answers.bed_w);
     f.wake_w_str = fmtKo(answers.wake_w);
     f.bed_f_str = fmtKo(answers.bed_f);
@@ -335,25 +335,19 @@ export function analyze(answers, data, now = new Date()) {
     return opt(id)?.score ?? null;
   };
 
-  // 시계: MSFsc 50% + 문항 50%
+  // 시간(규칙): 몸 기록(평일·주말 시차, 잠 시간) 50% + 문항 50%, 교대근무는 W 쪽으로
   {
-    const ax = core.axes.clock;
+    const ax = core.axes.time;
     const q = mean(ax.items.map(scoreOf));
-    const bio = f.MSFsc !== undefined
-      ? clamp(50 + ((parseTime(ax.msfsc_center) - f.MSFsc) / 60) * ax.msfsc_per_hour)
-      : null;
-    axes.clock = q === null ? null : bio === null ? q : ax.bio_weight * bio + (1 - ax.bio_weight) * q;
-  }
-  // 리듬: SJL 50% + 문항 50%, 교대근무는 W로 판정
-  {
-    const ax = core.axes.rhythm;
-    const q = mean(ax.items.map(scoreOf));
-    const bio = f.SJL !== undefined ? sjlBioScore(f.SJL, ax.sjl_cut_hours) : null;
+    const bio = mean([
+      f.SJL !== undefined ? sjlBioScore(f.SJL, ax.sjl_cut_hours) : null,
+      f.cs_sleep_dur ?? null
+    ]);
     let s = q === null ? null : bio === null ? q : ax.bio_weight * bio + (1 - ax.bio_weight) * q;
     if (s !== null && f.shift) s = Math.min(s, ax.shift_cap);
-    axes.rhythm = s;
+    axes.time = s;
   }
-  // 움직임: 주간 운동 시간 + 앉아 있는 시간·근력 보정
+  // 활동: 주간 운동 시간 + 앉아 있는 시간·근력 보정
   {
     const ax = core.axes.move;
     if (f.exMin !== undefined && opt("c11") && opt("c12")) {
@@ -362,8 +356,28 @@ export function analyze(answers, data, now = new Date()) {
       axes.move = clamp(e + opt("c11").adj + opt("c12").adj);
     } else axes.move = null;
   }
-  // 연료: 문항 평균
-  axes.fuel = mean(core.axes.fuel.items.map(scoreOf));
+  // 식습관: 끼니·채소·단백질·물 + 술·담배
+  {
+    const ax = core.axes.fuel;
+    const food = mean(ax.items.map(scoreOf));
+    const penalty = ax.substance_items.reduce((t, id) => t + (100 - (scoreOf(id) ?? 100)) * ax.substance_penalty, 0);
+    axes.fuel = food === null ? null : clamp(food - penalty);
+  }
+  // 마음: 버거움·기분·걱정·기댈 사람
+  axes.mind = mean(core.axes.mind.items.map(scoreOf));
+
+  // 몸 시계 배지(글자에는 안 들어감): 쉬는 날 잠의 한가운데 50% + 문항 50%
+  {
+    const ch = core.chrono;
+    const q = mean(ch.items.map(scoreOf));
+    const bio = f.MSFsc !== undefined ? clamp(50 + ((parseTime(ch.msfsc_center) - f.MSFsc) / 60) * ch.msfsc_per_hour) : null;
+    const c = q === null ? bio : bio === null ? q : ch.bio_weight * bio + (1 - ch.bio_weight) * q;
+    if (c !== null) {
+      f.chrono_score = Math.round(c);
+      f.chrono = c >= 50 ? ch.letters[0] : ch.letters[1];
+      f.chrono_label = c >= 50 ? ch.labels[0] : ch.labels[1];
+    }
+  }
 
   for (const k of Object.keys(axes)) {
     if (axes[k] === null) continue;
@@ -375,8 +389,7 @@ export function analyze(answers, data, now = new Date()) {
     f["letter_" + k] = letters[k];
   }
 
-  const order = ["clock", "rhythm", "move", "fuel"];
-  const code = order.every((k) => letters[k]) ? order.map((k) => letters[k]).join("") : null;
+  const code = AXES.every((k) => letters[k]) ? AXES.map((k) => letters[k]).join("") : null;
   f.code = code;
 
   // 회복 게이지
@@ -390,9 +403,15 @@ export function analyze(answers, data, now = new Date()) {
   return { facts: f, axes, letters, border, code, recovery };
 }
 
-/** 전체 리포트(정밀) 단계의 답변인지: 영역·관심사 문항(f_ d_ a_ h_ p_), 검진 수치(lab_), labs */
+/** 네 글자 순서: 시간 · 활동 · 식습관 · 마음 */
+export const AXES = ["time", "move", "fuel", "mind"];
+
+/** 핵심 질문으로 옮겨 온 문항(이름은 예전 그대로) */
+export const CORE_MOVED = new Set(["f_alcohol", "d_water", "f_mood", "d_anxiety", "d_social"]);
+
+/** 정밀 결과지 단계의 답변인지: 영역·관심사 문항(f_ d_ a_ h_ p_), 검진 수치(lab_), labs */
 export function isDetailKey(k) {
-  return /^(f|d|a|h|p|n|lab)_/.test(k) || k === "labs";
+  return (/^(f|d|a|h|p|n|lab)_/.test(k) && !CORE_MOVED.has(k)) || k === "labs";
 }
 
 /** 지금 조건에서 더는 묻지 않는 정밀 문항의 답을 지운다 (예: 관심사를 해제하면 그 챕터 답 삭제) */
@@ -633,7 +652,7 @@ function interestMatch(item, facts) {
 }
 
 /**
- * 정밀 리포트용 우선순위: 효과 × 근거 × (영역 점수가 낮을수록 가중) ÷ 난이도.
+ * 정밀 결과지용 우선순위: 효과 × 근거 × (영역 점수가 낮을수록 가중) ÷ 난이도.
  * 같은 group은 하나만 남긴다.
  */
 export function priorityActions(facts, domains, insights, hidden, data) {
@@ -691,12 +710,12 @@ export function buildPlan(facts, code, insights, improvements, hidden, data, pri
     if (used.has(id) || !recAllowed(id, facts, hidden, data)) continue;
     const r = resolveRec(id, facts, data);
     if (groupsOf(id).some((g) => usedGroups.has(g))) continue;
-    // 정밀 리포트: 3개는 꼭, 그 이상은 우선순위 점수가 충분할 때만
+    // 정밀 결과지: 3개는 꼭, 그 이상은 우선순위 점수가 충분할 때만
     const p = priorities?.find((x) => x.id === id);
     if (priorities && supports.length >= cfg.min - 1 && (!p || p.score < cfg.min_score)) { next.push(r); used.add(id); continue; }
     supports.push(r); used.add(id); groupsOf(id).forEach((g) => usedGroups.add(g));
   }
-  // 관심사를 골랐다면 미션 중 최소 하나는 관심사에서 (없으면 마지막 보조 미션을 바꾼다)
+  // 관심사를 골랐다면 할 일 중 최소 하나는 관심사에서 (없으면 마지막 보조 할 일을 바꾼다)
   if (priorities && chosenInterests(facts).length && ![core, ...supports].some((r) => interestMatch(data.recs.items[r.id], facts))) {
     const out = supports.length >= maxSupports ? supports[supports.length - 1] : null;
     const freed = out ? groupsOf(out.id) : [];
@@ -707,8 +726,8 @@ export function buildPlan(facts, code, insights, improvements, hidden, data, pri
       supports.push(pick); used.add(pick.id); groupsOf(pick.id).forEach((g) => usedGroups.add(g));
     }
   }
-  // 마음 점수가 많이 낮은데(45점 이하) 미션에 마음 영역이 하나도 없으면, 마지막 보조 미션 하나를 마음 미션으로 바꾼다.
-  // (시뮬레이션: 마음이 약한 사람의 16%가 걷기·식사 미션만 받았다. 45점 이하의 89%가 실제로 마음이 약한 사람)
+  // 마음 점수가 많이 낮은데(45점 이하) 할 일에 마음 영역이 하나도 없으면, 마지막 보조 할 일 하나를 마음 할 일로 바꾼다.
+  // (시뮬레이션: 마음이 약한 사람의 16%가 걷기·식사 할 일만 받았다. 45점 이하의 89%가 실제로 마음이 약한 사람)
   const mindLow = cfg.mind_floor ?? 45;
   if (priorities && domains?.mind?.score != null && domains.mind.score <= mindLow
       && ![core, ...supports].some((r) => r.domain === "mind")) {
@@ -731,7 +750,7 @@ export function buildPlan(facts, code, insights, improvements, hidden, data, pri
   }
   let food = null;
   if (!hidden.includes("food")) {
-    // 미션과 겹치지 않는 첫 번째 항목
+    // 할 일과 겹치지 않는 첫 번째 항목
     const pick = (list) => list.find((x) => !used.has(x.id) && evalCond(x.condition, facts))?.id;
     food = {
       add: resolveRec(pick(data.recs.food_pair.add), facts, data),
@@ -741,7 +760,7 @@ export function buildPlan(facts, code, insights, improvements, hidden, data, pri
   return { core, supports, next: next.slice(0, 3), food };
 }
 
-/** 30일 미션: 핵심 행동 + 보조 행동. 각 미션에 '왜 나에게'를 붙인다. */
+/** 30일 할 일: 핵심 행동 + 보조 행동. 각 할 일에 '왜 나에게'를 붙인다. */
 export function buildMissions(plan, insights, improvements, domains, data, facts = {}) {
   const list = [plan.core, ...plan.supports];
   const chosenInterestsList = chosenInterests(facts);
@@ -763,7 +782,7 @@ export function buildMissions(plan, insights, improvements, domains, data, facts
   });
 }
 
-/** 하루 타임라인: 기상부터 취침까지, 미션·음식 행동을 시각 순서로 */
+/** 하루 타임라인: 기상부터 취침까지, 할 일·음식 행동을 시각 순서로 */
 export function buildTimeline(facts, recs) {
   if (typeof facts.t_wake !== "number") return [];
   const items = [{ t: facts.t_wake, label: "일어나기", kind: "anchor" }];
@@ -818,7 +837,7 @@ export function lifeStage(facts, data) {
   return st ? { title: st.title, points: st.points.map(([icon, title, text]) => ({ icon, title, text })) } : null;
 }
 
-/* ---------- 정밀 리포트 질문 흐름 ---------- */
+/* ---------- 정밀 결과지 질문 흐름 ---------- */
 
 /** 지금 답변 기준으로 물어야 할 정밀 문항 목록 (조건이 맞는 것만, 영역 순서대로, final은 맨 끝) */
 export function detailQueue(answers, data, now = new Date()) {
@@ -872,7 +891,7 @@ export function buildResult(answers, data, now = new Date()) {
   const timeline = buildTimeline(f, [...missions, ...(plan.food ? [plan.food.add, plan.food.reduce] : [])]);
   const supp = supplements(f, hidden, data);
 
-  // 영역별 상세 (정밀 리포트)
+  // 영역별 상세 (정밀 결과지)
   const focusDetails = f.deep ? data.modules.modules.filter((m) => m.focus && evalCond(m.trigger, f)).map((m) => ({
     id: m.id, name: m.name, intro: m.intro,
     findings: insights.filter((i) => i.domain === m.id && !i.praise),
@@ -896,7 +915,7 @@ export function buildResult(answers, data, now = new Date()) {
   if (f.deep) sections.push("dashboard");
   sections.push("top");
   if (peers.length) sections.push("peers");
-  if (safety.length) sections.push("safety"); // 상담 권유가 미션보다 먼저
+  if (safety.length) sections.push("safety"); // 상담 권유가 할 일보다 먼저
   sections.push("missions");
   if (timeline.length > 2) sections.push("timeline");
   if (focusDetails.length) sections.push("focus");
@@ -959,7 +978,7 @@ export function compareResults(prev, cur) {
   };
 }
 
-/** 미션 체크 기록 { "YYYY-MM-DD": [미션 id...] } → 달성률 0~1 */
+/** 할 일 체크 기록 { "YYYY-MM-DD": [할 일 id...] } → 달성률 0~1 */
 export function missionRate(checks = {}, missionCount, days) {
   if (!missionCount) return 0;
   const done = Object.values(checks).reduce((s, ids) => s + ids.length, 0);
@@ -975,15 +994,14 @@ export function checkinRate(checkins = [], days) {
 /* ---------- 친구 비교 링크 ---------- */
 
 export function encodeVs(result) {
-  const { clock, rhythm, move, fuel } = result.axes;
   const sjl = typeof result.metrics.SJL === "number" ? result.metrics.SJL : 0;
-  return `${result.code}.${clock}.${rhythm}.${move}.${fuel}.${sjl}`;
+  return `${result.code}.${AXES.map((k) => result.axes[k]).join(".")}.${sjl}`;
 }
 
 export function parseVs(s) {
-  const m = /^([LO][SW][MC][BG])\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,2}(?:\.\d)?)$/.exec(String(s || ""));
+  const m = /^([SW][MC][BG][RT])\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,2}(?:\.\d)?)$/.exec(String(s || ""));
   if (!m) return null;
   const n = m.slice(2, 6).map(Number);
   if (n.some((x) => x > 100)) return null;
-  return { code: m[1], axes: { clock: n[0], rhythm: n[1], move: n[2], fuel: n[3] }, SJL: Number(m[6]) };
+  return { code: m[1], axes: Object.fromEntries(AXES.map((k, i) => [k, n[i]])), SJL: Number(m[6]) };
 }

@@ -1,5 +1,5 @@
 // HBTI 화면. 계산은 engine.js, 저장·계측은 firebase.js가 담당한다.
-// 흐름: 서론(인트로) → 본론(챕터 페이지들) → 결론(30일 미션 + 리포트)
+// 흐름: 서론(인트로) → 본론(챕터 페이지들) → 결론(30일 할 일 + 결과지)
 import * as E from "./engine.js";
 import { initAnalytics, track, saveToFirestore, requestDeletion } from "./firebase.js";
 
@@ -119,7 +119,7 @@ function journeyProgress() {
     total += qs.length;
     done += qs.filter(answered).length;
   }
-  if (!S.deepMode) total += 40; // 전체 리포트를 고르기 전에는 전체 여정의 일부로 보여준다
+  if (!S.deepMode) total += 40; // 전체 결과지를 고르기 전에는 전체 여정의 일부로 보여준다
   const p = Math.min(1, done / Math.max(1, total));
   // 진행률 막대 연구(Villar 외 2013): 처음에 빠르게 차오르는 막대가 이탈을 줄인다.
   // 시작하면 8%를 미리 채운다(부여된 진척 효과, Nunes·Drèze 2006). 끝은 정확히 100%.
@@ -133,13 +133,13 @@ function setAnswer(id, value, extra = {}) {
 
 /** 중간에 나가도 이어서 할 수 있게, 답을 이 기기에 임시 저장(결과가 나오면 지운다) */
 function saveDraft() {
-  store.set(DRAFT_KEY, { at: new Date().toISOString(), answers: S.answers, chapter: S.chapter, deepMode: S.deepMode, consent: S.consent });
+  store.set(DRAFT_KEY, { v: D.core.version, at: new Date().toISOString(), answers: S.answers, chapter: S.chapter, deepMode: S.deepMode, consent: S.consent });
 }
 
 function loadDraft() {
   const d = store.get(DRAFT_KEY, null);
   if (!d || !d.answers || !Object.keys(d.answers).length) return null;
-  if (daysSince(d.at) > 14) { clearDraft(); return null; }
+  if (daysSince(d.at) > 14 || d.v !== D.core.version) { clearDraft(); return null; } // 질문이 바뀐 예전 답은 이어 하지 않는다
   return d;
 }
 
@@ -150,7 +150,7 @@ function clearDraft() {
 /* ---------- 서론: 인트로 ---------- */
 
 const MONTH = (d = new Date()) => `${d.getMonth() + 1}월`;
-/** 30일 미션 기간의 대부분이 속한 달 (예: 11월 30일에 시작하면 12월) */
+/** 30일 할 일 기간의 대부분이 속한 달 (예: 11월 30일에 시작하면 12월) */
 const MISSION_MONTH = (start = new Date()) => MONTH(new Date(new Date(start).getTime() + 15 * DAY_MS));
 
 function missionTracker() {
@@ -181,10 +181,10 @@ function trackerCard(t) {
   return `
     <section class="card tracker${allDone ? " cheer" : ""}">
       <div class="tracker-head">
-        <div><div class="eyebrow">${h(t.month || MISSION_MONTH(t.start))}의 미션 · ${Math.min(t.day, 30)}일째</div><h3>오늘의 미션</h3></div>
+        <div><div class="eyebrow">${h(t.month || MISSION_MONTH(t.start))}의 할 일 · ${Math.min(t.day, 30)}일째</div><h3>오늘의 할 일</h3></div>
         ${streak ? `<span class="streak" aria-label="${streak}일 연속">🔥 ${streak}일 연속</span>` : ""}
       </div>
-      ${allDone ? `<p class="done-msg">🎉 오늘 미션 완료! 내일도 이어 가 봐요.</p>` : ""}
+      ${allDone ? `<p class="done-msg">🎉 오늘 할 일 완료! 내일도 이어 가 봐요.</p>` : ""}
       <div class="checks">${t.missions.map((m, i) => (m.startDay || 1) > t.day ? `
         <div class="check locked"><span class="box" aria-hidden="true">🔒</span>
           <span><b>${h(m.title)}</b><small>${(m.startDay || 1) - t.day}일 뒤에 열려요</small></span></div>` : `
@@ -196,7 +196,7 @@ function trackerCard(t) {
       <div class="meter" role="img" aria-label="달성률 ${rate}%"><div style="width:${rate}%"></div></div>
       <p class="muted small">이번 달 달성률 ${rate}%</p>
       <div class="row remind no-print"><button class="btn ghost small" data-remind="ics">⏰ 매일 밤 9시 알림 받기</button><a class="btn ghost small" data-remind="gcal" target="_blank" rel="noopener" href="${h(missionReminder(t).gcal)}">구글 캘린더로</a></div>
-      ${monthEnd ? `<button class="btn primary" id="nextmonth">다음 달 미션 받기</button><p class="muted small center">다시 답하면 이번 달과 비교하고, 새 미션을 골라 드려요.</p>` : ""}
+      ${monthEnd ? `<button class="btn primary" id="nextmonth">다음 달 할 일 받기</button><p class="muted small center">다시 답하면 이번 달과 비교하고, 새 할 일을 골라 드려요.</p>` : ""}
     </section>`;
 }
 
@@ -227,7 +227,7 @@ function bindTracker() {
   on("#nextmonth", "click", () => { track("hbti_next_month"); startJourney(true); });
 }
 
-const SAMPLE_TYPES = ["LSMB", "OWMG", "LWCB", "OSCG"];
+const SAMPLE_TYPES = ["SMBR", "WMGT", "SCBT", "WCGR"];
 
 function resumeJourney(d) {
   S.answers = d.answers; S.chapter = d.chapter || 0; S.deepMode = !!d.deepMode; S.consent = d.consent ?? null;
@@ -273,11 +273,11 @@ function drawIntro() {
       <button class="btn primary" id="resume">이어서 하기</button>
     </section>` : ""}
     <button class="btn ${draft ? "ghost" : "primary"} big" id="start">${draft ? "처음부터 다시" : last ? "다시 하기" : "시작하기"}</button>
-    <p class="muted center small">핵심 질문 5분 · 전체 리포트까지 15분쯤</p>
+    <p class="muted center small">핵심 질문 5분 · 전체 결과지까지 15분쯤</p>
     <ol class="steps">
       <li class="step s1"><span class="step-no">1단계</span><b>답하기</b><p>쉬운 객관식이에요. 누르면 다음 질문으로 넘어가요.</p></li>
-      <li class="step s2"><span class="step-no">2단계</span><b>나를 알기</b><p>16가지 유형과 영역별 리포트로 지금 내 상태를 보여 드려요.</p></li>
-      <li class="step s3"><span class="step-no">3단계</span><b>이달의 미션</b><p>효과가 가장 큰 행동 3~5개를 언제·얼마나까지 정해 드려요.</p></li>
+      <li class="step s2"><span class="step-no">2단계</span><b>나를 알기</b><p>16가지 유형과 영역별 결과지로 지금 내 상태를 보여 드려요.</p></li>
+      <li class="step s3"><span class="step-no">3단계</span><b>이달의 할 일</b><p>효과가 가장 큰 행동 3~5개를 언제·얼마나까지 정해 드려요.</p></li>
     </ol>
     <section class="samples" aria-label="유형 예시">
       <div class="eyebrow center">나는 어떤 유형일까?</div>
@@ -349,7 +349,7 @@ function qCard(q, idx, activeId) {
       <label class="labfield"><span>${h(f.label)}</span>
         <span class="lab-in"><input type="number" inputmode="decimal" data-lab="${h(f.id)}" data-min="${f.min}" data-max="${f.max}" placeholder="${h(f.placeholder)}" value="${h(S.answers[f.id] ?? "")}"><em>${h(f.unit)}</em></span>
       </label>`).join("")}</div>
-      <p class="err" hidden>범위를 벗어난 값이 있어요. 결과지 숫자를 다시 확인해 주세요.</p>
+      <p class="err" hidden>범위를 벗어난 값이 있어요. 검진 결과표 숫자를 다시 확인해 주세요.</p>
       <div class="inline"><button class="pill ok${v === "given" ? " on" : ""}" data-labs="ok">${v === "given" ? "✓ 저장됨" : "이대로 저장"}</button>
       <button class="pill${v === "skip" ? " on" : ""}" data-labs="skip">건너뛰기</button></div>`;
   }
@@ -480,7 +480,7 @@ function finishChapter() {
   const chs = chapters();
   const ch = chs[S.chapter];
   track("hbti_chapter_done", { chapter: ch.id });
-  if (ch.id === "recovery" && !S.deepMode) { S.mode = "checkpoint"; return draw(); }
+  if (ch.id === D.core.chapters.at(-1).id && !S.deepMode) { S.mode = "checkpoint"; return draw(); }
   if (S.chapter === chs.length - 1) return finishJourney();
   S.chapter += 1;
   saveDraft();
@@ -496,16 +496,19 @@ function drawInterlude() {
   const qs = chapterQuestions(ch);
   const pct = journeyProgress();
   let teaser = "";
-  const prevId = chs[S.chapter - 1]?.id;
-  if (prevId === "clock" || prevId === "move_food") {
+  const prev = chs[S.chapter - 1];
+  const prevId = prev?.id;
+  const prevLetter = prev?.kind === "core" ? D.core.chapters.find((c) => c.id === prevId)?.letter : null;
+  if (prevLetter) {
     const a = E.analyze(S.answers, D);
-    const L = ["clock", "rhythm", "move", "fuel"].map((k) => a.letters[k] || "");
-    const shown = prevId === "clock" ? 2 : 4;
+    const L = E.AXES.map((k) => a.letters[k] || "");
+    const shown = E.AXES.indexOf(prevLetter) + 1;
+    const nextAx = D.core.axes[E.AXES[shown]];
     track("hbti_reveal", { letters: shown });
     teaser = `<section class="card reveal-code">
       <div class="eyebrow">나의 유형이 드러나는 중</div>
       <div class="code-reveal">${L.map((c, i) => i < shown ? `<span style="--i:${i}">${h(c)}</span>` : `<span class="hidden-slot" aria-label="아직 비공개">?</span>`).join("")}</div>
-      <p class="muted center">${shown === 2 ? "앞의 두 글자가 나왔어요. 나머지 두 글자는 다음 챕터에서 공개돼요." : "네 글자가 모두 나왔어요! 회복 챕터만 끝내면 결과를 볼 수 있어요."}</p>
+      <p class="muted center">${shown < 4 ? `${h(D.core.axes[prevLetter].name)} 글자가 나왔어요. 다음 글자는 ${h(nextAx.name)} 챕터에서 공개돼요.` : "네 글자가 모두 나왔어요!"}</p>
     </section>`;
   }
   if (prevId === "bio") {
@@ -543,17 +546,17 @@ function drawCheckpoint() {
       <div class="eyebrow center">핵심 질문 끝!</div>
       <div class="code-reveal">${a.code.split("").map((c, i) => `<span style="--i:${i}">${h(c)}</span>`).join("")}</div>
       <h2 class="center">${h(t.nickname)}</h2>
-      <p class="muted center">유형이 나왔어요. 여기서 결과를 봐도 되고, 조금 더 답하고 훨씬 정확한 리포트를 받아도 돼요.</p>
+      <p class="muted center">유형이 나왔어요. 여기서 결과를 봐도 되고, 조금 더 답하고 훨씬 정확한 결과지를 받아도 돼요.</p>
       <div class="choice-cards">
         <button class="choice-card primary" id="deep">
           <span class="tag">추천</span>
-          <b>전체 리포트까지 받기</b>
-          <span>${(() => { const it = (Array.isArray(S.answers.interests) ? S.answers.interests : []).filter((x) => INTEREST_LABEL[x]); return it.length ? `관심사(${it.map((x) => INTEREST_LABEL[x]).join("·")}) 맞춤 질문 · ` : ""; })()}6개 영역 점수 · 검진 수치 해석 · 미션 최대 5개</span>
+          <b>전체 결과지까지 받기</b>
+          <span>${(() => { const it = (Array.isArray(S.answers.interests) ? S.answers.interests : []).filter((x) => INTEREST_LABEL[x]); return it.length ? `관심사(${it.map((x) => INTEREST_LABEL[x]).join("·")}) 맞춤 질문 · ` : ""; })()}6개 영역 점수 · 검진 수치 해석 · 할 일 최대 5개</span>
           <em>질문 40~50개 · 10분쯤</em>
         </button>
         <button class="choice-card" id="quick">
           <b>여기서 결과 보기</b>
-          <span>유형 · 나도 몰랐던 것 · 미션 3개</span>
+          <span>유형 · 나도 몰랐던 것 · 할 일 3개</span>
           <em>지금 바로</em>
         </button>
       </div>
@@ -625,15 +628,15 @@ function showResult() {
 function drawAnalyzing() {
   const steps = [
     "평일·주말 수면 시각으로 주말 시차 계산",
-    "몸 시계·리듬·움직임·연료 4가지 축 점수 계산",
+    "시간·활동·식습관·마음 4가지 점수 계산",
     "16가지 유형 중 나의 유형 찾기",
     S.deepMode ? "6개 영역 점수와 검진 수치 해석" : "회복 게이지 계산",
-    "효과·근거·난이도로 이달의 미션 고르기"
+    "효과·근거·난이도로 이달의 할 일 고르기"
   ];
   render(`
     <section class="analyzing">
       <div class="scan" aria-hidden="true"><span></span></div>
-      <h2>리포트를 만드는 중이에요</h2>
+      <h2>결과지를 만드는 중이에요</h2>
       <ol class="an-steps">${steps.map((t, i) => `<li style="--d:${i * 0.45}s"><span class="an-dot" aria-hidden="true"></span>${h(t)}</li>`).join("")}</ol>
     </section>`);
   const ms = reduceMotion() ? 400 : 2600;
@@ -668,7 +671,7 @@ function showResultNow() {
   draw();
 }
 
-/** 결과가 나오면 30일 미션 기록을 새로 시작(같은 날 다시 하면 미션만 교체) */
+/** 결과가 나오면 30일 할 일 기록을 새로 시작(같은 날 다시 하면 할 일만 교체) */
 function startMissions(r, announce) {
   const old = store.get(MISSION_KEY, null);
   const sameDay = old && ymd(new Date(old.start)) === ymd();
@@ -678,7 +681,7 @@ function startMissions(r, announce) {
     checks: sameDay ? old.checks : {}
   };
   store.set(MISSION_KEY, t);
-  if (announce) toast("미션을 시작했어요. 내일 다시 들어와서 체크해 보세요!");
+  if (announce) toast("할 일을 시작했어요. 내일 다시 들어와서 체크해 보세요!");
 }
 
 /* ---------- 결론: 결과 화면 ---------- */
@@ -739,7 +742,7 @@ function domainBars(domains, lite) {
     const m = D.modules.modules.find((x) => x.id === d.id);
     const head = `<div class="m-top"><span class="m-icon" aria-hidden="true">${m?.icon || ""}</span><span class="m-name">${h(d.name)}</span></div>`;
     if (d.score === null) {
-      return `<div class="metric tone-${h(d.id)} locked">${head}<p class="m-lock">${lite ? "전체 리포트에서 볼 수 있어요" : "답변이 부족해요"}</p></div>`;
+      return `<div class="metric tone-${h(d.id)} locked">${head}<p class="m-lock">${lite ? "전체 결과지에서 볼 수 있어요" : "답변이 부족해요"}</p></div>`;
     }
     if (d.display === "status") {
       return `<div class="metric tone-${h(d.id)}" data-goto="${h(d.id)}" role="button" tabindex="0" aria-label="${h(d.name)} 상세 보기">${head}<div class="m-val m-state">${h(d.status.label)}</div><p class="m-note">마음은 점수 대신 상태로 보여 드려요</p></div>`;
@@ -767,7 +770,7 @@ function insightCard(i, big) {
 function missionCard(m, i) {
   const pil = pillarOf(m.domain);
   const cost = D.recs.items[m.id]?.cost ? ` <span class="int-tag cost-tag">준비물 조금 필요</span>` : "";
-  const head = `<div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 미션 · 1주차부터" : `미션 ${i + 1} · ${m.startWeek}주차부터`}${pil ? ` <span class="pillar-tag p-${pil}">${D.modules.pillars[pil].icon} ${h(D.modules.pillars[pil].name)}</span>` : ""}${(m.interest || []).map((x) => ` <span class="int-tag">${h(INTEREST_LABEL[x])}</span>`).join("")}${cost}</div><h3>${h(m.title)}</h3></div></div>`;
+  const head = `<div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${m.main ? "핵심 할 일 · 1주차부터" : `할 일 ${i + 1} · ${m.startWeek}주차부터`}${pil ? ` <span class="pillar-tag p-${pil}">${D.modules.pillars[pil].icon} ${h(D.modules.pillars[pil].name)}</span>` : ""}${(m.interest || []).map((x) => ` <span class="int-tag">${h(INTEREST_LABEL[x])}</span>`).join("")}${cost}</div><h3>${h(m.title)}</h3></div></div>`;
   const body = `
       ${m.why ? `<p class="mwhy"><b>왜 나에게?</b> ${h(m.why)}</p>` : ""}
       ${m.cue ? `<p class="mcue"><b>언제</b> ${h(m.cue)}</p>` : ""}
@@ -775,7 +778,7 @@ function missionCard(m, i) {
       <p class="mgoal"><b>목표</b> ${h(m.goal)}</p>
       ${m.planB ? `<p class="mplanb"><b>못 한 날엔</b> ${h(m.planB)}</p>` : ""}
       ${why(m.source, m.grade, "action")}`;
-  // 핵심 미션만 펼쳐 두고, 나머지는 제목·목표만 (모바일 결과 길이 줄이기)
+  // 핵심 할 일만 펼쳐 두고, 나머지는 제목·목표만 (모바일 결과 길이 줄이기)
   if (m.main) return `<article class="mission main">${head}${body}</article>`;
   return `<details class="mission mfold"><summary>${head}<p class="mgoal-s">${h(m.goal)} · <span class="more">자세히</span></p></summary>${body}</details>`;
 }
@@ -816,22 +819,22 @@ function icsFile(d, { title = "HBTI 30일 뒤 다시 해 보기", desc = "내 �
   return { ics, gcal: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${s}/${e}&details=${encodeURIComponent(desc + " " + url)}${rec}` };
 }
 
-/** 매일 밤 9시 미션 체크 알림 (이달 남은 날만큼 반복) */
+/** 매일 밤 9시 할 일 체크 알림 (이달 남은 날만큼 반복) */
 function missionReminder(t) {
   const d = new Date();
   d.setHours(21, 0, 0, 0);
   if (d.getTime() < Date.now()) d.setDate(d.getDate() + 1);
   const left = Math.max(1, 30 - Math.min(t.day, 30) + 1);
   const list = t.missions.map((m, i) => `${i + 1}. ${m.title}`).join("\n");
-  return icsFile(d, { title: "HBTI 오늘의 미션 체크", desc: `오늘 미션을 했나요? 체크하고 연속 기록을 이어 가세요.\n${list}\n`, rrule: `FREQ=DAILY;COUNT=${left}`, minutes: 10 });
+  return icsFile(d, { title: "HBTI 오늘의 할 일 체크", desc: `오늘 할 일을 했나요? 체크하고 연속 기록을 이어 가세요.\n${list}\n`, rrule: `FREQ=DAILY;COUNT=${left}`, minutes: 10 });
 }
 
 const SEASON = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
-// 첫 화면은 '유형 → 핵심 발견 → 상담 권유 → 미션'만. 나머지는 접어 둔다 (모바일 결과 길이 줄이기)
+// 첫 화면은 '유형 → 핵심 발견 → 상담 권유 → 할 일'만. 나머지는 접어 둔다 (모바일 결과 길이 줄이기)
 const FOLD = new Set(["timeline", "focus", "domains", "lifestage", "screenings", "pattern", "strengths", "improvements", "dashboard_lite", "supplements"]);
 const TAIL = new Set(["share", "retest", "feedback"]);
 const FOLD_NAME = { timeline: "하루 일정", focus: "관심사", domains: "영역별", lifestage: "나이대", screenings: "검진", strengths: "잘하는 점", supplements: "영양제" };
-const NAV = { type: "유형", peers: "또래", missions: "미션", timeline: "하루", focus: "관심사", domains: "리포트", lifestage: "나이대", screenings: "검진", share: "공유" };
+const NAV = { type: "유형", peers: "또래", missions: "할 일", timeline: "하루", focus: "관심사", domains: "결과지", lifestage: "나이대", screenings: "검진", share: "공유" };
 
 function retestSection(r) {
   const c = E.compareResults(S.prev, r);
@@ -849,7 +852,7 @@ function retestSection(r) {
       <p>${c.codeChanged ? `유형이 바뀌었어요! <b>${h(c.fromCode)} → ${h(c.toCode)}</b>` : `유형은 <b>${h(c.toCode)}</b> 그대로예요.`}</p>
       ${c.codeChanged ? (() => {
         // 경계(40~60점) 근처에 있던 글자는 습관이 그대로여도 바뀔 수 있다 (가상 인물 재검사 시뮬레이션: 경계 글자 바뀜 25~56%)
-        const K = ["clock", "rhythm", "move", "fuel"];
+        const K = E.AXES;
         const [lo, hi] = D.core.border;
         const changed = K.filter((k, i) => c.fromCode[i] !== c.toCode[i]);
         const soft = changed.filter((k) => S.prev.axes && S.prev.axes[k] >= lo && S.prev.axes[k] <= hi);
@@ -860,7 +863,7 @@ function retestSection(r) {
     const d = v.to - v.from;
     return `<div><span>${h(D.core.axes[k].name)}</span><b>${v.from} → ${v.to}</b>${d < 0 ? `<em class="muted">이번 달엔 여기가 흔들렸어요</em>` : ""}</div>`;
   }).join("")}</div>
-      ${rate !== null ? `<p class="muted">지난달 미션 달성률 ${rate}%</p>` : ""}
+      ${rate !== null ? `<p class="muted">지난달 할 일 달성률 ${rate}%</p>` : ""}
       ${c.seasonChanged ? `<p class="muted">계절이 바뀌었어요(${h(SEASON[c.fromSeason])} → ${h(SEASON[c.toSeason])}). 햇빛과 활동량도 계절에 맞춰 다시 봤어요.</p>` : ""}
     </section>`;
 }
@@ -872,8 +875,8 @@ function reportHead(r) {
   return `
     <section class="report-head">
       <div>
-        <h1>나의 건강 리포트</h1>
-        <p class="rh-date">${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 · ${r.deep ? "전체 리포트" : "핵심 질문"}</p>
+        <h1>나의 건강 결과지</h1>
+        <p class="rh-date">${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 · ${r.deep ? "전체 결과지" : "핵심 질문"}</p>
       </div>
       <div class="rh-chips">
         <span class="chip-s mono">${h(no)}</span>
@@ -932,11 +935,12 @@ function drawResult() {
   const parts = {
     type: `
       <section class="card type-card">
-        <div class="eyebrow">나의 건강 행동 유형${r.deep ? " · 전체 리포트" : ""}</div>
+        <div class="eyebrow">나의 건강 행동 유형${r.deep ? " · 전체 결과지" : ""}</div>
         <div class="code">${h(r.code)}</div>
         <h2>${h(t.nickname)}</h2>
         <p>${h(t.desc)}</p>
-        <div class="axes">${["clock", "rhythm", "move", "fuel"].map((k) => axisRow(k, r.axes[k], r.border[k], vs?.axes[k])).join("")}</div>
+        ${r.facts.chrono_label ? `<p class="chrono-badge">${r.facts.chrono === "L" ? "🐦" : "🦉"} 몸 시계: <b>${h(r.facts.chrono_label)}</b> <span class="muted small">(글자와 상관없이 타고난 리듬이에요)</span></p>` : ""}
+        <div class="axes">${E.AXES.map((k) => axisRow(k, r.axes[k], r.border[k], vs?.axes[k])).join("")}</div>
         ${vs ? `<p class="legend"><span class="dot-s me"></span>나 <span class="dot-s friend"></span>친구(${h(vs.code)})</p>` : ""}
         ${battery(r.recovery)}
         ${r.shiftNote ? `<p class="shift-note">${h(r.shiftNote)}</p>` : ""}
@@ -956,7 +960,7 @@ function drawResult() {
       <section class="card dashboard">
         <div class="eyebrow">영역별 점수</div>
         ${domainBars(r.domains, true)}
-        <p class="muted small">전체 리포트를 받으면 6개 영역과 생활 습관 점수를 모두 볼 수 있어요.</p>
+        <p class="muted small">전체 결과지를 받으면 6개 영역과 생활 습관 점수를 모두 볼 수 있어요.</p>
       </section>`,
     top: r.top.length ? `
       <section class="block">
@@ -976,38 +980,38 @@ function drawResult() {
     missions: `
       <section class="block missions">
         <div class="keyword"><span class="eyebrow">${MISSION_MONTH()}의 키워드</span><b>${h(D.modules.keywords[r.missions[0].domain] || r.missions[0].title)}</b></div>
-        <h2 class="sec">${MISSION_MONTH()}의 미션 ${r.missions.length}가지</h2>
+        <h2 class="sec">${MISSION_MONTH()}의 할 일 ${r.missions.length}가지</h2>
         <div class="balance" aria-label="이달의 균형">${Object.entries(D.modules.pillars).map(([k, p]) => {
           const n = r.missions.filter((m) => pillarOf(m.domain) === k).length;
           return `<span class="bal${n ? "" : " zero"}">${p.icon} ${h(p.name)} <b>${n}</b></span>`;
         }).join("")}</div>
-        <p class="muted">효과가 가장 클 행동만 골랐어요. <b>1주차엔 핵심 미션 하나만</b>, 한 주에 하나씩 더해요. 못 한 날이 있어도 다음 날 다시 하면 돼요.</p>
+        <p class="muted">효과가 가장 클 행동만 골랐어요. <b>1주차엔 핵심 할 일 하나만</b>, 한 주에 하나씩 더해요. 못 한 날이 있어도 다음 날 다시 하면 돼요.</p>
         ${r.missions.map(missionCard).join("")}
         ${r.plan.food ? `<details class="pair"><summary class="eyebrow">덤: 음식 하나 더하고, 하나 줄이기</summary>
           <div class="pair-row">${recCard(r.plan.food.add, "더하기")}${recCard(r.plan.food.reduce, "줄이기")}</div></details>` : ""}
         ${r.plan.next?.length ? `<details class="nextsteps"><summary>여유가 되면, 다음 단계 ${r.plan.next.length}가지</summary>${r.plan.next.map((x) => recCard(x)).join("")}</details>` : ""}
         <div class="card cta-inline">
-          <p><b>내일부터 체크해 보세요.</b> 다시 들어오면 첫 화면에 '오늘의 미션'이 떠요.</p>
+          <p><b>내일부터 체크해 보세요.</b> 다시 들어오면 첫 화면에 '오늘의 할 일'이 떠요.</p>
         </div>
       </section>`,
     timeline: `
       <section class="block">
         <h2 class="sec">나의 하루 시간표</h2>
-        <p class="muted">내가 일어나고 잠드는 시각에 맞춰 미션을 하루에 넣어 뒀어요.</p>
+        <p class="muted">내가 일어나고 잠드는 시각에 맞춰 할 일을 하루에 넣어 뒀어요.</p>
         <ol class="timeline">${r.timeline.map((x) => `<li class="${x.kind}"><time>${h(x.time)}</time><span>${h(x.label)}</span></li>`).join("")}</ol>
       </section>`,
     domains: `
       <section class="block">
-        <h2 class="sec">영역별 리포트</h2>
+        <h2 class="sec">영역별 결과지</h2>
         ${r.domainDetails.map((d) => domainSection(d, lowest && d.id === lowest.id)).join("")}
       </section>`,
     focus: `
       <section class="block">
-        <h2 class="sec">관심사 리포트</h2>
+        <h2 class="sec">관심사 결과지</h2>
         ${(r.focusDetails || []).map((d) => `
           <article class="card focus">
             <div class="eyebrow">${icon(d.id)}관심사: ${h(d.name)}</div>
-            ${d.findings.length ? d.findings.map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("") : `<p>지금 습관으로 잘하고 있어요. 아래 영역별 리포트도 확인해 보세요.</p>`}
+            ${d.findings.length ? d.findings.map((x) => `<div class="finding"><b>${h(x.title)}</b><p>${h(x.text)}</p>${why(x.source, x.grade)}</div>`).join("") : `<p>지금 습관으로 잘하고 있어요. 아래 영역별 결과지도 확인해 보세요.</p>`}
             ${d.actions.length ? `<h4>추천 행동</h4>${d.actions.map((a) => `<div class="finding"><b>${h(a.title)}</b><p>${h(a.action)}</p>${why(a.source, a.grade, "action")}</div>`).join("")}` : ""}
           </article>`).join("")}
       </section>`,
@@ -1053,8 +1057,8 @@ function drawResult() {
     deep: `
       <section class="card cta">
         <div class="eyebrow">2단계 · 더 정확하게</div>
-        <h3>전체 리포트 받기 <span class="muted">· 10분쯤</span></h3>
-        <p class="muted">수면, 활동·체력, 영양, 마음, 음주·흡연, 몸 상태까지 6개 영역을 보고 미션을 최대 5개로 늘려 드려요. 건강검진 수치도 해석해 드려요.</p>
+        <h3>전체 결과지 받기 <span class="muted">· 10분쯤</span></h3>
+        <p class="muted">수면, 활동·체력, 영양, 마음, 음주·흡연, 몸 상태까지 6개 영역을 보고 할 일을 최대 5개로 늘려 드려요. 건강검진 수치도 해석해 드려요.</p>
         <button class="btn primary" id="deep">이어서 하기</button>
       </section>`,
     share: `
@@ -1094,7 +1098,7 @@ function drawResult() {
   };
 
   render(`
-    ${S.justDeep ? `<p class="toast">전체 리포트를 반영했어요. 미션도 다시 골랐어요.</p>` : ""}
+    ${S.justDeep ? `<p class="toast">전체 결과지를 반영했어요. 할 일도 다시 골랐어요.</p>` : ""}
     ${reportHead(r)}
     ${retestSection(r)}
     <nav class="rnav" aria-label="결과 바로가기">${r.sections.filter((s) => NAV[s] && parts[s]).map((s) => `<a href="#sec-${s}" data-nav="${s}">${NAV[s]}</a>`).join("")}</nav>
@@ -1107,7 +1111,7 @@ function drawResult() {
         const folded = rest.filter((s) => FOLD.has(s) && parts[s]);
         const head = rest.filter((s) => !TAIL.has(s) && !FOLD.has(s));
         return head.map(sec).join("")
-          + (folded.length ? `<div class="fold" id="fold"><button class="btn ghost fold-btn" id="unfold" aria-expanded="false" aria-controls="fold-body">📖 자세한 리포트 펼치기 <small>${folded.map((s) => FOLD_NAME[s]).filter(Boolean).join(" · ")}</small></button><div class="fold-body" id="fold-body" hidden>${folded.map(sec).join("")}</div></div>` : "")
+          + (folded.length ? `<div class="fold" id="fold"><button class="btn ghost fold-btn" id="unfold" aria-expanded="false" aria-controls="fold-body">📖 자세한 결과지 펼치기 <small>${folded.map((s) => FOLD_NAME[s]).filter(Boolean).join(" · ")}</small></button><div class="fold-body" id="fold-body" hidden>${folded.map(sec).join("")}</div></div>` : "")
           + tail.map(sec).join("");
       })()}</div>
     </div>
@@ -1115,7 +1119,7 @@ function drawResult() {
       <p><b>${h(D.safety.disclaimer)}</b></p>
       <p class="fine">근거 등급 · A ${h(D.recs.grades.A)} · B ${h(D.recs.grades.B)} · C ${h(D.recs.grades.C)}<br>'근거'는 그 사실이 맞다는 근거, '효과 근거'는 그 행동이 효과가 있다는 근거예요.</p>
       <div class="row no-print">
-        <button class="btn ghost small" id="print">리포트 PDF로 저장</button>
+        <button class="btn ghost small" id="print">결과지 PDF로 저장</button>
         <button class="btn ghost small" id="home">처음으로</button>
         <button class="btn ghost small" id="wipe">이 기기에서 기록 지우기</button>
       </div>
@@ -1152,7 +1156,7 @@ function bindResult() {
     track("hbti_nav", { to: e.currentTarget.dataset.nav });
     reveal(document.getElementById("sec-" + e.currentTarget.dataset.nav));
   });
-  // 영역 카드 → 그 영역 상세로. 핵심 질문만 한 경우엔 상세가 없으니 '전체 리포트 받기'로
+  // 영역 카드 → 그 영역 상세로. 핵심 질문만 한 경우엔 상세가 없으니 '전체 결과지 받기'로
   trackSectionViews();
   const gotoDomain = (id) => reveal(document.getElementById("dom-" + id) || document.getElementById("sec-deep"));
   on("[data-goto]", "click", (e) => gotoDomain(e.currentTarget.dataset.goto));
@@ -1187,7 +1191,7 @@ function bindResult() {
 }
 
 function wipeLocal() {
-  if (!confirm("이 기기에 저장된 결과와 미션 기록을 모두 지울까요? 되돌릴 수 없어요.")) return;
+  if (!confirm("이 기기에 저장된 결과와 할 일 기록을 모두 지울까요? 되돌릴 수 없어요.")) return;
   try { [HISTORY_KEY, MISSION_KEY, PID_KEY].forEach((k) => localStorage.removeItem(k)); } catch { /* 무시 */ }
   S.result = null; S.prev = null; S.answers = {}; S.mode = "intro";
   track("hbti_wipe");
@@ -1225,7 +1229,7 @@ async function shareCard(r) {
   x.fillStyle = "#e9e2d8"; x.font = `400 44px ${font}`;
   let y = wrapText(x, r.type.desc, W / 2, 760, 860, 64);
   y = Math.max(y + 40, 920);
-  for (const k of ["clock", "rhythm", "move", "fuel"]) {
+  for (const k of E.AXES) {
     const ax = D.core.axes[k];
     const s = r.axes[k];
     x.textAlign = "left"; x.fillStyle = "#ffffff"; x.font = `700 44px ${font}`;
@@ -1295,12 +1299,12 @@ function bindEmpty() {
 function drawReportEmpty() {
   const last = store.get(HISTORY_KEY, []).at(-1);
   if (!last) {
-    return render(pageHead("나의 건강 리포트") + emptyState("📋", "아직 리포트가 없어요", "질문에 답하면 유형, 영역별 점수, 이달의 미션이 담긴 리포트를 만들어 드려요."), bindEmpty);
+    return render(pageHead("나의 건강 결과지") + emptyState("📋", "아직 결과지가 없어요", "질문에 답하면 유형, 영역별 점수, 이달의 할 일이 담긴 결과지를 만들어 드려요."), bindEmpty);
   }
   const t = D.types.types[last.code];
   const d = new Date(last.date);
   render(`
-    ${pageHead("나의 건강 리포트", `마지막 검사 ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`)}
+    ${pageHead("나의 건강 결과지", `마지막 검사 ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`)}
     <section class="card type-card">
       <div class="eyebrow">지난 결과</div>
       <div class="code">${h(last.code)}</div>
@@ -1308,29 +1312,29 @@ function drawReportEmpty() {
       <p>${h(t?.desc || "")}</p>
       ${typeof last.recovery === "number" ? battery(last.recovery) : ""}
     </section>
-    <p class="muted small">답한 내용은 이 기기에 남기지 않아요. 다시 하면 새 리포트를 받고, 지난 결과와 비교해 드려요.</p>
+    <p class="muted small">답한 내용은 이 기기에 남기지 않아요. 다시 하면 새 결과지를 받고, 지난 결과와 비교해 드려요.</p>
     <button class="btn primary big" id="go-start">다시 하기</button>`, bindEmpty);
 }
 
 function drawMissions() {
   const t = missionTracker();
   if (!t) {
-    return render(pageHead("이달의 미션") + emptyState("🎯", "아직 미션이 없어요", "검사를 마치면 나에게 효과가 가장 큰 행동 3~5개를 이달의 미션으로 드려요."), bindEmpty);
+    return render(pageHead("이달의 할 일") + emptyState("🎯", "아직 할 일이 없어요", "검사를 마치면 나에게 효과가 가장 큰 행동 3~5개를 이달의 할 일로 드려요."), bindEmpty);
   }
   const counts = {};
   for (const ids of Object.values(t.checks)) for (const id of ids) counts[id] = (counts[id] || 0) + 1;
   render(`
-    ${pageHead(`${t.month || MISSION_MONTH(t.start)}의 미션`, `${Math.min(t.day, 30)}일째 · 한 주에 하나씩 열려요`)}
+    ${pageHead(`${t.month || MISSION_MONTH(t.start)}의 할 일`, `${Math.min(t.day, 30)}일째 · 한 주에 하나씩 열려요`)}
     ${trackerCard(t)}
     <section class="block">
-      <h2 class="sec">미션별 기록</h2>
+      <h2 class="sec">할 일별 기록</h2>
       ${t.missions.map((m, i) => {
         const locked = (m.startDay || 1) > t.day;
         const days = Math.max(1, Math.min(t.day, 30) - (m.startDay || 1) + 1);
         const n = counts[m.id] || 0;
         const pct = locked ? 0 : Math.min(100, Math.round((n / days) * 100));
         return `<article class="mission${i === 0 ? " main" : ""}${locked ? " locked-m" : ""}">
-          <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${i === 0 ? "핵심 미션" : `미션 ${i + 1}`} · ${locked ? `${(m.startDay || 1) - t.day}일 뒤 시작` : `${n}번 체크`}</div><h3>${h(m.title)}</h3></div></div>
+          <div class="mhead"><span class="mno">${i + 1}</span><div><div class="eyebrow">${i === 0 ? "핵심 할 일" : `할 일 ${i + 1}`} · ${locked ? `${(m.startDay || 1) - t.day}일 뒤 시작` : `${n}번 체크`}</div><h3>${h(m.title)}</h3></div></div>
           ${m.cue ? `<p class="mcue"><b>언제</b> ${h(m.cue)}</p>` : ""}
           <p class="mgoal"><b>목표</b> ${h(m.goal)}</p>
           <div class="meter" role="img" aria-label="${h(m.title)} 달성률 ${pct}%"><div style="width:${pct}%"></div></div>
@@ -1386,14 +1390,14 @@ function drawSettings() {
     ${pageHead("설정")}
     <section class="card setting">
       <h3>🔒 내 기록</h3>
-      <p class="muted">결과 요약과 미션 기록은 이 기기의 브라우저에만 저장돼요. 저장에 동의한 경우에만 이름·연락처 없이 무작위 번호로 서버에 저장해요.</p>
+      <p class="muted">결과 요약과 할 일 기록은 이 기기의 브라우저에만 저장돼요. 저장에 동의한 경우에만 이름·연락처 없이 무작위 번호로 서버에 저장해요.</p>
       <div class="row"><button class="btn ghost" id="wipe">이 기기에서 기록 지우기</button>
       ${hasPid ? `<button class="btn ghost" id="erase">서버 응답도 삭제 요청</button>` : ""}</div>
       <p class="muted small"><a href="privacy.html">개인정보 처리방침</a></p>
     </section>
     <section class="card setting">
       <h3>📦 기록 옮기기</h3>
-      <p class="muted">폰을 바꾸거나 브라우저 기록을 지우면 미션 기록이 사라져요. 백업 코드를 메모해 두면 다른 기기에서 그대로 불러올 수 있어요.</p>
+      <p class="muted">폰을 바꾸거나 브라우저 기록을 지우면 할 일 기록이 사라져요. 백업 코드를 메모해 두면 다른 기기에서 그대로 불러올 수 있어요.</p>
       <div class="row"><button class="btn ghost" id="backup">백업 코드 복사</button><button class="btn ghost" id="restore">백업 코드 붙여넣기</button></div>
     </section>
     <section class="card setting">
@@ -1527,7 +1531,7 @@ async function boot() {
   const qs = new URLSearchParams(location.search);
   S.vs = E.parseVs(qs.get("vs"));
   const from = qs.get("from");
-  if (from && /^[LO][SW][MC][BG]$/.test(from)) track("hbti_from_type_page", { type: from, invited: S.vs ? 1 : 0 });
+  if (from && D.types.types[from]) track("hbti_from_type_page", { type: from, invited: S.vs ? 1 : 0 });
   document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => goTab(b.dataset.tab)));
   document.addEventListener("pointerdown", (e) => {
     const r = document.documentElement;

@@ -70,7 +70,7 @@ async function answerCard(p, qid, v, log) {
   await p.waitForTimeout(150);
 }
 
-export async function runPersona(browser, base, P, deep, width = 390, { reloadAt = [], keepText = false } = {}) {
+export async function runPersona(browser, base, P, deep, width = 390, { reloadAt = [], keepText = false, shots = null } = {}) {
   const ans = answerAs(P, data, { deep, noiseSeed: 1, now: new Date() });
   const expect = E.buildResult(ans, data, new Date());
   const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor: 1 });
@@ -92,8 +92,11 @@ export async function runPersona(browser, base, P, deep, width = 390, { reloadAt
     if (await page.$(".analyzing")) { await page.waitForTimeout(400); continue; }
     const tryClick = async (sel) => { try { await page.locator(sel).first().click({ timeout: 3000 }); return true; } catch { return false; } };
     if (await page.$("#finish")) { await tryClick("#finish"); continue; }
-    if (await page.$("#quick")) { await tryClick(deep ? "#deep" : "#quick"); continue; }
-    if (await page.$("#go")) { await tryClick("#go"); continue; }
+    if (await page.$("#quick")) { if (shots) await page.screenshot({ path: `${shots}/checkpoint.png` }); await tryClick(deep ? "#deep" : "#quick"); continue; }
+    if (await page.$("#go")) {
+      if (shots && await page.$(".reveal-code")) { await page.waitForTimeout(900); await page.screenshot({ path: `${shots}/reveal-${(await page.locator(".code-reveal span:not(.hidden-slot)").count())}.png` }); }
+      await tryClick("#go"); continue;
+    }
     if (await page.$("#next:not([disabled])")) { await tryClick("#next:not([disabled])"); continue; }
     const card = await page.$(".qitem:not(.done)");
     if (!card) continue;
@@ -117,6 +120,7 @@ export async function runPersona(browser, base, P, deep, width = 390, { reloadAt
   }
   await page.waitForSelector(".type-card", { timeout: 15000 }).catch(() => errs.push("no result"));
   await page.waitForTimeout(500);
+  if (shots) await page.locator(".type-card").screenshot({ path: `${shots}/result-type.png` }).catch(() => {});
   const ui = await page.evaluate(() => ({
     code: document.querySelector(".type-card .code, .type-card [data-code], .type-card h1")?.textContent || "",
     missions: [...document.querySelectorAll("#sec-missions .mission h3")].map((e) => e.textContent.trim()),
