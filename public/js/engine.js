@@ -158,9 +158,9 @@ export function pruneAnswers(answers, data) {
 /* ---------- 분석 ---------- */
 
 const JETLAG = [
-  [1.5, "서울↔베이징"],
-  [2.5, "서울↔방콕"],
-  [Infinity, "서울↔뉴델리"]
+  [1.5, "베이징"],
+  [2.5, "방콕"],
+  [Infinity, "뉴델리"]
 ];
 
 function sjlBioScore(sjl, cut) {

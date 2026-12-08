@@ -149,7 +149,7 @@ function savePlan(t) {
   store.set(PLAN_KEY, rest);
 }
 
-const CHECK_LABEL = [["2", "다 했어요"], ["1", "반쯤"], ["0", "못 했어요"]];
+const CHECK_LABEL = [["2", "다 했어요"], ["1", "반만 했어요"], ["0", "못 했어요"]];
 
 /** 이번 주 체크 카드 (홈·플랜 화면 공용) */
 function weekCard(t) {
@@ -184,7 +184,7 @@ function weekCard(t) {
       </div>
       ${t.months.filter((m) => !act.includes(m)).map((m) => `<p class="muted small">🔒 ${m.month}개월 차 습관은 ${(m.month - 1) * 4 + 1}주차에 열려요</p>`).join("")}
       <p class="muted small">지금까지 달성률 ${rate}%</p>
-      ${checkpoint ? `<div class="card cta-inline"><p><b>${checkpoint === "final" ? "12주가 지났어요. 최종 재검사로 점수를 확인해요." : `${t.week - 1}주가 지났어요. 5분 중간 점검으로 점수를 확인해 봐요.`}</b></p><button class="btn primary" id="recheck">${checkpoint === "final" ? "최종 재검사 하기" : "중간 점검 하기"}</button></div>` : ""}
+      ${checkpoint ? `<div class="card cta-inline"><p><b>${checkpoint === "final" ? "12주를 다 채웠어요! 최종 재검사로 얼마나 올랐는지 확인해 봐요." : `${t.week - 1}주가 지났어요. 5분 중간 점검으로 지금 점수를 확인해 봐요.`}</b></p><button class="btn primary" id="recheck">${checkpoint === "final" ? "최종 재검사 하기" : "중간 점검 하기"}</button></div>` : ""}
     </section>`;
 }
 
@@ -239,32 +239,32 @@ function drawIntro() {
       <div class="eyebrow">5분 바이오해킹 검사</div>
       <h1>HBTI</h1>
       <p class="sub">건강 습관 점수 · 16가지 유형 · 3개월 플랜</p>
-      <p class="lead"><b>내 몸 데이터를 읽고, 3개월 뒤 점수를 올려요</b><br>잠·움직임·식사·마음 습관을 100점 만점으로 매기고, 점수를 가장 많이 올릴 습관을 한 달에 하나씩 골라 드려요.</p>
+      <p class="lead"><b>내 습관을 숫자로 보고, 3개월 뒤 점수를 올려요</b><br>잠·움직임·식사·마음 습관을 100점 만점으로 매겨요. 그리고 점수를 가장 많이 올릴 습관을 한 달에 하나씩 골라 드려요.</p>
       <div class="pillars">${E.CONCERNS.map((c) => `<span class="pillar"><i aria-hidden="true">${CONCERN_ICON[c]}</i>${h(tagName(c))}</span>`).join("")}</div>
-      <p class="muted small">요즘 신경 쓰이는 컨디션에 맞춰 습관을 골라요</p>
+      <p class="muted small">요즘 신경 쓰이는 컨디션에 맞춰 습관을 골라 드려요</p>
     </section>
     ${t ? weekCard(t) : ""}
     ${draft ? `<section class="card resume">
-      <div class="eyebrow">하던 검사가 있어요</div>
-      <h3>${Object.keys(draft.answers).length}개 답한 곳부터 이어서 할까요?</h3>
+      <div class="eyebrow">하다 만 검사가 있어요</div>
+      <h3>${Object.keys(draft.answers).length}개까지 답했어요. 이어서 할까요?</h3>
       <button class="btn primary" id="resume">이어서 하기</button>
     </section>` : ""}
     <button class="btn ${draft || t ? "ghost" : "primary"} big" id="start">${draft ? "처음부터 다시" : t ? "다시 검사하기" : last ? "다시 하기" : "시작하기"}</button>
-    <p class="muted center small">질문 30개쯤 · 5분 · 무료</p>
+    <p class="muted center small">질문 30개 남짓 · 5분 · 무료</p>
     <ol class="steps">
-      <li class="step s1"><span class="step-no">1</span><b>재기</b><p>잠, 움직임, 식사, 마음 습관을 5분 동안 짚어 봐요.</p></li>
-      <li class="step s2"><span class="step-no">2</span><b>읽기</b><p>건강 습관 점수(100점 만점)와 16가지 유형 중 내 유형이 나와요.</p></li>
-      <li class="step s3"><span class="step-no">3</span><b>바꾸기</b><p>3개월 동안 한 달에 습관 하나. 지키면 몇 점 오르는지까지 알려 드려요.</p></li>
+      <li class="step s1"><span class="step-no">1</span><b>답하기</b><p>잠, 움직임, 식사, 마음 습관을 5분 동안 짚어 봐요.</p></li>
+      <li class="step s2"><span class="step-no">2</span><b>확인하기</b><p>건강 습관 점수(100점 만점)와 16가지 중 내 유형이 나와요.</p></li>
+      <li class="step s3"><span class="step-no">3</span><b>바꾸기</b><p>3개월 동안 한 달에 습관 하나씩. 지키면 몇 점 오르는지도 알려 드려요.</p></li>
     </ol>
     <section class="card about-bh">
       <div class="eyebrow">바이오해킹이 뭐예요?</div>
-      <p>내 몸의 데이터를 보고, 과학적으로 효과가 확인된 습관을 골라 컨디션을 끌어올리는 방법이에요. 비싼 장비 없이도 잠, 빛, 움직임, 식사 시간만 바꿔서 피로와 브레인포그를 줄일 수 있어요.</p>
+      <p>내 몸과 습관을 숫자로 확인하고, 연구로 효과가 확인된 습관을 골라 컨디션을 끌어올리는 방법이에요. 비싼 장비가 없어도 잠, 햇빛, 움직임, 식사 시간만 바꿔서 피로와 브레인포그를 줄일 수 있어요.</p>
     </section>
     <section class="samples" aria-label="유형 예시">
       <div class="eyebrow center">나는 어떤 유형일까?</div>
       <div class="sample-row">${SAMPLE_TYPES.map((c) => `<div class="sample"><b>${h(c)}</b><span>${h(D.types.types[c].nickname)}</span></div>`).join("")}</div>
     </section>
-    ${last && !t && daysSince(last.date) >= 7 ? `<p class="muted center small">지난 점수는 <b>${h(last.score)}점</b>, ${daysSince(last.date)}일 전이에요. 다시 하면 달라진 점을 보여 드려요.</p>` : ""}
+    ${last && !t && daysSince(last.date) >= 7 ? `<p class="muted center small">${daysSince(last.date)}일 전 점수는 <b>${h(last.score)}점</b>이었어요. 다시 하면 무엇이 달라졌는지 보여 드려요.</p>` : ""}
     <p class="note center">${h(D.safety.state_note)}</p>
     <p class="fine center">${h(D.safety.disclaimer)}</p>
     ${last || t ? `<p class="center"><button class="linkish" id="wipe">이 기기에서 기록 지우기</button></p>` : ""}
@@ -296,18 +296,18 @@ function qCard(q, idx, activeId) {
     body = `<div class="${rich ? "cards" : "pills"}">${q.options.map((o) => `<button class="${rich ? "pick" : "pill"}${sel.includes(o.value) ? " on" : ""}" data-multi="${h(q.id)}" data-mv="${h(o.value)}" data-excl="${o.exclusive ? 1 : 0}" aria-pressed="${sel.includes(o.value)}">
         ${rich ? `<span class="pick-box" aria-hidden="true">${sel.includes(o.value) ? "✓" : ""}</span>${em(o)}<span class="pick-text"><b>${h(o.label)}</b>${o.desc ? `<small>${h(o.desc)}</small>` : ""}</span>`
         : `${sel.includes(o.value) ? "✓ " : em(o)}${h(o.label)}`}</button>`).join("")}</div>
-      <div class="inline" style="margin-top:8px"><button class="pill ok${isDone ? " on" : ""}" data-multiok="${h(q.id)}">${isDone ? "✓ 확인됨" : "선택 완료"}</button></div>`;
+      <div class="inline" style="margin-top:8px"><button class="pill ok${isDone ? " on" : ""}" data-multiok="${h(q.id)}">${isDone ? "✓ 골랐어요" : "다 골랐어요"}</button></div>`;
   } else if (q.type === "time") {
     const opts = E.timeOptions(q.range[0], q.range[1]);
     const cur = typeof v === "number" ? v : E.parseTime(q.default);
     body = `<div class="inline">
       <select class="timesel" data-time="${h(q.id)}" aria-label="${h(q.prompt)}">${opts.map((t) => `<option value="${t}"${t === cur ? " selected" : ""}>${E.fmtKo(t)}</option>`).join("")}</select>
-      <button class="pill ok${isDone ? " on" : ""}" data-timeok="${h(q.id)}">${isDone ? "✓ 확인됨" : "이 시각이에요"}</button>
+      <button class="pill ok${isDone ? " on" : ""}" data-timeok="${h(q.id)}">${isDone ? "✓ 맞아요" : "이 시각이에요"}</button>
     </div>`;
   }
   return `<article class="${cls}" id="q-${h(q.id)}" data-qid="${h(q.id)}">
     <div class="qnum">${idx + 1}</div>
-    <div class="qbody"><h3 class="qtext">${h(q.prompt)}${q.type === "multi" ? ` <span class="multi-tag">여러 개 OK</span>` : ""}</h3>${hint}${body}</div>
+    <div class="qbody"><h3 class="qtext">${h(q.prompt)}${q.type === "multi" ? ` <span class="multi-tag">여러 개 선택</span>` : ""}</h3>${hint}${body}</div>
   </article>`;
 }
 
@@ -422,7 +422,7 @@ function drawInterlude() {
     const sp = E.splits(a.axes, D)[prev.letter];
     track("hbti_reveal", { letters: shown });
     teaser = `<section class="card reveal-code">
-      <div class="eyebrow">나의 유형이 드러나는 중</div>
+      <div class="eyebrow">내 유형이 하나씩 공개되는 중</div>
       <div class="code-reveal">${L.map((c, i) => i < shown ? `<span style="--i:${i}">${h(c)}</span>` : `<span class="hidden-slot" aria-label="아직 비공개">?</span>`).join("")}</div>
       ${sp ? `<p class="center"><b>${h(sp.letter)}</b> ${h(ax.labels[ax.letters.indexOf(sp.letter)])} ${sp.pct}%</p>` : ""}
       <p class="muted center">${shown < 4 ? `다음 글자는 ${h(D.core.axes[E.AXES[shown]].name)} 챕터에서 나와요.` : "네 글자가 모두 나왔어요!"}</p>
@@ -431,10 +431,10 @@ function drawInterlude() {
   if (prev?.id === "bio") {
     const f = E.analyze(S.answers, D).facts;
     const bits = [];
-    if (f.concerns.length) bits.push(`<p>고른 컨디션: <b>${f.concerns.map(tagName).join(" · ")}</b><br><span class="muted">여기에 잘 듣는 습관부터 골라 드릴게요.</span></p>`);
-    if (f.SJL >= 1) bits.push(`<p>평일과 쉬는 날, 잠의 한가운데가 <b>${f.SJL}시간</b> 차이 나요. 매주 ${h(f.jetlag_city)}을 오가는 시차와 비슷해요.</p>`);
-    else if (typeof f.SJL === "number") bits.push(`<p>평일과 쉬는 날 잠 시각이 거의 같아요. 몸 시계가 반듯한 편이에요.</p>`);
-    if (bits.length) teaser = `<article class="insight big teaser"><div class="eyebrow">첫 번째 데이터</div>${bits.join("")}</article>`;
+    if (f.concerns.length) bits.push(`<p>고른 컨디션: <b>${f.concerns.map(tagName).join(" · ")}</b><br><span class="muted">여기에 맞는 습관부터 골라 드릴게요.</span></p>`);
+    if (f.SJL >= 1) bits.push(`<p>평일과 쉬는 날의 잠자는 시간대가 <b>${f.SJL}시간</b> 어긋나 있어요. 주말마다 서울에서 ${h(f.jetlag_city)}까지 비행기를 타는 것과 같은 시차예요.</p>`);
+    else if (typeof f.SJL === "number") bits.push(`<p>평일과 쉬는 날 잠 시각이 거의 같아요. 생체 리듬이 안정적인 편이에요.</p>`);
+    if (bits.length) teaser = `<article class="insight big teaser"><div class="eyebrow">첫 번째 발견</div>${bits.join("")}</article>`;
   }
   const cheers = ["좋아요, 계속 가 볼까요?", "잘하고 있어요!", "절반 넘게 왔어요!", "거의 다 왔어요!"];
   const cheer = pct >= 85 ? cheers[3] : pct >= 50 ? cheers[2] : pct >= 25 ? cheers[1] : cheers[0];
@@ -449,7 +449,7 @@ function drawInterlude() {
         <p class="muted">${h(ch.subtitle)}</p>
         <p class="small muted mono">질문 ${qs.length}개 · 1분쯤</p>
         ${ch.did ? `<div class="dyk"><span class="eyebrow">알고 있었나요?</span><p>${h(ch.did.text)}</p><small>${h(ch.did.source)}</small></div>` : ""}
-        <button class="btn primary big" id="go">시작</button>
+        <button class="btn primary big" id="go">시작하기</button>
       </div>
     </section>`, () => {
     on("#go", "click", () => { S.mode = "chapter"; draw(); });
@@ -466,7 +466,7 @@ function drawConsent() {
       <label class="consent">
         <input type="checkbox" id="consent" ${S.consent ? "checked" : ""}>
         <span><b>(선택) 응답 저장에 동의해요</b><br>
-        잠·운동·식사·스트레스 응답은 법으로 보호하는 <b>민감정보</b>예요. 동의하면 이름이나 연락처 없이 무작위 번호로만 저장하고, 서비스를 더 좋게 만드는 데만 써요. 동의하지 않아도 결과는 똑같이 볼 수 있어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></span>
+        잠·운동·식사·스트레스 응답은 법으로 보호받는 <b>민감정보</b>예요. 동의하면 이름이나 연락처 없이 무작위 번호로만 저장하고, 서비스를 더 좋게 만드는 데만 써요. 동의하지 않아도 결과는 똑같이 볼 수 있어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></span>
       </label>
       <button class="btn primary big" id="finish">결과 보기</button>
     </section>`, () => {
@@ -484,7 +484,7 @@ function drawBlocked() {
   render(`
     <section class="card center">
       <div class="logo" aria-hidden="true">${LOGO}</div>
-      <h2>조금만 기다려 주세요</h2>
+      <h2>만 14세가 되면 다시 만나요</h2>
       <p>${h(D.safety.min_age_message)}</p>
       <button class="btn ghost" id="home">처음으로</button>
     </section>`, () => on("#home", "click", () => { S.mode = "intro"; S.answers = {}; draw(); }));
@@ -505,16 +505,16 @@ function showResult() {
 
 function drawAnalyzing() {
   const steps = [
-    "평일·쉬는 날 잠 시각으로 몸 시계 계산",
+    "평일·쉬는 날 잠 시각으로 생체 리듬 계산",
     "시간·활동·식습관·마음 네 영역 점수 계산",
-    "건강 습관 점수 100점 만점으로 바꾸기",
-    "16가지 유형 중 나의 유형 찾기",
-    `습관 ${Object.keys(D.habits.habits).length}가지를 하나씩 넣어 보고 3개월 뒤 점수 예측`
+    "100점 만점 건강 습관 점수 매기기",
+    "16가지 중 내 유형 찾기",
+    `습관 ${Object.keys(D.habits.habits).length}가지를 하나씩 대입해 3개월 뒤 점수 예측`
   ];
   render(`
     <section class="analyzing">
       <div class="scan" aria-hidden="true"><span></span></div>
-      <h2>데이터를 읽는 중이에요</h2>
+      <h2>답변을 분석하는 중이에요</h2>
       <ol class="an-steps">${steps.map((t, i) => `<li style="--d:${i * 0.45}s"><span class="an-dot" aria-hidden="true"></span>${h(t)}</li>`).join("")}</ol>
     </section>`);
   const ms = reduceMotion() ? 400 : 2600;
@@ -592,7 +592,7 @@ function scoreCard(r) {
   const max = D.core.score.area_max;
   return `
     <section class="card score-card">
-      <div class="eyebrow">① 얼마나 건강한 습관인지</div>
+      <div class="eyebrow">① 내 습관은 몇 점일까</div>
       <div class="score-top">
         <div class="big-score"><b class="num">${r.score}</b><small>/100</small></div>
         <div><h2>건강 습관 점수</h2>${bandChip(r.band)}</div>
@@ -610,7 +610,7 @@ function scoreCard(r) {
           <span class="area-num num"><b>−${p.points}</b></span>
         </div>`).join("")}
       </div>
-      <p class="muted small">네 영역을 25점씩 더하고, 흡연과 잦은 음주는 따로 빼요. 키·몸무게 같은 몸 수치는 넣지 않은 <b>습관</b> 점수예요.</p>
+      <p class="muted small">네 영역(25점씩)을 더하고 흡연·잦은 음주만큼 빼요. 키·몸무게 같은 몸 수치 없이 <b>습관</b>만 본 점수예요.</p>
     </section>`;
 }
 
@@ -618,7 +618,7 @@ function typeCard(r) {
   const t = r.type;
   return `
     <section class="card type-card">
-      <div class="eyebrow">② 어떤 성향인지</div>
+      <div class="eyebrow">② 나는 어떤 유형일까</div>
       <div class="code">${h(r.code)}</div>
       <div class="split-line num">${h(E.splitLine(r.axes, D))}</div>
       <h2>${h(t.nickname)}</h2>
@@ -636,7 +636,7 @@ function monthCard(m, open) {
   const head = `<div class="mhead"><span class="mno">${m.month}</span><div>
       <div class="eyebrow">${m.month}개월 차 · ${weeks} · ${AREA_ICON[m.area]} ${h(areaName(m.area))} ${tags}</div>
       <h3>${h(m.title)}</h3></div>
-      <span class="gain num">${m.gain > 0 ? `+${m.gain}점` : "지키기"}</span></div>`;
+      <span class="gain num">${m.gain > 0 ? `+${m.gain}점` : "유지"}</span></div>`;
   const body = `
       ${m.cue ? `<p class="mcue"><b>언제</b> ${h(m.cue)}</p>` : ""}
       <p class="mhow"><b>이렇게</b> ${h(m.action)}</p>
@@ -656,34 +656,34 @@ function planSection(r) {
   const left = Math.max(0, target - now);
   return `
     <section class="block plan" id="plan">
-      <div class="eyebrow">③ 3개월 뒤 더 높은 점수를 받으려면</div>
+      <div class="eyebrow">③ 3개월 뒤 점수를 올리려면</div>
       <h2 class="sec">3개월 바이오해킹 플랜</h2>
       <div class="target">
         <div class="t-now"><span>지금</span><b class="num">${now}</b></div>
         <div class="t-arrow" aria-hidden="true">→</div>
         <div class="t-goal"><span>${fmtDate(end)} 목표</span><b class="num">${Math.max(target, now)}</b></div>
       </div>
-      ${S.planKept ? `<p class="note-box">중간 점검이에요. 플랜은 ${t.week}주차 그대로 이어 가요. ${left > 0 ? `목표까지 ${left}점 남았어요.` : "벌써 목표 점수에 닿았어요!"}</p>`
-        : plan.maintain && plan.gain <= 0 ? `<p class="muted">이미 상위권 습관이에요. 지금 점수를 지키면서 컨디션을 다듬는 습관으로 골랐어요.</p>`
-        : `<p class="muted">습관 ${Object.keys(D.habits.habits).length}가지를 하나씩 넣어 보고, 내 점수를 가장 많이 올리는 순서로 골랐어요. <b>한 달에 하나씩</b> 더하고, 앞 달 습관은 이어 가요.</p>`}
+      ${S.planKept ? `<p class="note-box">중간 점검 결과예요. 플랜은 ${t.week}주차부터 그대로 이어 가요. ${left > 0 ? `목표까지 ${left}점 남았어요.` : "벌써 목표 점수를 달성했어요!"}</p>`
+        : plan.maintain && plan.gain <= 0 ? `<p class="muted">이미 상위권이에요. 지금 점수를 지키면서 컨디션을 다듬을 습관으로 골랐어요.</p>`
+        : `<p class="muted">습관 ${Object.keys(D.habits.habits).length}가지를 하나씩 대입해 보고, 내 점수를 가장 많이 올리는 순서대로 골랐어요. <b>한 달에 하나씩</b> 더하고, 지난달 습관은 계속 이어 가요.</p>`}
       ${plan.months.map((m, i) => monthCard(m, i === 0)).join("")}
       <div class="card how-check">
-        <h3>이렇게 확인해요</h3>
+        <h3>이렇게 체크해요</h3>
         <ul class="lines">
-          <li><b>매주</b> 일요일에 습관마다 '다 했어요 · 반쯤 · 못 했어요'를 눌러요. 10초면 끝나요.</li>
-          <li><b>4주·8주 뒤</b> 5분 중간 점검으로 점수가 오르는지 봐요.</li>
-          <li><b>12주 뒤</b> 최종 재검사로 지금 점수와 나란히 비교해요.</li>
+          <li><b>매주</b> 일요일에 습관마다 '다 했어요 · 반만 했어요 · 못 했어요'를 눌러요. 10초면 끝나요.</li>
+          <li><b>4주·8주 뒤</b> 5분 중간 점검으로 점수가 잘 오르고 있는지 봐요.</li>
+          <li><b>12주 뒤</b> 최종 재검사로 지금 점수와 비교해요.</li>
         </ul>
-        <p class="muted small">점수는 같은 습관이어도 답할 때마다 ±${D.core.score.noise}점쯤 흔들려요. 그보다 크게 오르면 진짜 달라진 거예요.</p>
+        <p class="muted small">습관이 그대로여도 답할 때마다 점수가 ±${D.core.score.noise}점쯤 오르내려요. 그보다 크게 올랐다면 진짜 달라진 거예요.</p>
         <div class="row">
           <button class="btn primary" id="ics-week">매주 체크 알림 받기</button>
-          <button class="btn ghost" id="ics-retest">4·8·12주 점검 알림</button>
+          <button class="btn ghost" id="ics-retest">4·8·12주 점검 알림 받기</button>
         </div>
-        <p class="muted small">캘린더 파일을 열면 알림이 들어가요. <a href="#" id="gcal-week" target="_blank" rel="noopener">구글 캘린더로 넣기</a></p>
+        <p class="muted small">파일을 열면 캘린더에 알림이 등록돼요. <a href="#" id="gcal-week" target="_blank" rel="noopener">구글 캘린더에 추가</a></p>
       </div>
       <div class="card backup-cta">
-        <h3>📦 3개월 기록, 잃어버리지 않게</h3>
-        <p class="muted">기록은 이 기기의 브라우저에만 남아요. 폰을 바꾸거나 기록을 지우면 사라지니, 백업 코드를 메모장이나 나에게 보내기로 저장해 두세요.</p>
+        <h3>📦 3개월 기록, 잃어버리지 않으려면</h3>
+        <p class="muted">기록은 이 기기의 브라우저에만 저장돼요. 폰을 바꾸거나 인터넷 기록을 지우면 사라지니, 백업 코드를 메모장이나 '나에게 보내기'로 보관해 두세요.</p>
         <button class="btn ghost" id="backup">백업 코드 복사</button>
       </div>
     </section>`;
@@ -696,17 +696,17 @@ function retestSection(r) {
   const d = c.score.delta;
   const head = c.trend === "up" ? `<h2>건강 습관 점수가 올랐어요 🎉</h2>`
     : c.trend === "down" ? `<h2>이번엔 점수가 내려갔어요</h2>`
-    : d > 0 ? `<h2>조금 올랐어요</h2>` : `<h2>점수는 비슷해요</h2>`;
+    : d > 0 ? `<h2>조금 올랐어요</h2>` : `<h2>점수가 비슷해요</h2>`;
   const note = c.trend === "up" ? `흔들림 범위(±${c.noise}점)보다 크게 올랐어요. 습관이 진짜 달라졌다는 신호예요.`
-    : c.trend === "down" ? `어떤 영역이 흔들렸는지 아래에서 보고, 거기부터 다시 잡아 봐요.`
-    : `±${c.noise}점 안쪽은 답할 때마다 생기는 흔들림이에요. 같은 습관을 몇 주 더 이어 가면 확실히 보여요.`;
+    : c.trend === "down" ? `어느 영역에서 내려갔는지 아래에서 확인하고, 거기부터 다시 잡아 봐요.`
+    : `±${c.noise}점 안쪽은 답할 때마다 생기는 차이예요. 같은 습관을 몇 주 더 이어 가면 변화가 확실히 보일 거예요.`;
   return `
     <section class="card retest-hero">
       <div class="eyebrow">${days}일 전과 비교</div>
       ${head}
       <div class="delta"><span>${c.score.from}</span><span class="arrow">→</span><b>${c.score.to}</b><em class="num">${signed(d)}점</em></div>
       <p class="muted">${note}</p>
-      ${c.target != null ? `<p>${c.targetHit ? `🎯 목표 점수 ${c.target}점을 넘었어요!` : `목표 ${c.target}점까지 ${c.target - c.score.to}점 남았어요.`}</p>` : ""}
+      ${c.target != null ? `<p>${c.targetHit ? `🎯 목표 점수 ${c.target}점을 달성했어요!` : `목표 ${c.target}점까지 ${c.target - c.score.to}점 남았어요.`}</p>` : ""}
       <p>${c.codeChanged ? `유형도 바뀌었어요. <b>${h(c.fromCode)} → ${h(c.toCode)}</b>` : `유형은 <b>${h(c.toCode)}</b> 그대로예요.`}</p>
       <div class="mini-axes">${E.AXES.filter((k) => c.areas[k].from != null).map((k) => {
         const v = c.areas[k];
@@ -735,7 +735,7 @@ function drawResult() {
   render(`
     <section class="report-head">
       <div>
-        <h1>나의 HBTI 결과</h1>
+        <h1>내 HBTI 결과</h1>
         <p class="rh-date">${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일${r.concerns.length ? ` · 관심 컨디션 ${h(r.concerns.map(tagName).join("·"))}` : ""}</p>
       </div>
     </section>
@@ -755,9 +755,9 @@ function drawResult() {
         <p class="muted small">카드에는 유형과 건강 습관 점수만 들어가요. 답한 내용은 들어가지 않아요.</p>
       </section>
       <section class="block center">
-        <h2 class="sec">이 결과, 나랑 잘 맞나요?</h2>
+        <h2 class="sec">이 결과, 나와 얼마나 비슷한가요?</h2>
         <div class="chips" id="empathy">${[1, 2, 3, 4, 5].map((n) => `<button class="chip" data-emp="${n}">${n}</button>`).join("")}</div>
-        <p class="muted small">1 전혀 아니다 · 5 딱 나다</p>
+        <p class="muted small">1 전혀 아니에요 · 5 완전 나예요</p>
       </section>
     </div>
     <footer class="foot">
@@ -786,7 +786,7 @@ function weeklyReminder(t) {
 function retestReminder(t) {
   const d = addDays(t ? t.start : new Date().toISOString(), 28);
   d.setHours(20, 0, 0, 0);
-  return icsFile(d, { title: "HBTI 점검 (4주마다)", desc: "5분 검사로 건강 습관 점수가 얼마나 올랐는지 확인해요.", rrule: "FREQ=WEEKLY;INTERVAL=4;COUNT=3", minutes: 15 });
+  return icsFile(d, { title: "HBTI 4주 점검", desc: "5분 검사로 건강 습관 점수가 얼마나 올랐는지 확인해요.", rrule: "FREQ=WEEKLY;INTERVAL=4;COUNT=3", minutes: 15 });
 }
 
 function bindResult() {
@@ -808,7 +808,7 @@ function bindResult() {
     // 유형 페이지로 공유하면 카톡·SNS 미리보기에 그 유형 전용 이미지가 뜬다
     const base = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}`;
     const url = `${base}types/${r.code}.html`;
-    const text = `내 건강 습관 점수는 ${r.score}점, 유형은 ${r.code} ${r.type.nickname} (${E.splitLine(r.axes, D)}). 너는 몇 점이야?`;
+    const text = `나 건강 습관 점수 ${r.score}점, 유형은 ${r.code} '${r.type.nickname}' 나왔어 (${E.splitLine(r.axes, D)}). 너는 몇 점이야?`;
     track("hbti_share", { kind: "link", code: r.code });
     try {
       if (navigator.share) await navigator.share({ title: "HBTI", text, url });
@@ -818,7 +818,7 @@ function bindResult() {
   on("#ics-week", "click", () => {
     downloadBlob(new Blob([weeklyReminder(planTracker()).ics], { type: "text/calendar" }), "hbti-weekly.ics");
     track("hbti_reminder_set", { via: "ics", kind: "weekly" });
-    toast("캘린더 파일을 열면 매주 알림이 들어가요");
+    toast("파일을 열면 매주 알림이 캘린더에 등록돼요");
   });
   const g = document.getElementById("gcal-week");
   if (g) g.href = weeklyReminder(planTracker()).gcal;
@@ -826,11 +826,11 @@ function bindResult() {
   on("#ics-retest", "click", () => {
     downloadBlob(new Blob([retestReminder(planTracker()).ics], { type: "text/calendar" }), "hbti-retest.ics");
     track("hbti_reminder_set", { via: "ics", kind: "retest" });
-    toast("4주마다 점검 알림이 들어가요");
+    toast("파일을 열면 4주마다 점검 알림이 등록돼요");
   });
   on("[data-emp]", "click", (e) => {
     track("hbti_empathy", { score: Number(e.currentTarget.dataset.emp), code: r.code });
-    $app.querySelector("#empathy").innerHTML = `<p>고마워요!</p>`;
+    $app.querySelector("#empathy").innerHTML = `<p>알려 줘서 고마워요!</p>`;
   });
 }
 
@@ -887,7 +887,7 @@ async function shareCard(r) {
   const font = '"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
   x.textAlign = "center";
   x.fillStyle = "#f6d6a8"; x.font = `600 44px ${font}`;
-  x.fillText("HBTI · 나의 건강 습관 점수", W / 2, 200);
+  x.fillText("HBTI · 내 건강 습관 점수", W / 2, 200);
   x.fillStyle = "#ffffff"; x.font = `800 300px ${font}`;
   x.fillText(String(r.score), W / 2, 520);
   x.fillStyle = "#e9e2d8"; x.font = `500 48px ${font}`;
@@ -915,9 +915,9 @@ async function shareCard(r) {
     y += 120;
   }
   x.textAlign = "center"; x.fillStyle = "#f6d6a8"; x.font = `400 40px ${font}`;
-  x.fillText(`3개월 목표 ${r.plan.target}점 · 바이오해킹 플랜 진행 중`, W / 2, H - 230);
+  x.fillText(`3개월 뒤 목표 ${r.plan.target}점 · 바이오해킹 중`, W / 2, H - 230);
   x.fillStyle = "#ffffff"; x.font = `700 48px ${font}`;
-  x.fillText("나도 해 보기 →", W / 2, H - 150);
+  x.fillText("나도 검사해 보기 →", W / 2, H - 150);
   x.fillStyle = "#e9e2d8"; x.font = `400 34px ${font}`;
   x.fillText(location.host + location.pathname, W / 2, H - 92);
   const blob = await new Promise((res) => c.toBlob(res, "image/png"));
@@ -970,20 +970,20 @@ function bindEmpty() {
 function drawReportEmpty() {
   const last = store.get(HISTORY_KEY, []).at(-1);
   if (!last) {
-    return render(pageHead("나의 결과") + emptyState("📋", "아직 결과가 없어요", "5분만 답하면 건강 습관 점수, 16가지 유형, 3개월 플랜을 만들어 드려요."), bindEmpty);
+    return render(pageHead("내 결과") + emptyState("📋", "아직 결과가 없어요", "5분만 답하면 건강 습관 점수, 16가지 유형, 3개월 플랜을 만들어 드려요."), bindEmpty);
   }
   const code = E.modernCode(last.code, D);
   const t = code ? D.types.types[code] : null;
   const d = new Date(last.date);
   render(`
-    ${pageHead("나의 결과", `마지막 검사 ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`)}
+    ${pageHead("내 결과", `마지막 검사 ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`)}
     <section class="card score-card">
       <div class="eyebrow">지난 결과</div>
       <div class="score-top"><div class="big-score"><b class="num">${typeof last.score === "number" ? last.score : "–"}</b><small>/100</small></div>
       <div><h2>${h(code || last.code)}</h2><p>${h(t?.nickname || "예전 기준 유형")}</p></div></div>
       ${t && last.axes ? `<div class="split-line num">${h(E.splitLine(last.axes, D))}</div>` : ""}
     </section>
-    <p class="muted small">답한 내용은 이 기기에 남기지 않아요. 다시 하면 새 결과를 받고, 지난 점수와 비교해 드려요.</p>
+    <p class="muted small">답한 내용은 이 기기에 남기지 않아요. 다시 검사하면 지난 점수와 비교해 드려요.</p>
     <button class="btn primary big" id="go-start">다시 하기</button>`, bindEmpty);
 }
 
@@ -997,14 +997,14 @@ function drawPlan() {
     ${pageHead("3개월 플랜", `${fmtDate(new Date(t.start))} 시작 · ${fmtDate(end)} 끝`)}
     ${weekCard(t)}
     <section class="block">
-      <h2 class="sec">달마다 하나씩</h2>
+      <h2 class="sec">한 달에 하나씩</h2>
       ${t.months.map((m) => {
         const locked = (m.month - 1) * 4 + 1 > t.week;
         let done = 0, max = 0;
         for (let w = (m.month - 1) * 4 + 1; w <= Math.min(t.week, WEEKS); w++) for (const x of E.activeHabits(t, w)) if (x.id === m.id) { max += 2; done += t.checks?.[w]?.[m.id] ?? 0; }
         const pct = max ? Math.round((done / max) * 100) : 0;
         return `<article class="mission${locked ? " locked-m" : ""}">
-          <div class="mhead"><span class="mno">${m.month}</span><div><div class="eyebrow">${m.month}개월 차 · ${locked ? `${(m.month - 1) * 4 + 1}주차에 시작` : `달성률 ${pct}%`}</div><h3>${h(m.title)}</h3></div><span class="gain num">${m.gain > 0 ? `+${m.gain}점` : "지키기"}</span></div>
+          <div class="mhead"><span class="mno">${m.month}</span><div><div class="eyebrow">${m.month}개월 차 · ${locked ? `${(m.month - 1) * 4 + 1}주차에 시작` : `달성률 ${pct}%`}</div><h3>${h(m.title)}</h3></div><span class="gain num">${m.gain > 0 ? `+${m.gain}점` : "유지"}</span></div>
           ${m.cue ? `<p class="mcue"><b>언제</b> ${h(m.cue)}</p>` : ""}
           <p class="mhow"><b>이렇게</b> ${h(m.action)}</p>
           <p class="mgoal"><b>목표</b> ${h(m.goal)}</p>
@@ -1018,7 +1018,7 @@ function drawPlan() {
     on("#ics-week", "click", () => {
       downloadBlob(new Blob([weeklyReminder(planTracker()).ics], { type: "text/calendar" }), "hbti-weekly.ics");
       track("hbti_reminder_set", { via: "ics", kind: "weekly" });
-      toast("캘린더 파일을 열면 매주 알림이 들어가요");
+      toast("파일을 열면 매주 알림이 캘린더에 등록돼요");
     });
     on("#backup", "click", backupCode);
   });
@@ -1030,7 +1030,7 @@ function trendChart(points) {
   const xs = points.map((_, i) => P + (points.length === 1 ? (W - 2 * P) / 2 : (i * (W - 2 * P)) / (points.length - 1)));
   const ys = points.map((p) => H - P - (p.v / 100) * (H - 2 * P));
   const line = xs.map((x, i) => `${x},${ys[i]}`).join(" ");
-  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="건강 습관 점수 추이">
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="건강 습관 점수 변화">
     ${[25, 50, 75].map((g) => `<line x1="${P}" x2="${W - P}" y1="${H - P - (g / 100) * (H - 2 * P)}" y2="${H - P - (g / 100) * (H - 2 * P)}" class="tg"/>`).join("")}
     <polyline points="${line}" class="tl"/>
     ${xs.map((x, i) => `<g class="tp"><circle cx="${x}" cy="${ys[i]}" r="9" class="hit"/><circle cx="${x}" cy="${ys[i]}" r="4.5"/><title>${h(points[i].label)} · ${points[i].v}점</title></g>`).join("")}
@@ -1041,17 +1041,17 @@ function trendChart(points) {
 function drawHistory() {
   const hs = store.get(HISTORY_KEY, []).filter((x) => typeof x.score === "number");
   if (!hs.length) {
-    return render(pageHead("나의 기록") + emptyState("📈", "아직 기록이 없어요", "4주마다 다시 하면 건강 습관 점수가 어떻게 바뀌는지 여기에 쌓여요."), bindEmpty);
+    return render(pageHead("내 기록") + emptyState("📈", "아직 기록이 없어요", "4주마다 다시 검사하면 점수 변화가 여기에 차곡차곡 쌓여요."), bindEmpty);
   }
   const pts = hs.map((x) => {
     const d = new Date(x.date);
     return { v: x.score, label: `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`, short: `${d.getMonth() + 1}/${d.getDate()}` };
   });
   render(`
-    ${pageHead("나의 기록", `검사 ${hs.length}회`)}
-    <section class="card"><div class="eyebrow">건강 습관 점수 추이</div>
+    ${pageHead("내 기록", `검사 ${hs.length}회`)}
+    <section class="card"><div class="eyebrow">건강 습관 점수 변화</div>
       ${pts.length >= 2 ? `${trendChart(pts.slice(-8))}<p class="muted small">점에 마우스를 올리거나 길게 누르면 날짜와 점수가 보여요.</p>`
-        : `<p class="muted">4주 뒤 한 번 더 하면 추이 그래프가 그려져요.</p>`}
+        : `<p class="muted">4주 뒤에 한 번 더 검사하면 점수 변화 그래프가 그려져요.</p>`}
     </section>
     <section class="block">
       <h2 class="sec">지난 결과</h2>
@@ -1075,13 +1075,13 @@ function drawSettings() {
     <section class="card setting">
       <h3>📦 기록 옮기기</h3>
       <p class="muted">3개월 플랜과 점수 기록은 이 기기의 브라우저에만 있어요. 폰을 바꾸거나 브라우저 기록을 지우면 사라져요. 백업 코드를 메모해 두면 다른 기기에서 그대로 불러올 수 있어요.</p>
-      <div class="row"><button class="btn primary" id="backup">백업 코드 복사</button><button class="btn ghost" id="restore">백업 코드 붙여넣기</button></div>
+      <div class="row"><button class="btn primary" id="backup">백업 코드 복사</button><button class="btn ghost" id="restore">백업 코드로 불러오기</button></div>
     </section>
     <section class="card setting">
-      <h3>🔒 내 기록</h3>
+      <h3>🔒 개인정보</h3>
       <p class="muted">저장에 동의한 경우에만 이름·연락처 없이 무작위 번호로 서버에 저장해요.</p>
       <div class="row"><button class="btn ghost" id="wipe">이 기기에서 기록 지우기</button>
-      ${hasPid ? `<button class="btn ghost" id="erase">서버 응답도 삭제 요청</button>` : ""}</div>
+      ${hasPid ? `<button class="btn ghost" id="erase">서버에 저장된 응답 삭제 요청</button>` : ""}</div>
       <p class="muted small"><a href="privacy.html">개인정보 처리방침</a></p>
     </section>
     <section class="card setting">
@@ -1105,7 +1105,7 @@ const BACKUP_KEYS = [HISTORY_KEY, PLAN_KEY, PID_KEY];
 async function backupCode() {
   const payload = Object.fromEntries(BACKUP_KEYS.map((k) => [k, store.get(k, null)]));
   const code = "HBTI2." + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  try { await navigator.clipboard.writeText(code); toast("백업 코드를 복사했어요. 메모장에 붙여 두세요"); }
+  try { await navigator.clipboard.writeText(code); toast("백업 코드를 복사했어요. 메모장에 붙여 넣어 두세요"); }
   catch { prompt("아래 코드를 복사해 두세요", code); }
   track("hbti_backup");
 }
@@ -1127,9 +1127,9 @@ function restoreCode() {
 
 async function eraseServer() {
   const p = store.get(PID_KEY, null);
-  if (!p || !confirm("서버에 저장된 내 응답(무작위 번호로 저장된 것)의 삭제를 요청할까요? 운영자가 확인 후 지우고, 이 기기의 기록도 함께 지워요.")) return;
+  if (!p || !confirm("서버에 무작위 번호로 저장된 내 응답을 지워 달라고 요청할까요? 운영자가 확인한 뒤 지우고, 이 기기의 기록도 함께 지워요.")) return;
   const ok = await requestDeletion(p);
-  if (!ok) return toast("요청을 보내지 못했어요. 잠시 뒤 다시 해 주세요");
+  if (!ok) return toast("요청을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요");
   try { [...BACKUP_KEYS, ...OLD_KEYS].forEach((k) => localStorage.removeItem(k)); } catch { /* 무시 */ }
   S.result = null; S.prev = null; S.answers = {}; S.mode = "intro";
   track("hbti_erase_request");

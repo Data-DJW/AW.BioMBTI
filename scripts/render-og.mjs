@@ -59,11 +59,11 @@ function defaultHtml() {
   <div class="left">
     <div class="brand">${MARK}HBTI <span>LAB</span></div>
     <h1>5분 검사로<br>내 건강 점수,<br>3개월 플랜까지</h1>
-    <p class="desc">바이오해킹 검사 · 100점 · 16가지 유형</p>
+    <p class="desc">100점 습관 점수 · 16가지 유형</p>
     <div class="pills"><span class="pill">🔋 피로</span><span class="pill">🧠 브레인포그</span><span class="pill">🎯 집중력</span></div>
   </div>
   <div class="panel">
-    <div class="eyebrow">나는 어떤 유형?</div>
+    <div class="eyebrow">나는 어떤 유형일까?</div>
     <div class="code">????</div>
     <div class="bars"><div class="bar"><i style="left:30%"></i></div><div class="bar"><i style="left:65%"></i></div><div class="bar"><i style="left:45%"></i></div><div class="bar"><i style="left:80%"></i></div></div>
   </div>

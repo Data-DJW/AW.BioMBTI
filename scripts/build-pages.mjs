@@ -18,7 +18,7 @@ const AX = ["time", "move", "fuel", "mind"];
 const LETTER_INFO = {
   R: ["규칙형", "매일 비슷한 시각에 자고 일어나고, 잠도 넉넉히 자요."], I: ["불규칙형", "자고 일어나는 시각이 들쭉날쭉하거나 잠이 모자란 편이에요."],
   A: ["활동형", "운동이나 걷기를 꾸준히 하고, 오래 앉아 있지 않아요."], S: ["좌식형", "앉아 있는 시간이 길고, 움직일 틈이 적은 편이에요."],
-  B: ["균형형", "끼니와 채소·단백질을 챙기고, 술·담배는 멀리해요."], F: ["자유형", "그때그때 먹거나, 술·담배를 즐기는 편이에요."],
+  B: ["균형형", "끼니와 채소·단백질을 챙기고, 술·담배는 멀리해요."], F: ["자유형", "끼니를 그때그때 해결하거나, 술·담배를 즐기는 편이에요."],
   C: ["여유형", "요즘 마음이 편한 편이고, 힘들 때 기댈 사람이 있어요."], T: ["긴장형", "요즘 걱정이나 스트레스가 많아 마음이 지쳐 있어요."]
 };
 // 글자마다 점수를 올리기 쉬운 대표 습관(실제 플랜은 내 답변으로 계산한다)
@@ -65,7 +65,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 <main>
 ${body}
 </main>
-<footer class="foot"><p>HBTI는 의료 진단이 아니에요. 생활 습관을 돌아보고 바꿔 보는 참고용이에요.</p><p><a href="${up}">검사하러 가기</a> · <a href="${up}types/">16가지 유형 보기</a> · <a href="${up}privacy.html">개인정보 처리방침</a></p></footer>
+<footer class="foot"><p>HBTI는 의학적 진단이 아니에요. 내 생활 습관을 돌아보고 바꿔 보는 참고용이에요.</p><p><a href="${up}">검사하러 가기</a> · <a href="${up}types/">16가지 유형 보기</a> · <a href="${up}privacy.html">개인정보 처리방침</a></p></footer>
 </body>
 </html>
 `;
@@ -91,7 +91,7 @@ function typePage(code) {
   <h1><span class="code">${code}</span><br>${h(t.nickname)}</h1>
   <p class="lead">${h(t.desc)}</p>
   <a class="cta" id="cta" href="../?from=${code}">나도 검사하기 · 무료 5분</a>
-  <p class="note" id="vs-note" hidden>친구가 이 유형이 나왔어요. 검사를 마치면 둘을 비교해 드려요.</p>
+  <p class="note" id="vs-note" hidden>친구의 유형이에요. 나도 검사를 마치면 둘을 비교해 드려요.</p>
 </section>
 <section class="card">
   <h2>${code}의 네 글자</h2>
@@ -103,8 +103,8 @@ function typePage(code) {
   <p class="muted">실제 플랜은 내 답변(일어나는 시각, 운동량 등)으로 점수를 다시 계산해서, 가장 많이 오르는 습관을 한 달에 하나씩 골라 드려요.</p>
 </section>
 <section class="card">
-  <h2>유형은 타고난 게 아니라 지금 습관이에요</h2>
-  <p>HBTI는 잠, 움직임, 식사, 마음 습관으로 건강 습관 점수(100점)와 유형을 알려 줘요. 피로, 브레인포그, 집중력처럼 바꾸고 싶은 컨디션을 고르면 거기에 맞춘 습관을 먼저 골라 드려요. 3개월 뒤 다시 하면 점수와 유형이 얼마나 바뀌었는지 볼 수 있어요.</p>
+  <h2>유형은 타고나는 게 아니라 지금 습관이에요</h2>
+  <p>HBTI는 잠, 움직임, 식사, 마음 습관으로 건강 습관 점수(100점)와 유형을 알려 줘요. 피로, 브레인포그, 집중력처럼 신경 쓰이는 컨디션을 고르면 거기에 맞는 습관부터 골라 드려요. 3개월 뒤 다시 하면 점수와 유형이 얼마나 바뀌었는지 볼 수 있어요.</p>
   <a class="cta ghost" href="../?from=${code}">내 점수 알아보기</a>
 </section>
 <script>
@@ -162,7 +162,7 @@ for (const code of OLD_SW) {
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${to}로 이름이 바뀌었어요 | HBTI</title><meta http-equiv="refresh" content="0; url=${to}.html"><link rel="canonical" href="${SITE}/types/${to}.html">
 <link rel="stylesheet" href="../assets/pages.css"></head>
-<body><main><section class="card"><h1>${code} → ${to}</h1><p>글자 이름이 바뀌었어요. <a href="${to}.html">${to} 유형 보기</a></p></section></main></body></html>
+<body><main><section class="card"><h1>${code} → ${to}</h1><p>유형 글자가 바뀌었어요. <a href="${to}.html">${to} 유형 보기</a></p></section></main></body></html>
 `);
 }
 writeFileSync(join(pub, "types", "index.html"), indexPage());
